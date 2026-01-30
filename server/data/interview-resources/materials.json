@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "title": "System Design Primer",
+    "description": "Learn the fundamentals of system design",
+    "materialType": "article",
+    "category": "system-design",
+    "difficulty": "beginner",
+    "tags": [
+      "system-design",
+      "basics"
+    ],
+    "createdAt": "2026-01-03T15:58:16.163Z",
+    "updatedAt": "2026-01-03T15:58:16.163Z"
+  }
+]

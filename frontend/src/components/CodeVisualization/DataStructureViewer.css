@@ -1,0 +1,391 @@
+.data-structure-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ds-viewer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ds-viewer-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-viewer-info {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.ds-viewer-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Array Visualization */
+.ds-array {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-array-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-array-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ds-array-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  background: #f3f4f6;
+  border: 2px solid #d1d5db;
+  border-radius: 6px;
+  min-width: 60px;
+}
+
+.ds-array-index {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.ds-array-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #059669;
+  font-family: 'Courier New', monospace;
+}
+
+.ds-array-meta {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* Tree Visualization */
+.ds-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-tree-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-tree-content {
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.ds-tree-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ds-tree-node-value {
+  padding: 12px 20px;
+  background: #3b82f6;
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.ds-tree-children {
+  display: flex;
+  gap: 16px;
+}
+
+.ds-tree-node-child {
+  padding: 8px 16px;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.ds-tree-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* Graph Visualization */
+.ds-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-graph-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-graph-content {
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.ds-graph-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ds-graph-node {
+  padding: 10px 16px;
+  background: #10b981;
+  color: white;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.ds-graph-edges {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ds-graph-edges-header {
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.ds-graph-edge {
+  padding: 6px 12px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.ds-graph-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* HashMap Visualization */
+.ds-hashmap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-hashmap-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-hashmap-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-hashmap-item {
+  display: flex;
+  padding: 12px;
+  background: #f3f4f6;
+  border-left: 4px solid #8b5cf6;
+  border-radius: 4px;
+}
+
+.ds-hashmap-key {
+  font-weight: 600;
+  color: #7c3aed;
+  margin-right: 12px;
+  min-width: 100px;
+}
+
+.ds-hashmap-value {
+  color: #059669;
+  font-family: 'Courier New', monospace;
+}
+
+/* Stack Visualization */
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-stack-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-stack-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 8px;
+  min-height: 200px;
+  justify-content: flex-end;
+}
+
+.ds-stack-item {
+  width: 200px;
+  padding: 12px;
+  background: #3b82f6;
+  color: white;
+  text-align: center;
+  border-radius: 6px;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ds-stack-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* Queue Visualization */
+.ds-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-queue-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-queue-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.ds-queue-front,
+.ds-queue-back {
+  padding: 8px 12px;
+  background: #6b7280;
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ds-queue-item {
+  padding: 12px 20px;
+  background: #10b981;
+  color: white;
+  border-radius: 6px;
+  font-weight: 500;
+  min-width: 60px;
+  text-align: center;
+}
+
+.ds-queue-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* Linked List Visualization */
+.ds-linkedlist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-linkedlist-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ds-linkedlist-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 8px;
+  overflow-x: auto;
+  flex-wrap: wrap;
+}
+
+.ds-linkedlist-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-linkedlist-value {
+  padding: 12px 20px;
+  background: #3b82f6;
+  color: white;
+  border-radius: 6px;
+  font-weight: 500;
+  min-width: 60px;
+  text-align: center;
+}
+
+.ds-linkedlist-arrow {
+  font-size: 24px;
+  color: #6b7280;
+  font-weight: bold;
+}
+
+.ds-linkedlist-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+.ds-empty,
+.ds-loading,
+.ds-unknown {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+
+

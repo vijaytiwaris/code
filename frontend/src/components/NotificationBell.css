@@ -1,0 +1,187 @@
+.notification-bell-container {
+  position: relative;
+}
+
+.notification-bell-button {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary, #333);
+  font-size: 20px;
+  transition: opacity 0.2s;
+}
+
+.notification-bell-button:hover {
+  opacity: 0.7;
+}
+
+.notification-bell-icon {
+  display: block;
+}
+
+.notification-bell-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #ff4444;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: bold;
+  min-width: 18px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.notification-bell-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 360px;
+  max-height: 500px;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notification-bell-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.notification-bell-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.notification-bell-view-all {
+  background: none;
+  border: none;
+  color: #007bff;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 8px;
+  text-decoration: none;
+}
+
+.notification-bell-view-all:hover {
+  text-decoration: underline;
+}
+
+.notification-bell-list {
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.notification-bell-loading,
+.notification-bell-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: #666;
+}
+
+.notification-bell-item {
+  display: flex;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.notification-bell-item:hover {
+  background-color: #f8f8f8;
+}
+
+.notification-bell-item.unread {
+  background-color: #f0f7ff;
+}
+
+.notification-bell-item.unread:hover {
+  background-color: #e0efff;
+}
+
+.notification-bell-item-icon {
+  font-size: 24px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.notification-bell-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-bell-item-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.notification-bell-item-message {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.notification-bell-item-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.notification-bell-mark-read {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #007bff;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.notification-bell-mark-read:hover {
+  opacity: 1;
+}
+
+/* Scrollbar styling */
+.notification-bell-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notification-bell-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.notification-bell-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.notification-bell-list::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+
+

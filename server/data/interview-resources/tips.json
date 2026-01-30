@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "category": "technical",
+    "title": "Think Out Loud",
+    "content": "Always verbalize your thought process while solving problems. Interviewers want to see how you approach problems.",
+    "tipType": "do",
+    "difficulty": "beginner",
+    "tags": [
+      "communication",
+      "problem-solving"
+    ],
+    "createdAt": "2026-01-03T15:58:16.163Z",
+    "updatedAt": "2026-01-03T15:58:16.163Z"
+  }
+]

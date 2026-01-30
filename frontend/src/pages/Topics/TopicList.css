@@ -1,0 +1,117 @@
+.topic-list-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.topic-list-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.topic-list-header h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+}
+
+.topic-list-header p {
+  font-size: 18px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.topic-list-search {
+  margin-bottom: 32px;
+}
+
+.topic-search-input {
+  width: 100%;
+  max-width: 500px;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.2s;
+}
+
+.topic-search-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.topic-list-loading,
+.topic-list-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6b7280;
+  font-size: 18px;
+}
+
+.topic-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.topic-card {
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+
+.topic-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-4px);
+  border-color: #3b82f6;
+}
+
+.topic-card-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+}
+
+.topic-card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.topic-card-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+}
+
+.topic-card-description {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 16px 0;
+  flex: 1;
+  line-height: 1.6;
+}
+
+.topic-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.topic-card-problems {
+  font-size: 14px;
+  font-weight: 600;
+  color: #3b82f6;
+}
+
+
+

@@ -1,0 +1,150 @@
+/* Problem Card Styles - LeetCode Dark Theme */
+
+:root {
+  --lc-dark-bg: #1a1a2e;
+  --lc-darker-bg: #0f0f1a;
+  --lc-card-bg: #282a36;
+  --lc-card-hover: #323544;
+  --lc-accent-orange: #ffa116;
+  --lc-accent-yellow: #ffc01e;
+  --lc-accent-green: #2cbb5d;
+  --lc-accent-blue: #3c5ede;
+  --lc-text-primary: #eff1f6;
+  --lc-text-secondary: #b3b3b3;
+  --lc-text-muted: #8a8a8a;
+  --lc-border: rgba(255, 255, 255, 0.1);
+}
+
+.problem-card {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--lc-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.problem-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 161, 22, 0.3);
+  transform: translateX(4px);
+}
+
+.problem-card-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.problem-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.problem-number {
+  font-weight: 600;
+  color: var(--lc-text-muted);
+  font-size: 14px;
+  min-width: 30px;
+}
+
+.problem-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lc-text-primary) !important;
+  margin: 0;
+  flex: 1;
+  transition: color 0.3s ease;
+}
+
+.problem-card:hover .problem-title {
+  color: var(--lc-accent-orange) !important;
+}
+
+.premium-badge {
+  background: linear-gradient(135deg, var(--lc-accent-orange), var(--lc-accent-yellow));
+  color: #1a1a2e;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.problem-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.difficulty-badge {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.difficulty-easy {
+  background: rgba(44, 187, 93, 0.2);
+  color: #2cbb5d;
+}
+
+.difficulty-medium {
+  background: rgba(255, 192, 30, 0.2);
+  color: #ffc01e;
+}
+
+.difficulty-hard {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.difficulty-expert {
+  background: rgba(155, 89, 182, 0.2);
+  color: #c39bd3;
+}
+
+.acceptance-rate {
+  font-size: 13px;
+  color: var(--lc-text-muted);
+}
+
+.problem-status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-solved {
+  background: rgba(44, 187, 93, 0.15);
+  color: #2cbb5d;
+}
+
+.status-attempted {
+  background: rgba(60, 94, 222, 0.15);
+  color: #6b9eff;
+}
+
+/* Ensure link colors are visible */
+.problem-card a,
+.problem-card a:visited {
+  color: var(--lc-text-primary);
+  text-decoration: none;
+}
+
+.problem-card a:hover {
+  color: var(--lc-accent-orange);
+}

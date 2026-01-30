@@ -1,0 +1,72 @@
+/* Rating Badge Styles */
+
+.rating-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-badge-sm {
+  font-size: 12px;
+}
+
+.rating-badge-md {
+  font-size: 14px;
+}
+
+.rating-badge-lg {
+  font-size: 18px;
+}
+
+.rating-badge-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-value {
+  font-weight: 700;
+  font-size: 1.2em;
+}
+
+.rating-change {
+  font-size: 0.85em;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.rating-change.positive {
+  color: #22c55e;
+  background: #d1fae5;
+}
+
+.rating-change.negative {
+  color: #ef4444;
+  background: #fee2e2;
+}
+
+.division-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.peak-rating {
+  font-size: 0.75em;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+
+

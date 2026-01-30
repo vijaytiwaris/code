@@ -1,0 +1,101 @@
+/* Markdown Renderer Styles */
+
+.markdown-renderer {
+  line-height: 1.8;
+  color: #374151;
+}
+
+.markdown-renderer h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 24px 0 16px 0;
+  color: #1f2937;
+}
+
+.markdown-renderer h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 20px 0 12px 0;
+  color: #1f2937;
+}
+
+.markdown-renderer h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 16px 0 10px 0;
+  color: #1f2937;
+}
+
+.markdown-renderer h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 14px 0 8px 0;
+  color: #1f2937;
+}
+
+.markdown-renderer p {
+  margin: 12px 0;
+  line-height: 1.8;
+}
+
+.markdown-renderer ul,
+.markdown-renderer ol {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+
+.markdown-renderer li {
+  margin: 6px 0;
+  line-height: 1.6;
+}
+
+.markdown-renderer hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 24px 0;
+}
+
+.markdown-renderer code {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+  font-size: 0.9em;
+}
+
+.markdown-inline-code {
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #e11d48;
+  font-size: 0.9em;
+}
+
+.markdown-code-block {
+  background: #1f2937;
+  color: #f9fafb;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.markdown-code-block code {
+  color: #f9fafb;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.markdown-renderer a {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.markdown-renderer a:hover {
+  text-decoration: underline;
+}
+
+.markdown-renderer strong {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+
+

@@ -1,0 +1,15 @@
+.virtual-list-container {
+  position: relative;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.virtual-list-content {
+  position: relative;
+}
+
+.virtual-list-items {
+  will-change: transform;
+}
+
+

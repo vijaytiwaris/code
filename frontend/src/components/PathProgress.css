@@ -1,0 +1,118 @@
+/* Path Progress Component Styles */
+
+.path-progress {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.path-progress-sm {
+  padding: 12px;
+}
+
+.path-progress-lg {
+  padding: 24px;
+}
+
+.path-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.path-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.progress-stats {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.progress-percentage {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.path-progress-bar-container {
+  width: 100%;
+  height: 12px;
+  background: #f3f4f6;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.path-progress-bar {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  position: relative;
+}
+
+.progress-complete-icon {
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.path-progress-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.progress-complete-text {
+  color: #22c55e;
+  font-weight: 500;
+}
+
+.progress-status-text {
+  color: #9ca3af;
+}
+
+/* Size variations */
+.path-progress-sm .progress-label {
+  font-size: 12px;
+}
+
+.path-progress-sm .progress-percentage {
+  font-size: 16px;
+}
+
+.path-progress-sm .path-progress-bar-container {
+  height: 8px;
+}
+
+.path-progress-lg .progress-label {
+  font-size: 16px;
+}
+
+.path-progress-lg .progress-percentage {
+  font-size: 24px;
+}
+
+.path-progress-lg .path-progress-bar-container {
+  height: 16px;
+}
+
+
+

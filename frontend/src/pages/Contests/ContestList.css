@@ -1,0 +1,305 @@
+/* Contest List Styles - LeetCode Dark Theme */
+
+:root {
+  --lc-dark-bg: #1a1a2e;
+  --lc-darker-bg: #0f0f1a;
+  --lc-card-bg: #282a36;
+  --lc-card-hover: #323544;
+  --lc-accent-orange: #ffa116;
+  --lc-accent-yellow: #ffc01e;
+  --lc-accent-green: #2cbb5d;
+  --lc-accent-blue: #3c5ede;
+  --lc-accent-purple: #9b59b6;
+  --lc-text-primary: #eff1f6;
+  --lc-text-secondary: #b3b3b3;
+  --lc-text-muted: #8a8a8a;
+  --lc-border: rgba(255, 255, 255, 0.1);
+}
+
+.contest-list-container {
+  min-height: calc(100vh - 80px);
+  background: linear-gradient(135deg, var(--lc-dark-bg) 0%, var(--lc-darker-bg) 100%);
+  padding: 24px 0;
+}
+
+.contest-list-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.contest-list-header {
+  margin-bottom: 24px;
+}
+
+.contest-list-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--lc-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.contest-list-subtitle {
+  font-size: 15px;
+  color: var(--lc-text-secondary);
+  margin: 0;
+}
+
+.contest-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--lc-border);
+  padding-bottom: 0;
+}
+
+.contest-tab {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lc-text-secondary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: -1px;
+  border-radius: 8px 8px 0 0;
+}
+
+.contest-tab:hover {
+  color: var(--lc-text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.contest-tab.active {
+  color: var(--lc-accent-orange);
+  border-bottom-color: var(--lc-accent-orange);
+  background: rgba(255, 161, 22, 0.05);
+}
+
+.contest-list-toolbar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.contest-search {
+  flex: 1;
+  min-width: 300px;
+}
+
+.contest-search-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--lc-border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--lc-text-primary);
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.contest-search-input::placeholder {
+  color: var(--lc-text-muted);
+}
+
+.contest-search-input:focus {
+  border-color: rgba(255, 161, 22, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 20px rgba(255, 161, 22, 0.1);
+}
+
+.contest-type-filter {
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--lc-border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--lc-text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.contest-type-filter:focus {
+  border-color: rgba(255, 161, 22, 0.4);
+}
+
+.contest-type-filter option {
+  background: var(--lc-card-bg);
+  color: var(--lc-text-primary);
+}
+
+.contest-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.contest-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(145deg, var(--lc-card-bg), rgba(40, 42, 54, 0.9));
+  border: 1px solid var(--lc-border);
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.contest-card:hover {
+  border-color: rgba(255, 161, 22, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 161, 22, 0.1);
+  transform: translateY(-4px);
+}
+
+.contest-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.contest-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--lc-text-primary);
+  margin: 0;
+  flex: 1;
+  transition: color 0.3s ease;
+}
+
+.contest-card:hover .contest-card-title {
+  color: var(--lc-accent-orange);
+}
+
+.contest-type-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 12px;
+  letter-spacing: 0.05em;
+}
+
+.contest-type-badge.weekly {
+  background: rgba(60, 94, 222, 0.2);
+  color: #6b9eff;
+}
+
+.contest-type-badge.biweekly {
+  background: rgba(155, 89, 182, 0.2);
+  color: #c39bd3;
+}
+
+.contest-type-badge.special {
+  background: rgba(255, 161, 22, 0.2);
+  color: var(--lc-accent-orange);
+}
+
+.contest-type-badge.practice {
+  background: rgba(44, 187, 93, 0.2);
+  color: var(--lc-accent-green);
+}
+
+.contest-card-body {
+  margin-bottom: 16px;
+}
+
+.contest-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-item {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.info-label {
+  color: var(--lc-text-muted);
+  font-weight: 500;
+}
+
+.info-value {
+  color: var(--lc-text-secondary);
+}
+
+.contest-card-description {
+  font-size: 14px;
+  color: var(--lc-text-muted);
+  line-height: 1.6;
+  margin: 12px 0 0 0;
+}
+
+.contest-card-footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--lc-border);
+}
+
+.registration-badge,
+.participants-badge {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--lc-border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--lc-text-muted);
+}
+
+.error-message {
+  padding: 16px;
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.no-contests {
+  text-align: center;
+  padding: 64px;
+  background: linear-gradient(145deg, var(--lc-card-bg), rgba(40, 42, 54, 0.9));
+  border: 1px solid var(--lc-border);
+  border-radius: 12px;
+  color: var(--lc-text-muted);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .contest-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contest-list-toolbar {
+    flex-direction: column;
+  }
+
+  .contest-search {
+    min-width: 100%;
+  }
+
+  .contest-list-title {
+    font-size: 24px;
+  }
+
+  .contest-tabs {
+    flex-wrap: wrap;
+  }
+
+  .contest-tab {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,136 @@
+/* Terms of Service Page Styles */
+
+.terms-container {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+}
+
+.terms-hero {
+  background: linear-gradient(to right, #2563eb, #6366f1);
+  padding: 4rem 1rem;
+  color: white;
+  text-align: center;
+}
+
+.terms-hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.terms-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.terms-subtitle {
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.terms-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+}
+
+.terms-intro {
+  background: white;
+  border-radius: 1rem;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.terms-intro-text {
+  font-size: 1.125rem;
+  color: #4b5563;
+  line-height: 1.8;
+}
+
+.terms-section {
+  background: white;
+  border-radius: 1rem;
+  padding: 2.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.terms-section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 1.5rem;
+}
+
+.terms-section-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.terms-section-item {
+  font-size: 1rem;
+  color: #4b5563;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+  position: relative;
+}
+
+.terms-section-item::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #2563eb;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+.terms-section-item:last-child {
+  margin-bottom: 0;
+}
+
+.terms-section-text {
+  font-size: 1rem;
+  color: #4b5563;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+}
+
+.terms-contact-info {
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+.terms-contact-info p {
+  font-size: 1rem;
+  color: #4b5563;
+  margin-bottom: 0.5rem;
+}
+
+.terms-contact-info p:last-child {
+  margin-bottom: 0;
+}
+
+.terms-contact-info strong {
+  color: #111827;
+}
+
+@media (max-width: 768px) {
+  .terms-title {
+    font-size: 2rem;
+  }
+
+  .terms-content {
+    padding: 2rem 1rem;
+  }
+
+  .terms-section {
+    padding: 2rem 1.5rem;
+  }
+}
+
+

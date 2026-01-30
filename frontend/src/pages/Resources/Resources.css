@@ -1,0 +1,130 @@
+/* Resources Page Styles */
+
+.resources-container {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+}
+
+.resources-hero {
+  background: linear-gradient(to right, #2563eb, #6366f1);
+  padding: 4rem 1rem;
+  color: white;
+  text-align: center;
+}
+
+.resources-hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.resources-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.resources-subtitle {
+  font-size: 1.25rem;
+  opacity: 0.9;
+}
+
+.resources-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+}
+
+.resources-category {
+  margin-bottom: 4rem;
+}
+
+.resources-category-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.resources-category-icon {
+  width: 3rem;
+  height: 3rem;
+  background: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
+  color: #2563eb;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resources-category-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.resources-category-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.resources-card {
+  background: white;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.resources-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.resources-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.75rem;
+}
+
+.resources-card-description {
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.resources-card-button {
+  padding: 0.5rem 1.5rem;
+  background: linear-gradient(to right, #2563eb, #6366f1);
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resources-card-button:hover {
+  background: linear-gradient(to right, #1d4ed8, #4f46e5);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .resources-title {
+    font-size: 2rem;
+  }
+
+  .resources-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

@@ -1,0 +1,169 @@
+/**
+ * Submission Controller - Request/Response Handler
+ * 
+ * Handles HTTP requests for submission-related endpoints
+ */
+
+import { Request, Response } from 'express';
+import { submissionService } from '@/services/submissionService';
+import { submissionTestResultRepository } from '@/repositories/submissionTestResultRepository';
+import { codeExecutionService } from '@/services/codeExecutionService';
+import { sendSuccess, sendError } from '@/utils/response';
+import { HttpStatus } from '@/types/common';
+import logger from '@/utils/logger';
+import { RequestWithUser } from '@/types/common';
+import { SupportedLanguage } from '@/types/submissions';
+
+class SubmissionController {
+  /**
+   * POST /api/submissions - Submit solution
+   */
+  submit = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        sendError(res, 'User not authenticated', HttpStatus.UNAUTHORIZED);
+        return;
+      }
+
+      const { problemId, code, language } = req.body;
+
+      if (!problemId || !code || !language) {
+        sendError(res, 'Missing required fields: problemId, code, language', HttpStatus.BAD_REQUEST);
+        return;
+      }
+
+      const submission = await submissionService.submitSolution(userId, problemId, code, language);
+      sendSuccess(res, submission, 'Solution submitted successfully', HttpStatus.CREATED);
+    } catch (error: any) {
+      logger.error('Submit solution error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/submissions - Get all submissions (with filters)
+   */
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const filters = {
+        userId: req.query.userId as string | undefined,
+        problemId: req.query.problemId as string | undefined,
+        language: req.query.language as any,
+        submissionStatus: req.query.submissionStatus as any,
+        isBestSubmission: req.query.isBestSubmission === 'true' ? true : req.query.isBestSubmission === 'false' ? false : undefined,
+        page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
+        limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
+      };
+
+      const submissions = await submissionService.getUserSubmissions(filters.userId || '', filters);
+      sendSuccess(res, submissions, 'Submissions fetched successfully');
+    } catch (error: any) {
+      logger.error('Get all submissions error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/submissions/:id - Get submission by ID
+   */
+  getById = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { id } = req.params;
+      const submission = await submissionService.getSubmissionById(id);
+      sendSuccess(res, submission, 'Submission fetched successfully');
+    } catch (error: any) {
+      logger.error('Get submission by ID error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/submissions/user/:userId - Get user submissions
+   */
+  getByUserId = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { userId } = req.params;
+      const filters = {
+        page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
+        limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
+      };
+
+      const submissions = await submissionService.getUserSubmissions(userId, filters);
+      sendSuccess(res, submissions, 'User submissions fetched successfully');
+    } catch (error: any) {
+      logger.error('Get user submissions error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/submissions/problem/:problemId - Get problem submissions
+   */
+  getByProblemId = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { problemId } = req.params;
+      const submissions = await submissionService.getProblemSubmissions(problemId);
+      sendSuccess(res, submissions, 'Problem submissions fetched successfully');
+    } catch (error: any) {
+      logger.error('Get problem submissions error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/submissions/:id/test-results - Get test case results
+   */
+  getTestResults = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { id } = req.params;
+      const testResults = await submissionTestResultRepository.getBySubmissionId(id);
+      sendSuccess(res, testResults, 'Test results fetched successfully');
+    } catch (error: any) {
+      logger.error('Get test results error:', error);
+      sendError(res, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * POST /api/submissions/execute - Execute code with custom input
+   */
+  executeCode = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const { code, language, input, timeLimit, memoryLimit } = req.body;
+
+      if (!code || !language) {
+        sendError(res, 'Missing required fields: code, language', HttpStatus.BAD_REQUEST);
+        return;
+      }
+
+      // Validate language
+      const validLanguages: SupportedLanguage[] = ['Python', 'Java', 'C++', 'JavaScript', 'Go', 'Rust', 'C#'];
+      if (!validLanguages.includes(language)) {
+        sendError(res, 'Invalid language', HttpStatus.BAD_REQUEST);
+        return;
+      }
+
+      // Execute code
+      const result = await codeExecutionService.executeCode(
+        code,
+        language,
+        input || '',
+        {
+          timeLimit: timeLimit || 5000, // 5 seconds default
+          memoryLimit: memoryLimit || 128 * 1024, // 128 MB default
+        }
+      );
+
+      sendSuccess(res, result, 'Code executed successfully');
+    } catch (error: any) {
+      logger.error('Execute code error:', error);
+      sendError(res, error.message || 'Failed to execute code', error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+}
+
+export const submissionController = new SubmissionController();
+
+
+

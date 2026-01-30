@@ -1,0 +1,207 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.admin-sidebar {
+  width: 250px;
+  background: #1f2937;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.admin-sidebar.closed {
+  width: 60px;
+}
+
+.admin-sidebar-header {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #374151;
+}
+
+.admin-sidebar-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.admin-sidebar.closed .admin-sidebar-header h2 {
+  display: none;
+}
+
+.admin-sidebar-toggle {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+}
+
+.admin-sidebar-nav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.admin-sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: #d1d5db;
+  text-decoration: none;
+  transition: all 0.2s;
+  gap: 12px;
+}
+
+.admin-sidebar-item:hover {
+  background: #374151;
+  color: white;
+}
+
+.admin-sidebar-item.active {
+  background: #3b82f6;
+  color: white;
+  border-left: 3px solid #60a5fa;
+}
+
+.admin-sidebar-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+
+.admin-sidebar-label {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.admin-sidebar.closed .admin-sidebar-label {
+  display: none;
+}
+
+.admin-sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid #374151;
+}
+
+.admin-sidebar.closed .admin-sidebar-footer {
+  padding: 20px 10px;
+}
+
+.admin-sidebar-user {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.admin-sidebar.closed .admin-sidebar-user {
+  display: none;
+}
+
+.admin-sidebar-user-email {
+  display: block;
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+.admin-sidebar-logout {
+  width: 100%;
+}
+
+.admin-sidebar.closed .admin-sidebar-logout {
+  padding: 8px;
+  min-width: auto;
+}
+
+.admin-main {
+  flex: 1;
+  margin-left: 250px;
+  transition: margin-left 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar.closed ~ .admin-main {
+  margin-left: 60px;
+}
+
+.admin-header {
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.admin-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-header-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.admin-header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-header-link {
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.admin-header-link:hover {
+  background: #eff6ff;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* Scrollbar styling */
+.admin-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+
+

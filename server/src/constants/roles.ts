@@ -1,0 +1,78 @@
+// User roles and permissions
+
+export const ROLES = {
+  ADMIN: 'admin',
+  USER: 'user',
+  MODERATOR: 'moderator',
+  GUEST: 'guest',
+} as const;
+
+export const PERMISSIONS = {
+  // User permissions
+  USER_CREATE: 'user:create',
+  USER_READ: 'user:read',
+  USER_UPDATE: 'user:update',
+  USER_DELETE: 'user:delete',
+  
+  // Profile permissions
+  PROFILE_READ: 'profile:read',
+  PROFILE_UPDATE: 'profile:update',
+  
+  // Admin permissions
+  ADMIN_ACCESS: 'admin:access',
+  SYSTEM_SETTINGS: 'system:settings',
+  
+  // Content permissions
+  CONTENT_CREATE: 'content:create',
+  CONTENT_READ: 'content:read',
+  CONTENT_UPDATE: 'content:update',
+  CONTENT_DELETE: 'content:delete',
+  
+  // File permissions
+  FILE_UPLOAD: 'file:upload',
+  FILE_DOWNLOAD: 'file:download',
+  FILE_DELETE: 'file:delete',
+} as const;
+
+export const ROLE_PERMISSIONS = {
+  [ROLES.ADMIN]: [
+    PERMISSIONS.USER_CREATE,
+    PERMISSIONS.USER_READ,
+    PERMISSIONS.USER_UPDATE,
+    PERMISSIONS.USER_DELETE,
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.ADMIN_ACCESS,
+    PERMISSIONS.SYSTEM_SETTINGS,
+    PERMISSIONS.CONTENT_CREATE,
+    PERMISSIONS.CONTENT_READ,
+    PERMISSIONS.CONTENT_UPDATE,
+    PERMISSIONS.CONTENT_DELETE,
+    PERMISSIONS.FILE_UPLOAD,
+    PERMISSIONS.FILE_DOWNLOAD,
+    PERMISSIONS.FILE_DELETE,
+  ],
+  [ROLES.MODERATOR]: [
+    PERMISSIONS.USER_READ,
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.CONTENT_CREATE,
+    PERMISSIONS.CONTENT_READ,
+    PERMISSIONS.CONTENT_UPDATE,
+    PERMISSIONS.FILE_UPLOAD,
+    PERMISSIONS.FILE_DOWNLOAD,
+  ],
+  [ROLES.USER]: [
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.CONTENT_CREATE,
+    PERMISSIONS.CONTENT_READ,
+    PERMISSIONS.FILE_UPLOAD,
+    PERMISSIONS.FILE_DOWNLOAD,
+  ],
+  [ROLES.GUEST]: [
+    PERMISSIONS.CONTENT_READ,
+    PERMISSIONS.FILE_DOWNLOAD,
+  ],
+} as const;
+

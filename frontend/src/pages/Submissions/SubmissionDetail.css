@@ -1,0 +1,156 @@
+/* Submission Detail Styles */
+
+.submission-detail-container {
+  min-height: calc(100vh - 200px);
+  background: #f9fafb;
+  padding: 24px 0;
+}
+
+.submission-detail-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.submission-detail-header {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.problem-link-section {
+  margin-top: 12px;
+}
+
+.problem-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #3b82f6;
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.problem-link:hover {
+  color: #2563eb;
+}
+
+.problem-title {
+  color: #1f2937;
+}
+
+.difficulty-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  color: white;
+}
+
+.difficulty-badge.difficulty-easy {
+  background: #00b8a3;
+}
+
+.difficulty-badge.difficulty-medium {
+  background: #ffc01e;
+}
+
+.difficulty-badge.difficulty-hard {
+  background: #ff375f;
+}
+
+.difficulty-badge.difficulty-expert {
+  background: #6c5ce7;
+}
+
+.header-top h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.submission-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.best-badge {
+  padding: 4px 8px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.submission-code-section {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.submission-code-section h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 16px 0;
+}
+
+.error-container {
+  text-align: center;
+  padding: 48px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  max-width: 600px;
+  margin: 48px auto;
+}
+
+.error-container h2 {
+  font-size: 24px;
+  color: #1f2937;
+  margin-bottom: 16px;
+}
+
+.error-container p {
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .header-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .submission-meta {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+
+

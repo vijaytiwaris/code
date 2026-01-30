@@ -1,0 +1,394 @@
+/* Verify Email Page Styles */
+
+.verify-email-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(to bottom right, #eff6ff, #eef2ff, #f0f9ff);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated Background */
+.verify-email-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.verify-email-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  animation: blob 8s infinite;
+}
+
+.verify-email-blob-1 {
+  width: 20rem;
+  height: 20rem;
+  background: linear-gradient(to right, #3b82f6, #2563eb);
+  top: -5rem;
+  left: -5rem;
+}
+
+.verify-email-blob-2 {
+  width: 25rem;
+  height: 25rem;
+  background: linear-gradient(to right, #6366f1, #4f46e5);
+  bottom: -8rem;
+  right: -8rem;
+  animation-delay: 2s;
+}
+
+/* Main Card */
+.verify-email-card {
+  position: relative;
+  z-index: 10;
+  max-width: 32rem;
+  width: 100%;
+}
+
+.verify-email-wrapper {
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 3rem 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: fadeInUp 0.6s ease-out;
+  text-align: center;
+}
+
+/* Icon Section */
+.verify-email-icon-wrapper {
+  width: 5rem;
+  height: 5rem;
+  background: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+  animation: scaleIn 0.5s ease-out 0.2s both;
+}
+
+.verify-email-icon-wrapper svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #2563eb;
+}
+
+.verify-email-icon-success {
+  background: linear-gradient(to bottom right, #d1fae5, #a7f3d0);
+}
+
+.verify-email-icon-success svg {
+  color: #059669;
+}
+
+.verify-email-icon-error {
+  background: linear-gradient(to bottom right, #fee2e2, #fecaca);
+}
+
+.verify-email-icon-error svg {
+  color: #dc2626;
+}
+
+/* Title and Subtitle */
+.verify-email-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.75rem;
+  animation: fadeInUp 0.6s ease-out 0.3s both;
+}
+
+.verify-email-subtitle {
+  font-size: 1rem;
+  color: #6b7280;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.6s ease-out 0.4s both;
+}
+
+.verify-email-email {
+  font-weight: 600;
+  color: #2563eb;
+}
+
+/* Status Messages */
+.verify-email-status {
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.6s ease-out 0.5s both;
+}
+
+.verify-email-status-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #059669;
+}
+
+.verify-email-status-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.verify-email-status-pending {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #d97706;
+}
+
+.verify-email-status-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Form Section */
+.verify-email-form {
+  margin-top: 2rem;
+  animation: fadeInUp 0.6s ease-out 0.6s both;
+}
+
+.verify-email-form-group {
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.verify-email-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.verify-email-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background-color: white;
+  color: #111827;
+  transition: all 0.2s ease;
+}
+
+.verify-email-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.verify-email-input-error {
+  border-color: #dc2626;
+}
+
+.verify-email-input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.verify-email-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+/* Buttons */
+.verify-email-button {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 1rem;
+}
+
+.verify-email-button-primary {
+  background: linear-gradient(to right, #2563eb, #6366f1);
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+}
+
+.verify-email-button-primary:hover:not(:disabled) {
+  background: linear-gradient(to right, #1d4ed8, #4f46e5);
+  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+  transform: translateY(-1px);
+}
+
+.verify-email-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.verify-email-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.verify-email-button-secondary {
+  background: white;
+  color: #2563eb;
+  border: 2px solid #2563eb;
+}
+
+.verify-email-button-secondary:hover {
+  background: #f0f9ff;
+}
+
+/* Resend Section */
+.verify-email-resend {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  animation: fadeInUp 0.6s ease-out 0.7s both;
+}
+
+.verify-email-resend-text {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+
+.verify-email-resend-button {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 0.875rem;
+  transition: color 0.2s ease;
+}
+
+.verify-email-resend-button:hover {
+  color: #1d4ed8;
+}
+
+.verify-email-resend-button:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* Countdown */
+.verify-email-countdown {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.5rem;
+}
+
+/* Links */
+.verify-email-links {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e5e7eb;
+  animation: fadeInUp 0.6s ease-out 0.8s both;
+}
+
+.verify-email-link {
+  display: block;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s ease;
+}
+
+.verify-email-link:hover {
+  color: #2563eb;
+}
+
+.verify-email-link:last-child {
+  margin-bottom: 0;
+}
+
+/* Loading Spinner */
+.verify-email-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blob {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .verify-email-wrapper {
+    padding: 2rem 1.5rem;
+  }
+
+  .verify-email-title {
+    font-size: 1.5rem;
+  }
+
+  .verify-email-icon-wrapper {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .verify-email-icon-wrapper svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+
