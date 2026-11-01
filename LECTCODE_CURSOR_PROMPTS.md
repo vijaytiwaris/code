@@ -78,6 +78,7 @@ IMPORTANT: Follow code.sql exactly - table names, columns, constraints, foreign 
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, database connection test karo
 - `code.sql` file ko manually execute karke verify karo ki sab tables create ho gaye
 - Database name 'code' confirm karo
@@ -161,6 +162,7 @@ IMPORTANT: Follow users.users_credentials, users.users_account_info, users.users
 ```
 
 **Status: ✅ COMPLETE (90%)**
+
 - ✅ Types created: `server/src/types/usersSchema.ts` (UserCredentials, UserAccountInfo, UserLoggingDetails)
 - ✅ Models created: `server/src/models/usersSchema.ts` (snake_case ↔ camelCase transformations)
 - ✅ Repository created: `server/src/repositories/usersSchemaRepository.ts` (all CRUD operations)
@@ -173,6 +175,7 @@ IMPORTANT: Follow users.users_credentials, users.users_account_info, users.users
 - ⚠️ Note: Some methods have different names but same functionality (e.g., `updateFailedLoginAttempts` instead of separate `incrementFailedAttempts`, `lockAccount`, `unlockAccount`)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, authentication endpoints test karo (register, login, logout)
 - Postman ya curl se API calls test karo
 - Database mein verify karo ki data correctly save ho raha hai
@@ -248,6 +251,7 @@ Create user authentication UI:
 ```
 
 **Status: ✅ COMPLETE (95%)**
+
 - ✅ Types created: `frontend/src/types/auth.ts` & `user.ts` (UserCredentials, UserAccountInfo, RegisterData, LoginData)
 - ✅ Service created: `frontend/src/services/authService.ts` (all auth methods, uses apiService, stores tokens in localStorage)
 - ⚠️ Context: Uses Redux (`authSlice`) instead of AuthContext (more robust, same functionality)
@@ -263,6 +267,7 @@ Create user authentication UI:
 - ⚠️ Note: Uses Redux Toolkit instead of Context API (better for complex state management)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, frontend run karo aur UI test karo
 - Login/Register forms properly kaam kar rahe hain ya nahi check karo
 - Form validation test karo
@@ -389,6 +394,7 @@ IMPORTANT: Follow problems.problem_categories, problems.problem_tags, problems.c
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/problems.ts` - All interfaces created (ProblemCategory, ProblemTag, Company, Problem, TestCase, ProblemHint, RelatedProblem)
 - ✅ Models: `server/src/models/Problem.ts` - Transformations created (snake_case ↔ camelCase)
 - ✅ Repositories: All 8 repositories created:
@@ -408,6 +414,7 @@ IMPORTANT: Follow problems.problem_categories, problems.problem_tags, problems.c
 - ✅ Types exported: Problems types added to `types/index.ts`
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, problems API endpoints test karo
 - Database mein manually ek problem add karke verify karo
 - Test cases properly link ho rahe hain ya nahi check karo
@@ -473,6 +480,7 @@ Create problems management UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/problems.ts` - All interfaces created (ProblemCategory, ProblemTag, Company, Problem, TestCase, ProblemHint, RelatedProblem, ProblemFilters, ProblemStatus)
 - ✅ Service: `frontend/src/services/problemService.ts` - All API methods implemented (getAllProblems, getProblemById, getProblemBySlug, searchProblems, getTestCases, getHints, getRelatedProblems)
 - ✅ ProblemList Page: `frontend/src/pages/Problems/ProblemList.tsx` - Complete with:
@@ -509,6 +517,7 @@ Create problems management UI:
 - ✅ Styling: CSS files created for all components with responsive design
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, problems list page test karo
 - Problem detail page properly render ho raha hai ya nahi check karo
 - Filters properly kaam kar rahe hain ya nahi verify karo
@@ -615,6 +624,7 @@ IMPORTANT: Follow submissions.submissions, submissions.submission_test_results, 
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/submissions.ts` - All interfaces created (Submission, SubmissionTestResult, UserProblemStatus, CodeReview, ExecutionResult, TestExecutionResult)
 - ✅ Models: `server/src/models/Submission.ts` - All transformation functions created (snake_case ↔ camelCase)
 - ✅ Repositories: All 3 repositories created:
@@ -648,6 +658,7 @@ IMPORTANT: Follow submissions.submissions, submissions.submission_test_results, 
 **Note:** Code execution service uses simplified execution for Python/JavaScript in development. For production, Docker container integration should be implemented for full sandboxing and security.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, code execution service test karo
 - Docker containers properly setup ho gaye hain ya nahi verify karo
 - Ek simple code submit karke test karo
@@ -714,6 +725,7 @@ Create code editor and submission UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/submissions.ts` - All interfaces created (Submission, SubmissionTestResult, SubmissionFilters, SubmitSolutionData, SubmissionStatus, ExecutionStatus, SupportedLanguage)
 - ✅ Service: `frontend/src/services/submissionService.ts` - All API methods implemented (submitSolution, getSubmissionById, getUserSubmissions, getAllSubmissions, getProblemSubmissions, getTestResults)
 - ✅ CodeEditor Component: `frontend/src/components/CodeEditor/CodeEditor.tsx` - Complete with:
@@ -766,12 +778,48 @@ Create code editor and submission UI:
 **Note:** CodeEditor uses a textarea-based implementation. For full Monaco Editor integration, install `@monaco-editor/react` and replace the textarea with Monaco Editor component.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, code editor test karo
 - Monaco Editor properly load ho raha hai ya nahi check karo
 - Language selection properly kaam kar raha hai ya nahi verify karo
 - Code submission properly ho rahi hai ya nahi test karo
 - Execution results properly display ho rahe hain ya nahi check karo
 - Mobile par editor properly responsive hai ya nahi test karo
+
+---
+
+## 📋 PHASE 3.5: ACADEMIC & UNIVERSITY FEATURES
+
+### Prompt 3.5.1: Assignment System - Backend
+
+```
+Create the backend for the Assignment and Grading System:
+
+1. Create `server/src/types/academic.ts`:
+   - Assignment interface (assignment_id, course_id, title, deadline)
+   - AssignmentProblem interface (mapping problems to assignments)
+   - AssignmentSubmission interface (handling late submissions, plagiarism scores)
+   - PlagiarismReport interface (similarity score, matched submission IDs)
+
+2. Create Repositories and Services:
+   - `assignmentRepository.ts` and `assignmentService.ts` for CRUD operations.
+   - Integrate MOSS or a basic similarity check for plagiarism detection.
+
+3. Create Controllers and Routes:
+   - `assignmentController.ts` with routes for Professor/TA to create assignments.
+   - Routes for students to view and submit assignments.
+   - `server/src/routes/academic.ts` mapped in app.ts.
+```
+
+### Prompt 3.5.2: Assignment System - Frontend
+
+```
+Create the frontend for the Assignment and Grading System:
+
+1. Create `frontend/src/services/academicService.ts` to connect with backend assignment routes.
+2. Create `frontend/src/pages/Academic/AssignmentList.tsx` for students to see active assignments.
+3. Create `frontend/src/pages/Academic/ProfessorDashboard.tsx` for TAs/Professors to grade and view plagiarism reports.
+```
 
 ---
 
@@ -875,6 +923,7 @@ IMPORTANT: Follow contests.contests, contests.contest_problems, contests.contest
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/contests.ts` - All interfaces created (Contest, ContestProblem, ContestParticipant, ContestSubmission, ContestAnnouncement, ContestFilters, CreateContestData, UpdateContestData, etc.)
 - ✅ Models: `server/src/models/Contest.ts` - All transformation functions created (snake_case ↔ camelCase) with slug generation utility
 - ✅ Repositories: All 5 repositories created:
@@ -906,6 +955,7 @@ IMPORTANT: Follow contests.contests, contests.contest_problems, contests.contest
 **Note:** Leaderboard calculation implements ICPC-style scoring with penalty calculation. Contest status updates (upcoming → live → ended) should be handled by a scheduled job/cron in production.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, contests API endpoints test karo
 - Contest creation properly kaam kar raha hai ya nahi verify karo
 - Contest registration properly ho rahi hai ya nahi test karo
@@ -965,6 +1015,7 @@ Create contests UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/contests.ts` - All interfaces created (Contest, ContestProblem, ContestParticipant, ContestSubmission, ContestAnnouncement, ContestFilters, ContestStatus, ContestType, LeaderboardType, etc.)
 - ✅ Service: `frontend/src/services/contestService.ts` - All API methods implemented (getAllContests, getContestById, registerForContest, getContestLeaderboard, getContestProblems, getContestParticipants, getContestAnnouncements)
 - ✅ ContestList Page: `frontend/src/pages/Contests/ContestList.tsx` - Complete with:
@@ -1006,6 +1057,7 @@ Create contests UI:
 **Note:** Real-time leaderboard updates use polling (5s interval). For production, WebSocket integration can be added for true real-time updates.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, contests list page test karo
 - Contest detail page properly render ho raha hai ya nahi check karo
 - Timer properly kaam kar raha hai ya nahi verify karo
@@ -1102,6 +1154,7 @@ IMPORTANT: Follow ratings.user_ratings, ratings.rating_history, ratings.global_l
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/ratings.ts` - All interfaces created (UserRating, RatingHistory, GlobalLeaderboard, WeeklyLeaderboard, MonthlyLeaderboard, TopicWiseLeaderboard, LanguageWiseLeaderboard, CountryLeaderboard, ContestRatingChange, and all DTOs)
 - ✅ Models: `server/src/models/Rating.ts` - All mappers created for transforming database rows (snake_case) to application types (camelCase) and vice versa
 - ✅ Repositories:
@@ -1129,7 +1182,7 @@ IMPORTANT: Follow ratings.user_ratings, ratings.rating_history, ratings.global_l
   - GET /api/leaderboard/language/:language
   - GET /api/leaderboard/country/:country
   - GET /api/leaderboard/user/:userId/rank
-- ✅ Routes: 
+- ✅ Routes:
   - `server/src/routes/ratings.ts` - Rating routes registered at /api/ratings
   - `server/src/routes/leaderboard.ts` - Leaderboard routes registered at /api/leaderboard
 - ✅ App Registration: Routes registered in `server/src/app.ts`
@@ -1138,6 +1191,7 @@ IMPORTANT: Follow ratings.user_ratings, ratings.rating_history, ratings.global_l
 **Note:** ELO rating calculation uses standard K-factor (32) and percentile-based contest rating system. Leaderboard updates should be handled via database triggers/materialized views or scheduled jobs in production.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, ratings API endpoints test karo
 - ELO rating calculation properly ho raha hai ya nahi verify karo
 - Leaderboard properly update ho raha hai ya nahi check karo
@@ -1198,6 +1252,7 @@ Create ratings and leaderboards UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/ratings.ts` - All interfaces created (UserRating, RatingHistory, LeaderboardEntry, Division, RatingCategory, ChangeReason, SupportedLanguage)
 - ✅ Service: `frontend/src/services/ratingService.ts` - All API methods implemented (getUserRating, getRatingHistory, getGlobalLeaderboard, getWeeklyLeaderboard, getMonthlyLeaderboard, getTopicWiseLeaderboard, getLanguageWiseLeaderboard, getCountryLeaderboard, getUserRank)
 - ✅ LeaderboardList Page: `frontend/src/pages/Leaderboard/LeaderboardList.tsx` - Complete with:
@@ -1241,6 +1296,7 @@ Create ratings and leaderboards UI:
 **Note:** Rating history graph uses SVG for rendering. For production, consider using a charting library (e.g., Chart.js, Recharts) for better interactivity and features.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, leaderboard pages test karo
 - Rating history graph properly render ho raha hai ya nahi check karo
 - Leaderboard tabs properly switch ho rahe hain ya nahi verify karo
@@ -1337,6 +1393,7 @@ IMPORTANT: Follow community.discussions, community.discussion_comments, communit
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/community.ts` - All interfaces created (Discussion, DiscussionComment, Vote, DiscussionType, DiscussionStatus, VoteType, and all DTOs)
 - ✅ Models: `server/src/models/Discussion.ts` - All mappers created for transforming database rows (snake_case) to application types (camelCase) and vice versa
 - ✅ Repositories:
@@ -1379,6 +1436,7 @@ IMPORTANT: Follow community.discussions, community.discussion_comments, communit
 **Note:** Vote system supports toggle functionality - clicking the same vote type again removes the vote. Vote counts (upvotes_count, downvotes_count) and replies_count are automatically updated. Views count is incremented when discussions are viewed. Comments support threading via parent_comment_id.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, discussion API endpoints test karo
 - Discussion creation properly kaam kar raha hai ya nahi verify karo
 - Comments properly thread ho rahe hain ya nahi check karo
@@ -1440,6 +1498,7 @@ Create discussion UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/community.ts` - All interfaces created (Discussion, DiscussionComment, Vote, DiscussionType, DiscussionStatus, VoteType, and DTOs)
 - ✅ Service: `frontend/src/services/discussionService.ts` - All API methods implemented:
   - getDiscussionsByProblemId, getDiscussionById
@@ -1485,6 +1544,7 @@ Create discussion UI:
 **Note:** All components support markdown rendering, authentication checks, and proper error handling. Discussion cards link to full discussion detail page. Comments support threading with nested replies. Vote counts update in real-time.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, discussion UI test karo
 - Discussion creation form properly kaam kar raha hai ya nahi verify karo
 - Comments properly display ho rahe hain ya nahi check karo
@@ -1577,6 +1637,7 @@ IMPORTANT: Follow learning.learning_paths, learning.learning_path_problems, lear
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/learning.ts` - All interfaces created (LearningPath, LearningPathProblem, UserPathProgress, DifficultyLevel, and all DTOs)
 - ✅ Models: `server/src/models/LearningPath.ts` - All mappers created for transforming database rows (snake_case) to application types (camelCase) and vice versa. Includes slug generation utility.
 - ✅ Repositories:
@@ -1615,6 +1676,7 @@ IMPORTANT: Follow learning.learning_paths, learning.learning_path_problems, lear
 **Note:** The implementation follows the actual schema from code.sql which uses `current_problem_order` instead of `current_problem_id`. Progress tracking automatically calculates completion percentage based on solved problems. The system supports auto-enrollment when users access paths they haven't enrolled in. Next problem recommendation finds the first unsolved problem starting from the current problem order.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, learning paths API endpoints test karo
 - Path creation properly kaam kar raha hai ya nahi verify karo
 - User enrollment properly ho rahi hai ya nahi test karo
@@ -1669,6 +1731,7 @@ Create learning paths UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/learning.ts` - All interfaces created (LearningPath, LearningPathProblem, UserPathProgress, DifficultyLevel, and extended types)
 - ✅ Service: `frontend/src/services/learningPathService.ts` - All API methods implemented:
   - getAllPaths, getPathById, getPathProblems
@@ -1710,10 +1773,41 @@ Create learning paths UI:
 **Note:** The UI automatically fetches user progress for enrolled paths. Enrollment is handled with proper authentication checks. Next problem recommendation is displayed prominently for enrolled users. All markdown content (description, prerequisites, learning objectives) is properly rendered using MarkdownRenderer component.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, learning paths UI test karo
 - Path enrollment properly kaam kar raha hai ya nahi verify karo
 - Progress tracking properly display ho raha hai ya nahi check karo
 - Next problem recommendation properly show ho raha hai ya nahi test karo
+
+---
+
+## 📋 PHASE 7.5: STUDENT SUPPORT & MENTORSHIP
+
+### Prompt 7.5.1: Mentorship System - Backend
+
+```
+Create the Mentorship and TA Support system:
+
+1. Create `server/src/types/mentorship.ts`:
+   - MentorshipSession interface (student_id, mentor_id, scheduled_time, topic)
+   - DoubtQuery interface (for "Ask a TA" live system)
+
+2. Create Repositories and Services:
+   - `mentorshipRepository.ts` for managing session scheduling.
+   - `doubtResolutionService.ts` for handling live Q&A queues.
+
+3. Create Controllers and Routes:
+   - Map routes in `server/src/routes/mentorship.ts`.
+```
+
+### Prompt 7.5.2: Mentorship System - Frontend
+
+```
+Create the Mentorship frontend:
+
+1. Create `frontend/src/pages/Support/MentorshipDashboard.tsx` for scheduling sessions with Alumni.
+2. Create `frontend/src/components/LiveDoubt/AskTAWidget.tsx` for real-time doubt resolution chats.
+```
 
 ---
 
@@ -1755,6 +1849,7 @@ IMPORTANT: Use submissions.submissions, users.user_gamification, ratings.user_ra
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/dashboard.ts` - All interfaces created:
   - DashboardStats (totalProblemsSolved, problemsSolvedByDifficulty, totalContestsParticipated, currentStreak, longestStreak, currentRating, division, totalSubmissions, acceptedSubmissions, learningPathsEnrolled, learningPathsCompleted)
   - RecentActivity (type, title, description, timestamp, metadata)
@@ -1797,6 +1892,7 @@ IMPORTANT: Use submissions.submissions, users.user_gamification, ratings.user_ra
 - ✅ Index Exports: All services, controllers, and types exported in respective index files
 
 **Note:** Queries are optimized using:
+
 - DISTINCT for unique counts
 - is_best_submission filter for accurate problem solved counts
 - Proper indexing on user_id, submission_status, problem_id
@@ -1806,6 +1902,7 @@ IMPORTANT: Use submissions.submissions, users.user_gamification, ratings.user_ra
 Upcoming contests can be fetched separately via the contests API with status='upcoming' filter. Recent activity includes contest participations but focuses on past activities.
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, dashboard API endpoints test karo
 - Statistics properly calculate ho rahe hain ya nahi verify karo
 - Recent activity properly fetch ho rahi hai ya nahi check karo
@@ -1867,6 +1964,7 @@ IMPORTANT: Follow users.users_account_info, users.user_preferences, users.user_s
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/profile.ts` - All interfaces created:
   - UserProfile (combines users_account_info + users_credentials with camelCase)
   - UserPreferences (theme, language, editor settings, timezone, date/time format, notification preferences)
@@ -1908,7 +2006,8 @@ IMPORTANT: Follow users.users_account_info, users.user_preferences, users.user_s
 - ✅ App Registration: Routes registered in `server/src/app.ts` at `/api/profile`
 - ✅ Index Exports: All repositories, services, controllers, and types exported in respective index files
 
-**Note:** 
+**Note:**
+
 - Profile combines data from users.users_account_info and users.users_credentials tables
 - Preferences are created with defaults if they don't exist (theme: light, language: en, editor defaults)
 - Subscription defaults to 'free' with 'active' status if doesn't exist
@@ -1916,6 +2015,7 @@ IMPORTANT: Follow users.users_account_info, users.user_preferences, users.user_s
 - All validation follows database constraints exactly
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, profile API endpoints test karo
 - Profile update properly kaam kar raha hai ya nahi verify karo
 - Preferences properly save ho rahe hain ya nahi check karo
@@ -1989,6 +2089,7 @@ Create user dashboard and profile UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/dashboard.ts` - All interfaces created:
   - DashboardStats (matching backend exactly)
   - RecentActivity (with ActivityType and metadata)
@@ -2021,10 +2122,10 @@ Create user dashboard and profile UI:
 - ✅ Settings Page: `frontend/src/pages/Profile/Settings.tsx` - Complete with:
   - Tabbed interface: Preferences, Notifications, Privacy, Account
   - Preferences Tab:
-    * Theme selection (Light, Dark, Auto - radio buttons)
-    * Language selection (dropdown: en, hi, es, fr, de)
-    * Editor Settings: Font Size (10-24), Tab Size (2-8), Word Wrap, Line Numbers, Auto Complete, Auto Save checkboxes, Auto Save Interval (10-300 seconds) when auto save enabled
-    * Date & Time: Timezone, Date Format, Time Format (24h/12h)
+    - Theme selection (Light, Dark, Auto - radio buttons)
+    - Language selection (dropdown: en, hi, es, fr, de)
+    - Editor Settings: Font Size (10-24), Tab Size (2-8), Word Wrap, Line Numbers, Auto Complete, Auto Save checkboxes, Auto Save Interval (10-300 seconds) when auto save enabled
+    - Date & Time: Timezone, Date Format, Time Format (24h/12h)
   - Save Preferences button
   - Notifications, Privacy, Account tabs (placeholder for future implementation)
   - All preferences loaded from and saved to backend
@@ -2042,12 +2143,14 @@ Create user dashboard and profile UI:
   - Settings.css: Tab navigation, form groups, radio/checkbox groups, responsive design
 
 **Note:**
+
 - Dashboard uses a visual bar chart for difficulty breakdown (can be enhanced with Chart.js later)
 - Profile page already exists and displays user information, rating, and links to rating history
 - Settings page has placeholder tabs for Notifications, Privacy, and Account (can be implemented later)
 - All pages are fully responsive and use modern CSS Grid and Flexbox layouts
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, dashboard page test karo
 - Statistics properly display ho rahe hain ya nahi verify karo
 - Charts properly render ho rahe hain ya nahi check karo
@@ -2152,6 +2255,7 @@ IMPORTANT: Follow interviews.mock_interviews, interviews.mock_interview_problems
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/interviews.ts` - All interfaces created:
   - MockInterview, MockInterviewProblem, UserMockInterview, MockInterviewSubmission, MockInterviewFeedback
   - Database row types (snake_case) and application types (camelCase)
@@ -2194,13 +2298,13 @@ IMPORTANT: Follow interviews.mock_interviews, interviews.mock_interview_problems
   - submitSolution: Validates session is in_progress, gets problem order, submits via submissionService, creates interview submission record with time taken and solved status
   - completeInterview: Completes interview session and generates feedback
   - generateFeedback: Comprehensive feedback generation:
-    * Calculates problems solved count, average time per problem, code quality score
-    * Calculates performance rating (1.0-5.0) based on solve rate, time, and quality
-    * Calculates overall score (0-100) with bonuses
-    * Generates strengths and areas of improvement
-    * Recommends similar problems based on interview problems
-    * Creates detailed interview report (JSONB) with all metrics
-    * Updates user interview with performance_rating and overall_score
+    - Calculates problems solved count, average time per problem, code quality score
+    - Calculates performance rating (1.0-5.0) based on solve rate, time, and quality
+    - Calculates overall score (0-100) with bonuses
+    - Generates strengths and areas of improvement
+    - Recommends similar problems based on interview problems
+    - Creates detailed interview report (JSONB) with all metrics
+    - Updates user interview with performance_rating and overall_score
 - ✅ Controller: `server/src/controllers/mockInterviewController.ts` - All endpoints implemented:
   - GET /api/interviews - Get all interviews (public, with filters)
   - GET /api/interviews/:id - Get interview by ID (public, includes problems)
@@ -2216,6 +2320,7 @@ IMPORTANT: Follow interviews.mock_interviews, interviews.mock_interview_problems
 - ✅ Index Exports: All repositories, services, controllers, types, and models exported in respective index files
 
 **Note:**
+
 - Interview submission integrates with existing submissionService for code execution
 - Feedback generation includes comprehensive performance metrics calculation
 - Recommendations are generated based on interview problems (similar difficulty/tags)
@@ -2223,6 +2328,7 @@ IMPORTANT: Follow interviews.mock_interviews, interviews.mock_interview_problems
 - Soft delete uses is_active flag instead of deleted_at
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, mock interview API endpoints test karo
 - Interview start properly kaam kar raha hai ya nahi verify karo
 - Solution submission properly ho rahi hai ya nahi check karo
@@ -2286,6 +2392,7 @@ Create mock interview UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/interviews.ts` - All interfaces created:
   - MockInterview, MockInterviewProblem, UserMockInterview, MockInterviewSubmission, MockInterviewFeedback
   - Type definitions: InterviewType, DifficultyLevel, InterviewMode, SessionStatus
@@ -2352,6 +2459,7 @@ Create mock interview UI:
   - InterviewTimer.css: Timer display, progress bar, warning/expired states
 
 **Note:**
+
 - InterviewSession loads session data using the new getSession endpoint
 - Timer automatically completes interview when time expires
 - Performance graph uses bar chart visualization
@@ -2359,6 +2467,7 @@ Create mock interview UI:
 - Code editor integration uses existing CodeEditor component
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, mock interview UI test karo
 - Interview session properly start ho raha hai ya nahi verify karo
 - Timer properly kaam kar raha hai ya nahi check karo
@@ -2450,6 +2559,7 @@ IMPORTANT: Follow users.user_gamification, users.user_badges, users.user_learnin
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/gamification.ts` - All interfaces created:
   - UserGamification, UserBadge, UserLearningGoal (with snake_case row types and camelCase app types)
   - Type definitions: LevelName (Bronze, Silver, Gold, Platinum, Diamond, Master), BadgeType, GoalType, GoalStatus, GoalUnit
@@ -2489,10 +2599,10 @@ IMPORTANT: Follow users.user_gamification, users.user_badges, users.user_learnin
   - updateStreak: Updates streak and awards 5 points per day for streak maintenance
   - checkLevelUp: Calculates level based on total points (Bronze: 0-1000, Silver: 1001-5000, Gold: 5001-15000, Platinum: 15001-50000, Diamond: 50001+, Master: 100000+), updates level and experience points to next level
   - checkBadgeEligibility: Checks and awards badges for:
-    * Problem solving: First Problem (1), Problem Solver (10), Problem Master (50), Centurion (100)
-    * Streaks: Week Warrior (7 days), Monthly Champion (30 days), Century Streak (100 days)
-    * Contests: Contestant (1 participation), Winner (1 win)
-    * Levels: Silver Rank, Gold Rank, Platinum Rank, Diamond Rank, Master Rank
+    - Problem solving: First Problem (1), Problem Solver (10), Problem Master (50), Centurion (100)
+    - Streaks: Week Warrior (7 days), Monthly Champion (30 days), Century Streak (100 days)
+    - Contests: Contestant (1 participation), Winner (1 win)
+    - Levels: Silver Rank, Gold Rank, Platinum Rank, Diamond Rank, Master Rank
   - awardBadge: Awards badge to user
   - getUserBadges: Gets all badges for user
   - getUserLearningGoals: Gets all learning goals for user
@@ -2519,6 +2629,7 @@ IMPORTANT: Follow users.user_gamification, users.user_badges, users.user_learnin
   - types/index.ts: gamification exports
 
 **Note:**
+
 - Level calculation based on total points (not experience points)
 - Streak logic handles consecutive days and resets if broken
 - Badge system prevents duplicate awards
@@ -2526,6 +2637,7 @@ IMPORTANT: Follow users.user_gamification, users.user_badges, users.user_learnin
 - All methods follow code.sql schema exactly (including field names and constraints)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, gamification API endpoints test karo
 - Points properly award ho rahe hain ya nahi verify karo
 - Streak properly update ho raha hai ya nahi check karo
@@ -2612,6 +2724,7 @@ IMPORTANT: Follow users.user_friends, users.user_teams, users.user_team_members 
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/social.ts` - All interfaces created:
   - UserFriend, UserTeam, UserTeamMember (with snake_case row types and camelCase app types)
   - Type definitions: FriendshipStatus (pending, accepted, blocked, rejected), TeamStatus (active, archived, deleted), TeamType (study_group, competition_team, project_team), TeamMemberRole (owner, admin, member), TeamMemberStatus (active, left, removed)
@@ -2691,6 +2804,7 @@ IMPORTANT: Follow users.user_friends, users.user_teams, users.user_team_members 
   - types/index.ts: social exports
 
 **Note:**
+
 - Friend requests are bidirectional (can check from either user_id or friend_id)
 - Team member count is automatically updated when members join/leave
 - Team codes are auto-generated if not provided (8-character hex codes)
@@ -2698,6 +2812,7 @@ IMPORTANT: Follow users.user_friends, users.user_teams, users.user_team_members 
 - All methods follow code.sql schema exactly (including all fields and constraints)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, social features API endpoints test karo
 - Friend requests properly send ho rahe hain ya nahi verify karo
 - Team creation properly kaam kar raha hai ya nahi check karo
@@ -2759,6 +2874,7 @@ Create gamification and social features UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/gamification.ts` - All interfaces created:
   - UserGamification, UserBadge, UserLearningGoal (matching backend with string dates)
   - Type definitions: LevelName, BadgeType, GoalType, GoalStatus, GoalUnit
@@ -2853,6 +2969,7 @@ Create gamification and social features UI:
   - Teams.css: Teams grid, modals, sidebar, member list
 
 **Note:**
+
 - Gamification profile shows comprehensive stats with visual progress indicators
 - Streak calendar uses GitHub-style color coding for activity intensity
 - Friends page supports sending requests, accepting, and removing friends
@@ -2861,6 +2978,7 @@ Create gamification and social features UI:
 - Badge system displays with type-based color coding and icons
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, gamification UI test karo
 - Badges properly display ho rahe hain ya nahi verify karo
 - Streak calendar properly render ho raha hai ya nahi check karo
@@ -2919,6 +3037,7 @@ IMPORTANT: Follow system.notifications table from code.sql exactly.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/notifications.ts` - All interfaces created:
   - Notification interface (with snake_case row type and camelCase app type)
   - Type definitions: NotificationType (contest_reminder, achievement, friend_activity, friend_request, team_invitation, submission_result, rating_change, system_announcement, streak_reminder, goal_progress, learning_path_update, contest_result)
@@ -2967,6 +3086,7 @@ IMPORTANT: Follow system.notifications table from code.sql exactly.
   - types/index.ts: notifications exports
 
 **Note:**
+
 - Notification schema uses notification_title, notification_content, and notification_data (JSONB) fields
 - All notification operations verify user ownership
 - Contest reminders include smart time-based messaging
@@ -2974,6 +3094,7 @@ IMPORTANT: Follow system.notifications table from code.sql exactly.
 - All methods follow code.sql schema exactly (including is_sent and sent_at fields)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, notifications API endpoints test karo
 - Notifications properly create ho rahe hain ya nahi verify karo
 - Read/unread status properly update ho raha hai ya nahi check karo
@@ -3053,6 +3174,7 @@ IMPORTANT: Follow system.video_solutions, system.saved_searches, system.api_keys
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/system.ts` - All interfaces created:
   - VideoSolution interface (with snake_case row type and camelCase app type)
   - SavedSearch interface
@@ -3133,6 +3255,7 @@ IMPORTANT: Follow system.video_solutions, system.saved_searches, system.api_keys
   - types/index.ts: system exports
 
 **Note:**
+
 - API keys are generated with `lct_` prefix and 32-byte random hex (64 chars), hashed with bcrypt
 - Plain API key is only returned on creation, never stored or returned again
 - Video solutions support views tracking
@@ -3142,6 +3265,7 @@ IMPORTANT: Follow system.video_solutions, system.saved_searches, system.api_keys
 - Admin checks are marked as TODO (can be added later with role-based middleware)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, system features API endpoints test karo
 - Video solutions properly link ho rahe hain ya nahi verify karo
 - Saved searches properly save ho rahe hain ya nahi check karo
@@ -3191,6 +3315,7 @@ Create notifications and system features UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/system.ts` - All interfaces created:
   - Notification, NotificationType, NotificationFilters interfaces
   - VideoSolution interface
@@ -3255,6 +3380,7 @@ Create notifications and system features UI:
   - Positioned before Logout button
 
 **Note:**
+
 - NotificationBell polls for new notifications every 30 seconds
 - Video solutions support iframe embedding (YouTube, Vimeo, etc.)
 - Saved searches can be applied to navigate to problems page with filters
@@ -3262,6 +3388,7 @@ Create notifications and system features UI:
 - CSS includes responsive design and hover effects
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, notifications UI test karo
 - Notification bell properly kaam kar raha hai ya nahi verify karo
 - Video solutions properly play ho rahe hain ya nahi check karo
@@ -3347,6 +3474,7 @@ IMPORTANT: Follow admin.admin_users, admin.system_config, admin.content_reports,
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/admin.ts` - All interfaces created:
   - AdminUser interface (with snake_case row type and camelCase app type)
   - SystemConfig interface
@@ -3445,6 +3573,7 @@ IMPORTANT: Follow admin.admin_users, admin.system_config, admin.content_reports,
   - types/index.ts: admin exports
 
 **Note:**
+
 - Admin roles: super_admin, admin, moderator, support, content_manager
 - Super admin has all permissions automatically
 - Content reports support filtering by status, resource type, priority, and assignment
@@ -3454,6 +3583,7 @@ IMPORTANT: Follow admin.admin_users, admin.system_config, admin.content_reports,
 - All admin actions should be logged (can be extended with admin_actions table)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, admin panel API endpoints test karo
 - Admin authentication properly kaam kar raha hai ya nahi verify karo
 - User management properly ho raha hai ya nahi check karo
@@ -3510,6 +3640,7 @@ Create admin panel UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `frontend/src/types/admin.ts` - All interfaces created:
   - AdminUser, SystemConfig, ContentReport, UserWarning interfaces
   - AdminDashboardStats interface
@@ -3586,6 +3717,7 @@ Create admin panel UI:
 - ✅ Index File: `frontend/src/pages/Admin/index.ts` - Exports all admin pages
 
 **Note:**
+
 - AdminLayout provides consistent navigation across all admin pages
 - All pages include loading states and error handling
 - Modals for actions (suspend, ban, review) with form validation
@@ -3595,6 +3727,7 @@ Create admin panel UI:
 - Admin routes are protected but don't check admin role on frontend (backend handles this)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, admin panel UI test karo
 - Admin dashboard properly display ho raha hai ya nahi verify karo
 - User management properly kaam kar raha hai ya nahi check karo
@@ -3647,6 +3780,7 @@ IMPORTANT: Follow users.user_subscriptions table from code.sql exactly.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Service: `server/src/services/subscriptionService.ts` - Complete with:
   - getSubscription: Get user subscription
   - createSubscription: Create subscription with duration and billing cycle
@@ -3709,6 +3843,7 @@ IMPORTANT: Follow users.user_subscriptions table from code.sql exactly.
   - Cancellation: cancelled_at, cancellation_reason
 
 **Note:**
+
 - Payment gateway integration uses mock implementations (Stripe/Razorpay SDK integration needed in production)
 - Auto-renewal logic is implemented but requires payment gateway integration for actual charging
 - Webhook handling is implemented with signature verification (gateway-specific verification needed in production)
@@ -3716,6 +3851,7 @@ IMPORTANT: Follow users.user_subscriptions table from code.sql exactly.
 - Subscription expiry is handled automatically with cron job support
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, subscription API endpoints test karo
 - Premium status check properly kaam kar raha hai ya nahi verify karo
 - Payment integration properly ho raha hai ya nahi check karo
@@ -3757,6 +3893,7 @@ IMPORTANT: Use premiumCheck middleware for all premium routes.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Problem Service: Updated `server/src/services/problemService.ts`:
   - getProblemById: Checks premium status for premium problems
   - getProblemBySlug: Checks premium status for premium problems
@@ -3815,6 +3952,7 @@ IMPORTANT: Use premiumCheck middleware for all premium routes.
   - PAYMENT_SUCCESS: '/payment/success'
 
 **Note:**
+
 - Premium checks are implemented at service level for better control
 - Controllers pass userId from authenticated requests
 - Premium badges can be added to problem cards, video lists, etc.
@@ -3823,6 +3961,7 @@ IMPORTANT: Use premiumCheck middleware for all premium routes.
 - All premium features use subscriptionService.isPremiumFeatureAccessible for consistent access control
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, premium features properly restrict ho rahe hain ya nahi verify karo
 - Upgrade flow properly kaam kar raha hai ya nahi check karo
 - Premium badges properly display ho rahe hain ya nahi test karo
@@ -3862,6 +4001,7 @@ IMPORTANT: Use problems.problem_categories and submissions.user_problem_status t
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/topicPractice.ts` - Complete with:
   - Topic: Alias for ProblemCategory
   - TopicStats: Statistics interface with:
@@ -3917,6 +4057,7 @@ IMPORTANT: Use problems.problem_categories and submissions.user_problem_status t
   - submissions.submissions: For submission data and time calculations
 
 **Note:**
+
 - Statistics are calculated in real-time from database queries
 - Weak/strong areas require minimum 3 attempts for accuracy
 - Streak calculation checks consecutive days from today backwards
@@ -3924,6 +4065,7 @@ IMPORTANT: Use problems.problem_categories and submissions.user_problem_status t
 - All calculations round to 2 decimal places for percentages and time
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, topic-wise practice API endpoints test karo
 - Topic statistics properly calculate ho rahe hain ya nahi verify karo
 - Progress tracking properly update ho raha hai ya nahi check karo
@@ -3969,6 +4111,7 @@ IMPORTANT: Use submissions.submissions, submissions.user_problem_status, problem
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: `server/src/types/recommendations.ts` - Complete with:
   - StudyPlan: Study plan interface with plan details, problems, completion tracking
   - StudyPlanProblem: Problem in study plan with order, scheduled date, completion status
@@ -3981,33 +4124,33 @@ IMPORTANT: Use submissions.submissions, submissions.user_problem_status, problem
   - getSimilarProblems: Get similar problems based on category, tags, and difficulty
   - generateStudyPlan: Generate personalized 30-day study plan
   - Recommendation logic includes:
-    * Based on user's solved problems: Excludes solved problems
-    * Based on user's weak areas: Prioritizes problems in weak categories (accuracy < 50%)
-    * Based on similar users' progress: Collaborative filtering (users who solved similar problems)
-    * Based on trending problems: Problems with high submission count in last 7 days
-    * Based on upcoming contests: Problems featured in upcoming contests
-    * Difficulty progression logic: Prefers problems 1 level above user's average difficulty
-    * Topic coverage balance: Prioritizes topics user hasn't covered yet
+    - Based on user's solved problems: Excludes solved problems
+    - Based on user's weak areas: Prioritizes problems in weak categories (accuracy < 50%)
+    - Based on similar users' progress: Collaborative filtering (users who solved similar problems)
+    - Based on trending problems: Problems with high submission count in last 7 days
+    - Based on upcoming contests: Problems featured in upcoming contests
+    - Difficulty progression logic: Prefers problems 1 level above user's average difficulty
+    - Topic coverage balance: Prioritizes topics user hasn't covered yet
   - Scoring algorithm with weighted factors:
-    * Difficulty progression: 30% weight
-    * Weak areas: +20 points
-    * Topic coverage: +15 points
-    * Trending: +10 points
-    * Upcoming contests: +15 points
-    * Similar users: 20% weight
-    * Acceptance rate: 10% weight
-    * Penalty for attempted but unsolved: -5 points
+    - Difficulty progression: 30% weight
+    - Weak areas: +20 points
+    - Topic coverage: +15 points
+    - Trending: +10 points
+    - Upcoming contests: +15 points
+    - Similar users: 20% weight
+    - Acceptance rate: 10% weight
+    - Penalty for attempted but unsolved: -5 points
 - ✅ Study Plan Service: `server/src/services/studyPlanService.ts` - Complete with:
   - generateDailyPlan: Generate daily practice plan with 5 problems (balanced difficulty: 2 Easy, 2 Medium, 1 Hard)
   - generateWeeklyPlan: Generate weekly plan with 7 daily plans
   - updatePlanProgress: Update plan progress (placeholder for database integration)
   - Adaptive difficulty adjustment: Adjusts difficulty based on user's recent accuracy
-    * If accuracy >= 80% with >= 5 attempts: Suggest harder problems
-    * If accuracy < 50% with >= 5 attempts: Suggest easier problems
+    - If accuracy >= 80% with >= 5 attempts: Suggest harder problems
+    - If accuracy < 50% with >= 5 attempts: Suggest easier problems
   - Helper methods:
-    * createDailyProblemList: Creates balanced daily problem list
-    * getCompletedProblemsCount: Gets completed problems count in date range
-    * generateWeeklyGoals: Generates personalized weekly goals
+    - createDailyProblemList: Creates balanced daily problem list
+    - getCompletedProblemsCount: Gets completed problems count in date range
+    - generateWeeklyGoals: Generates personalized weekly goals
 - ✅ Controller: `server/src/controllers/recommendationController.ts` - Complete with:
   - GET /api/recommendations/problems: Get recommended problems (protected)
   - GET /api/recommendations/next: Get next problem suggestion (protected)
@@ -4033,6 +4176,7 @@ IMPORTANT: Use submissions.submissions, submissions.user_problem_status, problem
   - contests.contest_problems: For contest problem mappings
 
 **Note:**
+
 - Recommendation scoring uses weighted algorithm with multiple factors
 - Similar problems found by category, tags, and difficulty level
 - Study plans are generated dynamically based on user's progress
@@ -4042,6 +4186,7 @@ IMPORTANT: Use submissions.submissions, submissions.user_problem_status, problem
 - All recommendations exclude already solved problems
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, recommendation API endpoints test karo
 - Problem recommendations properly generate ho rahe hain ya nahi verify karo
 - Study plan properly create ho raha hai ya nahi check karo
@@ -4086,6 +4231,7 @@ Create topic-wise practice and recommendations UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: Created `frontend/src/types/topicPractice.ts` and `frontend/src/types/recommendations.ts`:
   - Topic, TopicStats, TopicProgress interfaces
   - StudyPlan, StudyPlanProblem, DailyPlan, WeeklyPlan, RecommendationScore interfaces
@@ -4116,17 +4262,17 @@ Create topic-wise practice and recommendations UI:
   - Uses ProblemCard component
 - ✅ Page: `frontend/src/pages/StudyPlan/StudyPlan.tsx` - Complete with:
   - Today's plan section:
-    * Date display
-    * Statistics: Problems count, estimated time, topics count
-    * Difficulty breakdown (Easy, Medium, Hard counts)
-    * Today's problems list with completion badges
+    - Date display
+    - Statistics: Problems count, estimated time, topics count
+    - Difficulty breakdown (Easy, Medium, Hard counts)
+    - Today's problems list with completion badges
   - Study plan overview:
-    * Progress bar with completion percentage
-    * Start and end dates
-    * Problems completed count
+    - Progress bar with completion percentage
+    - Start and end dates
+    - Problems completed count
   - Reminder settings:
-    * Toggle for enabling reminders
-    * Time picker for reminder time
+    - Toggle for enabling reminders
+    - Time picker for reminder time
 - ✅ Routes: Added to `frontend/src/App.tsx`:
   - `/topics` - TopicList (public)
   - `/topics/:categoryId` - TopicDetail (public)
@@ -4140,6 +4286,7 @@ Create topic-wise practice and recommendations UI:
 - ✅ Index Files: Created for Topics, Recommendations, and StudyPlan pages
 
 **Note:**
+
 - All pages use Layout component for consistent navigation
 - ProblemCard component reused for problem display
 - Progress bars and statistics displayed with proper formatting
@@ -4148,6 +4295,7 @@ Create topic-wise practice and recommendations UI:
 - All pages include loading states and error handling
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, topic pages test karo
 - Recommendations properly display ho rahe hain ya nahi verify karo
 - Study plan properly show ho raha hai ya nahi check karo
@@ -4188,6 +4336,7 @@ IMPORTANT: Follow problems.companies and problems.company_problem_mapping tables
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: Created `server/src/types/companies.ts` with:
   - CompanyStats: Statistics including total problems, solved, attempted, accuracy, difficulty distribution, most frequent problems, completion percentage
   - CompanyProgress: Progress tracking including solved/attempted counts, completion percentage, last activity date, recent problems, recommended problems
@@ -4196,18 +4345,18 @@ IMPORTANT: Follow problems.companies and problems.company_problem_mapping tables
   - getCompanyById(id): Get company by ID with validation
   - getCompanyProblems(companyId): Get all problems for a company (using company_problem_mapping)
   - getCompanyStats(userId, companyId): Calculate comprehensive statistics:
-    * Problems solved per company: Counts solved, attempted, not started
-    * Problem frequency: Uses frequency_rank from company_problem_mapping (lower rank = more frequent)
-    * Problem difficulty distribution: Counts solved problems by difficulty level
-    * Company-specific patterns: Most frequent problems (top 10 by frequency_rank)
-    * Accuracy calculation: (solved / attempted) * 100
-    * Completion percentage: (solved / total) * 100
+    - Problems solved per company: Counts solved, attempted, not started
+    - Problem frequency: Uses frequency_rank from company_problem_mapping (lower rank = more frequent)
+    - Problem difficulty distribution: Counts solved problems by difficulty level
+    - Company-specific patterns: Most frequent problems (top 10 by frequency_rank)
+    - Accuracy calculation: (solved / attempted) \* 100
+    - Completion percentage: (solved / total) \* 100
   - getCompanyProgress(userId, companyId): Track user progress:
-    * Solved/attempted/not started counts
-    * Completion percentage
-    * Last activity date
-    * Recent problems (solved in last 7 days)
-    * Recommended problems (unsolved, sorted by frequency_rank and difficulty)
+    - Solved/attempted/not started counts
+    - Completion percentage
+    - Last activity date
+    - Recent problems (solved in last 7 days)
+    - Recommended problems (unsolved, sorted by frequency_rank and difficulty)
 - ✅ Controller: Created `server/src/controllers/companyController.ts` with:
   - GET /api/companies: Get all companies (public)
   - GET /api/companies/:id: Get company details (public)
@@ -4231,6 +4380,7 @@ IMPORTANT: Follow problems.companies and problems.company_problem_mapping tables
   - submissions.submissions: User submissions for recent problems calculation
 
 **Note:**
+
 - Uses `frequency_rank` from company_problem_mapping (lower rank = more frequent/most asked)
 - Most frequent problems calculated from frequency_rank (top 10)
 - Recommended problems sorted by frequency_rank (ascending) then by difficulty
@@ -4239,6 +4389,7 @@ IMPORTANT: Follow problems.companies and problems.company_problem_mapping tables
 - All calculations properly handle edge cases (empty sets, null values)
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, company API endpoints test karo
 - Company problems properly fetch ho rahe hain ya nahi verify karo
 - Company statistics properly calculate ho rahe hain ya nahi check karo
@@ -4279,6 +4430,7 @@ Create interview resources system:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: Created `server/src/types/interviewResources.ts` with:
   - InterviewGuide: Company-specific or general interview guides with title, content, category, difficulty, tags
   - InterviewTip: Interview tips with category, title, content, tipType (do/dont/general), difficulty, tags
@@ -4319,6 +4471,7 @@ Create interview resources system:
   - Easy to extend with more content
 
 **Note:**
+
 - Uses JSON file storage for simplicity (can be migrated to database later)
 - Auto-initializes with default sample data
 - All date fields properly parsed from JSON
@@ -4330,6 +4483,7 @@ Create interview resources system:
 - Code review best practices filtered by category or tags
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, interview resources API endpoints test karo
 - Guides properly fetch ho rahe hain ya nahi verify karo
 - Tips properly display ho rahe hain ya nahi check karo
@@ -4367,6 +4521,7 @@ Create company questions and interview resources UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: Created `frontend/src/types/companies.ts` and `frontend/src/types/interviewResources.ts`:
   - CompanyStats, CompanyProgress interfaces (matching backend)
   - InterviewGuide, InterviewTip, PracticeMaterial interfaces (matching backend)
@@ -4388,28 +4543,28 @@ Create company questions and interview resources UI:
   - Company progress bar and statistics (solved, accuracy, attempted, not started)
   - Tabbed interface: Problems, Progress, Interview Guides, Interview Tips
   - Problems tab:
-    * Most frequently asked problems section with frequency badges
-    * All problems list using ProblemCard component
+    - Most frequently asked problems section with frequency badges
+    - All problems list using ProblemCard component
   - Progress tab:
-    * Progress statistics (solved, completion, last activity)
-    * Recently solved problems
-    * Recommended problems
+    - Progress statistics (solved, completion, last activity)
+    - Recently solved problems
+    - Recommended problems
   - Interview Guides tab:
-    * Company-specific guides with category, difficulty, content, tags
+    - Company-specific guides with category, difficulty, content, tags
   - Interview Tips tab:
-    * Tips with do/dont/general badges, content, tags
+    - Tips with do/dont/general badges, content, tags
 - ✅ Page: `frontend/src/pages/InterviewResources/Resources.tsx` - Complete with:
   - Tabbed interface: Technical Tips, System Design, Behavioral, Practice Materials
   - Technical Tips tab:
-    * Grid of tip cards with do/dont/general badges
-    * Tip title, content, and tags
+    - Grid of tip cards with do/dont/general badges
+    - Tip title, content, and tags
   - System Design tab:
-    * Practice materials grid with material type, description, difficulty, duration, tags
-    * External links for resources
+    - Practice materials grid with material type, description, difficulty, duration, tags
+    - External links for resources
   - Behavioral tab:
-    * Behavioral interview tips with do/dont badges
+    - Behavioral interview tips with do/dont badges
   - Practice Materials tab:
-    * All practice materials with type, description, difficulty, duration, tags, links
+    - All practice materials with type, description, difficulty, duration, tags, links
 - ✅ Routes: Added to `frontend/src/App.tsx`:
   - `/companies` - CompanyList (public)
   - `/companies/:id` - CompanyDetail (public)
@@ -4421,6 +4576,7 @@ Create company questions and interview resources UI:
 - ✅ Index Files: Created for Companies and InterviewResources pages
 
 **Note:**
+
 - All pages use Layout component for consistent navigation
 - ProblemCard component reused for problem display
 - Progress bars and statistics displayed with proper formatting
@@ -4432,6 +4588,7 @@ Create company questions and interview resources UI:
 - All pages include loading states and error handling
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, company pages test karo
 - Interview resources properly display ho rahe hain ya nahi verify karo
 
@@ -4479,6 +4636,7 @@ IMPORTANT: Follow submissions.code_reviews table from code.sql exactly. Store re
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Types: Created `server/src/types/aiCodeReview.ts` with:
   - CodeSuggestion: Suggestions with type (quality, performance, readability, best-practice, security, complexity), severity, line, message, suggestion, codeSnippet
   - CodeExplanation: Overall explanation, line-by-line explanations, key concepts, algorithm used
@@ -4493,41 +4651,41 @@ IMPORTANT: Follow submissions.code_reviews table from code.sql exactly. Store re
   - Properly handles JSONB suggestions field
 - ✅ Service: Created `server/src/services/aiCodeReviewService.ts` with:
   - reviewCode(code, language, problemId, submissionId?): Review code with AI:
-    * Code quality scoring (0-100): Based on comments, line length, magic numbers
-    * Best practices suggestions: Detects magic numbers, suggests constants
-    * Performance optimization hints: Identifies nested loops, suggests optimizations
-    * Code style recommendations: Checks for comments, line length, formatting
-    * Security vulnerability detection: (Placeholder for future AI integration)
-    * Code complexity analysis: Detects nested loops, recursion, estimates complexity
-    * Context-aware hints: Progressive hints based on attempt count
-    * Common mistake detection: Identifies common patterns and issues
-    * Edge case reminders: Included in hints
-    * Stores review in database if submissionId provided
+    - Code quality scoring (0-100): Based on comments, line length, magic numbers
+    - Best practices suggestions: Detects magic numbers, suggests constants
+    - Performance optimization hints: Identifies nested loops, suggests optimizations
+    - Code style recommendations: Checks for comments, line length, formatting
+    - Security vulnerability detection: (Placeholder for future AI integration)
+    - Code complexity analysis: Detects nested loops, recursion, estimates complexity
+    - Context-aware hints: Progressive hints based on attempt count
+    - Common mistake detection: Identifies common patterns and issues
+    - Edge case reminders: Included in hints
+    - Stores review in database if submissionId provided
   - generateHints(problemId, userCode, attemptCount, userId): Generate progressive hints:
-    * Level 1: General approach hints (constraints, time limits)
-    * Level 2: Algorithm/data structure hints (based on difficulty)
-    * Level 3: Specific guidance (edge cases, optimizations)
-    * Context-aware based on attempt count and problem difficulty
+    - Level 1: General approach hints (constraints, time limits)
+    - Level 2: Algorithm/data structure hints (based on difficulty)
+    - Level 3: Specific guidance (edge cases, optimizations)
+    - Context-aware based on attempt count and problem difficulty
   - explainCode(code, language): Explain code:
-    * Overall explanation
-    * Line-by-line explanations (first 20 lines)
-    * Key concepts extraction (iteration, conditionals, data structures)
+    - Overall explanation
+    - Line-by-line explanations (first 20 lines)
+    - Key concepts extraction (iteration, conditionals, data structures)
   - analyzeComplexity(code, language): Analyze complexity:
-    * Time complexity estimation (O(1), O(n), O(n²))
-    * Space complexity estimation
-    * Detailed analysis
-    * Optimization suggestions
+    - Time complexity estimation (O(1), O(n), O(n²))
+    - Space complexity estimation
+    - Detailed analysis
+    - Optimization suggestions
   - Helper methods:
-    * generateAIReview: Main review generation (placeholder for AI integration)
-    * generateContextualHints: Context-aware hint generation
-    * generateCodeExplanation: Code explanation generation
-    * generateComplexityAnalysis: Complexity analysis generation
-    * performBasicComplexityAnalysis: Basic complexity analysis
-    * estimateTimeComplexity: Time complexity estimation
-    * estimateSpaceComplexity: Space complexity estimation
-    * suggestOptimizations: Optimization suggestions
-    * explainLine: Single line explanation
-    * extractKeyConcepts: Key concepts extraction
+    - generateAIReview: Main review generation (placeholder for AI integration)
+    - generateContextualHints: Context-aware hint generation
+    - generateCodeExplanation: Code explanation generation
+    - generateComplexityAnalysis: Complexity analysis generation
+    - performBasicComplexityAnalysis: Basic complexity analysis
+    - estimateTimeComplexity: Time complexity estimation
+    - estimateSpaceComplexity: Space complexity estimation
+    - suggestOptimizations: Optimization suggestions
+    - explainLine: Single line explanation
+    - extractKeyConcepts: Key concepts extraction
 - ✅ Controller: Created `server/src/controllers/aiCodeReviewController.ts` with:
   - POST /api/ai/review-code: Review submitted code (protected)
   - POST /api/ai/generate-hints: Generate hints for problem (protected)
@@ -4545,6 +4703,7 @@ IMPORTANT: Follow submissions.code_reviews table from code.sql exactly. Store re
   - submissions.code_reviews: Stores AI code review results with scores, suggestions (JSONB), complexity analysis
 
 **Note:**
+
 - AI integration is placeholder-based (ready for OpenAI, Anthropic, or custom AI service)
 - Code quality scoring uses heuristic analysis (comments, line length, magic numbers)
 - Progressive hints system (3 levels) based on attempt count
@@ -4555,12 +4714,14 @@ IMPORTANT: Follow submissions.code_reviews table from code.sql exactly. Store re
 - All analysis methods are extensible for AI service integration
 
 **AI Service Integration Ready:**
+
 - Methods are structured to easily integrate with OpenAI API, Anthropic Claude, or custom AI
 - Prompt engineering structure in place
 - Response parsing and formatting ready
 - Can be enhanced with actual AI API calls
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, AI code review API endpoints test karo
 - Code review properly generate ho raha hai ya nahi verify karo
 - Hints properly contextual ho rahe hain ya nahi check karo
@@ -4597,6 +4758,7 @@ IMPORTANT: Use system.video_solutions table from code.sql.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Backend Enhancements:
   - Video transcript generation: Created `videoEnhancementService` with `generateTranscript()` method (ready for YouTube/Vimeo API integration)
   - Video chapters/timestamps: Created `generateChapters()` method that generates chapters from transcript or duration
@@ -4609,16 +4771,16 @@ IMPORTANT: Use system.video_solutions table from code.sql.
   - New endpoints: Added `/api/video-solutions/:id/transcript`, `/api/video-solutions/:id/chapters`, `/api/video-solutions/:id/progress` (GET/PUT), `/api/video-solutions/:id/qualities`
 - ✅ Frontend Enhancements:
   - Enhanced video player: Created `VideoPlayer` component with:
-    * Playback speed control (0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x)
-    * Subtitles/captions toggle (shows transcript when available)
-    * Video quality selection dropdown (dynamically loads available qualities)
-    * Full-screen mode support
-    * Video progress tracking (updates every 5 seconds, restores position on load)
-    * Video chapters navigation (clickable chapter markers on progress bar, sidebar with chapter list)
-    * Progress bar with chapter markers
-    * Time display (current/total)
-    * Auto-resume from last watched position
-    * Completion detection (90% watched = completed)
+    - Playback speed control (0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x)
+    - Subtitles/captions toggle (shows transcript when available)
+    - Video quality selection dropdown (dynamically loads available qualities)
+    - Full-screen mode support
+    - Video progress tracking (updates every 5 seconds, restores position on load)
+    - Video chapters navigation (clickable chapter markers on progress bar, sidebar with chapter list)
+    - Progress bar with chapter markers
+    - Time display (current/total)
+    - Auto-resume from last watched position
+    - Completion detection (90% watched = completed)
   - Multiple video solutions per problem: Already supported, displays all videos in a tab
   - Premium video content gating: Integrated `UpgradePrompt` component for non-premium users
   - Video Solutions tab: Added new tab in `ProblemDetail` page when videos are available
@@ -4634,6 +4796,7 @@ IMPORTANT: Use system.video_solutions table from code.sql.
   - Progress tracking with `current_time`, `watched_duration`, `is_completed`, `last_watched_at`
 
 **Note:**
+
 - Video transcript generation is placeholder-based (ready for YouTube Data API, Vimeo API, or speech-to-text service integration)
 - Video chapters are auto-generated based on duration (can be enhanced with AI analysis)
 - Video quality selection detects provider and returns default qualities (ready for API integration to fetch actual available qualities)
@@ -4641,6 +4804,7 @@ IMPORTANT: Use system.video_solutions table from code.sql.
 - All video player features are fully functional and ready for production use
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, video player features test karo
 - Video progress properly track ho raha hai ya nahi verify karo
 - Premium videos properly restrict ho rahe hain ya nahi check karo
@@ -4683,46 +4847,47 @@ IMPORTANT: This is a frontend-heavy feature with backend support for execution t
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Backend Service: Created `server/src/services/codeVisualizationService.ts` with:
   - generateExecutionTrace(code, language, input): Generates step-by-step execution trace:
-    * Parses code line by line
-    * Tracks variable states at each step
-    * Maintains call stack
-    * Calculates execution time and memory usage
-    * Returns ExecutionTrace with steps, totalSteps, executionTime, memoryUsage
+    - Parses code line by line
+    - Tracks variable states at each step
+    - Maintains call stack
+    - Calculates execution time and memory usage
+    - Returns ExecutionTrace with steps, totalSteps, executionTime, memoryUsage
   - visualizeDataStructure(code, language, step): Visualizes data structure at specific step:
-    * Identifies data structure type (array, tree, graph, hashmap, stack, queue, linkedlist)
-    * Extracts data and metadata
-    * Returns DataStructureState with structure and operations
+    - Identifies data structure type (array, tree, graph, hashmap, stack, queue, linkedlist)
+    - Extracts data and metadata
+    - Returns DataStructureState with structure and operations
   - generateFlowDiagram(code, language): Generates control flow diagram:
-    * Extracts flow nodes (start, process, decision, loop, end)
-    * Creates edges between nodes
-    * Identifies entry and exit points
-    * Returns FlowDiagram with nodes, edges, entryPoint, exitPoints
+    - Extracts flow nodes (start, process, decision, loop, end)
+    - Creates edges between nodes
+    - Identifies entry and exit points
+    - Returns FlowDiagram with nodes, edges, entryPoint, exitPoints
   - trackVariableStates(code, language, input): Tracks variable states throughout execution:
-    * Executes code step-by-step
-    * Collects all variable states
-    * Returns array of VariableState objects
+    - Executes code step-by-step
+    - Collects all variable states
+    - Returns array of VariableState objects
   - visualizeMemoryAllocation(code, language): Visualizes memory allocation:
-    * Simulates heap and stack
-    * Tracks memory blocks
-    * Calculates total and peak memory
-    * Returns MemoryAllocation with heap, stack, totalMemory, peakMemory
+    - Simulates heap and stack
+    - Tracks memory blocks
+    - Calculates total and peak memory
+    - Returns MemoryAllocation with heap, stack, totalMemory, peakMemory
   - Helper methods:
-    * executeStepByStep: Executes code line by line
-    * extractVariablesFromLine: Extracts variables from code line
-    * parseValue: Parses value strings to actual values
-    * inferType: Infers type from value
-    * extractFunctionName: Extracts function names
-    * calculateMemoryUsage: Calculates memory from steps
-    * estimateMemorySize: Estimates memory size of values
-    * identifyDataStructure: Identifies data structure type
-    * extractArrayData: Extracts array data from code
-    * extractOperations: Extracts operations from code
-    * extractFlowNodes: Extracts control flow nodes
-    * extractFlowEdges: Creates edges between nodes
-    * extractCondition: Extracts condition from if statement
-    * extractLoopCondition: Extracts loop condition
+    - executeStepByStep: Executes code line by line
+    - extractVariablesFromLine: Extracts variables from code line
+    - parseValue: Parses value strings to actual values
+    - inferType: Infers type from value
+    - extractFunctionName: Extracts function names
+    - calculateMemoryUsage: Calculates memory from steps
+    - estimateMemorySize: Estimates memory size of values
+    - identifyDataStructure: Identifies data structure type
+    - extractArrayData: Extracts array data from code
+    - extractOperations: Extracts operations from code
+    - extractFlowNodes: Extracts control flow nodes
+    - extractFlowEdges: Creates edges between nodes
+    - extractCondition: Extracts condition from if statement
+    - extractLoopCondition: Extracts loop condition
 - ✅ Backend Controller: Created `server/src/controllers/codeVisualizationController.ts` with:
   - POST /api/visualization/execution-trace: Generate execution trace
   - POST /api/visualization/data-structure: Visualize data structure
@@ -4767,6 +4932,7 @@ IMPORTANT: This is a frontend-heavy feature with backend support for execution t
   - Professional visualization styles
 
 **Note:**
+
 - Execution tracing uses simplified line-by-line parsing (can be enhanced with AST parsing)
 - Data structure identification uses pattern matching (can be enhanced with static analysis)
 - Flow diagram generation uses basic control flow detection (can be enhanced with CFG analysis)
@@ -4775,6 +4941,7 @@ IMPORTANT: This is a frontend-heavy feature with backend support for execution t
 - All visualizations are interactive and update based on code changes
 
 **Future Enhancements:**
+
 - Integrate D3.js for advanced tree/graph visualizations
 - Integrate React Flow for interactive flow diagrams
 - Add AST parsing for more accurate execution tracing
@@ -4783,6 +4950,7 @@ IMPORTANT: This is a frontend-heavy feature with backend support for execution t
 - Add dynamic programming table visualization
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, code visualization test karo
 - Execution trace properly generate ho raha hai ya nahi verify karo
 - Visualizations properly render ho rahe hain ya nahi check karo
@@ -4836,54 +5004,55 @@ IMPORTANT: Use PostgreSQL full-text search capabilities. Index problem statement
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Search Service: Created `server/src/services/searchService.ts` with:
   - searchProblems(query, filters): Full-text search with filters (difficulty, category, tags, company, premium, acceptance rate, sorting)
-    * Uses PostgreSQL `to_tsvector` and `plainto_tsquery` for full-text search
-    * Supports ILIKE fallback for partial matches
-    * Implements search ranking with `ts_rank`
-    * Returns paginated results with total count
+    - Uses PostgreSQL `to_tsvector` and `plainto_tsquery` for full-text search
+    - Supports ILIKE fallback for partial matches
+    - Implements search ranking with `ts_rank`
+    - Returns paginated results with total count
   - fuzzySearch(query): Fuzzy matching using PostgreSQL similarity (pg_trgm extension)
-    * Falls back to ILIKE if extension not available
-    * Returns top 20 most similar problems
+    - Falls back to ILIKE if extension not available
+    - Returns top 20 most similar problems
   - fullTextSearch(query): Full-text search using tsvector/tsquery
-    * Ranks results by relevance
-    * Returns top 50 results
+    - Ranks results by relevance
+    - Returns top 50 results
   - searchByTags(tags[]): Search problems by tag names
-    * Returns problems matching any of the provided tags
+    - Returns problems matching any of the provided tags
   - searchByCompany(companyId): Search problems by company
-    * Orders by frequency rank and acceptance rate
+    - Orders by frequency rank and acceptance rate
   - getTrendingProblems(limit): Gets trending problems based on views, submissions, discussions in last 30 days
-    * Calculates trend score: views*0.3 + submissions*0.5 + discussions*0.2
+    - Calculates trend score: views*0.3 + submissions*0.5 + discussions\*0.2
   - getMostSolvedProblems(limit): Gets problems with most submissions
   - getRecentlyAddedProblems(limit): Gets recently created problems
   - getEditorsPicks(limit): Gets high-quality problems (acceptance rate >= 50%, submissions >= 100, discussions >= 5)
   - getSimilarProblems(problemId, limit): Finds similar problems based on:
-    * Common tags (50% weight)
-    * Common companies (30% weight)
-    * Same category (20% weight)
-    * Returns similarity score and common attributes
+    - Common tags (50% weight)
+    - Common companies (30% weight)
+    - Same category (20% weight)
+    - Returns similarity score and common attributes
   - getRecommendedForUser(userId, limit): Personalized recommendations based on:
-    * User's solved problems
-    * Preferred tags from solved problems
-    * Preferred companies from solved problems
-    * Falls back to most solved if user hasn't solved any problems
+    - User's solved problems
+    - Preferred tags from solved problems
+    - Preferred companies from solved problems
+    - Falls back to most solved if user hasn't solved any problems
 - ✅ Discovery Service: Created `server/src/services/discoveryService.ts` with:
   - discoverUsers(query): Search users by username, name, bio
-    * Uses ILIKE for case-insensitive matching
-    * Orders by exact username match first
+    - Uses ILIKE for case-insensitive matching
+    - Orders by exact username match first
   - getTopPerformers(limit): Gets users with highest ratings
-    * Includes problems solved count
-    * Orders by rating and problems solved
+    - Includes problems solved count
+    - Orders by rating and problems solved
   - getMostActiveUsers(limit): Gets users with most activity in last 30 days
-    * Activity score: submissions*2 + discussions*3 + comments*1
-    * Includes submission, discussion, and comment counts
+    - Activity score: submissions*2 + discussions*3 + comments\*1
+    - Includes submission, discussion, and comment counts
   - getContributors(limit): Gets users who contribute content
-    * Contribution score: discussions*5 + comments*2 + videos*10
-    * Includes counts for each contribution type
+    - Contribution score: discussions*5 + comments*2 + videos\*10
+    - Includes counts for each contribution type
   - getFollowSuggestions(userId): Gets follow suggestions based on:
-    * Users who solved similar problems (at least 3 common solved problems)
-    * Excludes already followed users
-    * Orders by common problems and total problems solved
+    - Users who solved similar problems (at least 3 common solved problems)
+    - Excludes already followed users
+    - Orders by common problems and total problems solved
 - ✅ Search Controller: Created `server/src/controllers/searchController.ts` with:
   - GET /api/search/problems: Search problems with query and filters
   - GET /api/search/users: Search users by query
@@ -4907,7 +5076,7 @@ IMPORTANT: Use PostgreSQL full-text search capabilities. Index problem statement
   - SearchResult<T> generic interface with pagination
   - ProblemSearchResult and UserSearchResult interfaces
   - TrendingProblem and SimilarProblem interfaces
-- ✅ Integration: 
+- ✅ Integration:
   - Registered routes in `server/src/app.ts`
   - Added exports to services, controllers, and types index files
   - Uses PostgreSQL full-text search (tsvector, tsquery) for problem search
@@ -4916,6 +5085,7 @@ IMPORTANT: Use PostgreSQL full-text search capabilities. Index problem statement
   - Supports multiple sort options (relevance, acceptance_rate, difficulty, recent, popular)
 
 **Note:**
+
 - Full-text search uses PostgreSQL's built-in `to_tsvector` and `plainto_tsquery` functions
 - Fuzzy search uses `similarity()` function from `pg_trgm` extension (falls back to ILIKE if not available)
 - Search ranking uses `ts_rank()` for relevance scoring
@@ -4925,9 +5095,10 @@ IMPORTANT: Use PostgreSQL full-text search capabilities. Index problem statement
 - Follow suggestions use collaborative filtering (users with similar solved problems)
 
 **Database Optimization:**
+
 - Consider creating GIN indexes on tsvector columns for better performance:
   ```sql
-  CREATE INDEX idx_problems_fts ON problems.problems 
+  CREATE INDEX idx_problems_fts ON problems.problems
   USING GIN(to_tsvector('english', COALESCE(problem_title, '') || ' ' || COALESCE(problem_statement, '')));
   ```
 - Consider creating indexes on frequently searched columns (difficulty_level, category_id, acceptance_rate)
@@ -4939,6 +5110,7 @@ IMPORTANT: Use PostgreSQL full-text search capabilities. Index problem statement
 ---
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, search API endpoints test karo
 - Full-text search properly kaam kar raha hai ya nahi verify karo
 - Fuzzy search properly find ho raha hai ya nahi check karo
@@ -4983,6 +5155,7 @@ Create search and discovery UI:
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ SearchBar Component: Created `frontend/src/components/SearchBar/SearchBar.tsx` with:
   - Advanced search bar with real-time input
   - Auto-complete suggestions based on search results (shows top 5 matching problem titles)
@@ -5056,6 +5229,7 @@ Create search and discovery UI:
   - Loading and error states
 
 **Note:**
+
 - Search suggestions use simplified approach (shows problem titles from search results)
 - In production, consider implementing a dedicated autocomplete/suggestions endpoint
 - Follow functionality is stubbed (TODO: implement actual follow API)
@@ -5064,6 +5238,7 @@ Create search and discovery UI:
 - Protected routes (recommended, follow suggestions) only show for authenticated users
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, search UI test karo
 - Search results properly display ho rahe hain ya nahi verify karo
 - Discovery features properly show ho rahe hain ya nahi check karo
@@ -5121,6 +5296,7 @@ IMPORTANT: Use Redis for caching. Monitor performance metrics.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Cache Service: Created `server/src/services/cacheService.ts` with:
   - Redis-based caching with TTL support
   - Cache-aside pattern implementation
@@ -5174,6 +5350,7 @@ IMPORTANT: Use Redis for caching. Monitor performance metrics.
 - ✅ Rate Limiting: Already implemented via express-rate-limit (can be enhanced with Redis store)
 
 **Note:**
+
 - Redis is optional - system works without it but caching will be disabled
 - Set `ENABLE_REDIS=true` in .env to enable Redis
 - Set `ENABLE_CACHING=false` to disable caching even if Redis is available
@@ -5183,6 +5360,7 @@ IMPORTANT: Use Redis for caching. Monitor performance metrics.
 - Use `analyzeTables()` and `vacuumTables()` periodically for optimization
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, performance improvements test karo
 - Response times properly improve ho rahe hain ya nahi verify karo
 - Caching properly kaam kar raha hai ya nahi check karo
@@ -5227,6 +5405,7 @@ IMPORTANT: Use React.lazy for code splitting. Optimize images.
 ```
 
 **Status: ✅ COMPLETE**
+
 - ✅ Code Splitting: Created `frontend/src/App.lazy.tsx` with:
   - Route-based code splitting using React.lazy()
   - All pages lazy loaded for smaller initial bundle
@@ -5270,6 +5449,7 @@ IMPORTANT: Use React.lazy for code splitting. Optimize images.
   - Skeleton loaders for images
 
 **Note:**
+
 - To use lazy App, rename `App.lazy.tsx` to `App.tsx` or update imports
 - LazyImage component can replace regular `<img>` tags for better performance
 - VirtualList can be used for long lists (problems, submissions, etc.)
@@ -5278,6 +5458,7 @@ IMPORTANT: Use React.lazy for code splitting. Optimize images.
 - Bundle analyzer runs automatically on page load
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, frontend performance test karo
 - Page load times properly improve ho rahe hain ya nahi verify karo
 - Bundle size properly reduce ho raha hai ya nahi check karo
@@ -5322,6 +5503,7 @@ IMPORTANT: Use responsive design patterns. Implement PWA features.
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, mobile responsiveness test karo
 - Mobile UI properly render ho raha hai ya nahi verify karo
 - PWA properly install ho raha hai ya nahi check karo
@@ -5364,6 +5546,7 @@ IMPORTANT: Follow WCAG 2.1 AA standards. Test with screen readers.
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, accessibility features test karo
 - Screen reader properly kaam kar raha hai ya nahi verify karo
 - Keyboard navigation properly ho raha hai ya nahi check karo
@@ -5417,6 +5600,7 @@ IMPORTANT: Aim for 80%+ code coverage. Set up CI/CD for automated testing.
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, test suite run karo
 - Test coverage properly meet ho raha hai ya nahi verify karo
 - All tests properly pass ho rahe hain ya nahi check karo
@@ -5461,6 +5645,7 @@ IMPORTANT: Set performance targets and monitor continuously.
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, performance tests run karo
 - Performance benchmarks properly meet ho rahe hain ya nahi verify karo
 - Load testing properly simulate ho raha hai ya nahi check karo
@@ -5508,6 +5693,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 ```
 
 **Human Instructions:**
+
 - Prompt complete hone ke baad, security tests run karo
 - Vulnerabilities properly identify ho rahe hain ya nahi verify karo
 - Security best practices properly follow ho rahe hain ya nahi check karo
@@ -5576,6 +5762,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 ### ✅ All Tables from code.sql Covered:
 
 **Users Schema:**
+
 - ✅ users.users_credentials
 - ✅ users.users_account_info
 - ✅ users.users_logging_details
@@ -5596,6 +5783,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ users.users
 
 **Problems Schema:**
+
 - ✅ problems.problem_categories
 - ✅ problems.problem_tags
 - ✅ problems.companies
@@ -5607,12 +5795,14 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ problems.related_problems
 
 **Submissions Schema:**
+
 - ✅ submissions.submissions
 - ✅ submissions.submission_test_results
 - ✅ submissions.user_problem_status
 - ✅ submissions.code_reviews
 
 **Contests Schema:**
+
 - ✅ contests.contests
 - ✅ contests.contest_problems
 - ✅ contests.contest_participants
@@ -5620,16 +5810,19 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ contests.contest_announcements
 
 **Community Schema:**
+
 - ✅ community.discussions
 - ✅ community.discussion_comments
 - ✅ community.votes
 
 **Learning Schema:**
+
 - ✅ learning.learning_paths
 - ✅ learning.learning_path_problems
 - ✅ learning.user_path_progress
 
 **System Schema:**
+
 - ✅ system.notifications
 - ✅ system.video_solutions
 - ✅ system.saved_searches
@@ -5637,6 +5830,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ system.audit_logs
 
 **Admin Schema:**
+
 - ✅ admin.admin_users
 - ✅ admin.system_config
 - ✅ admin.content_reports
@@ -5649,6 +5843,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ admin.bulk_operations
 
 **Interviews Schema:**
+
 - ✅ interviews.mock_interviews
 - ✅ interviews.mock_interview_problems
 - ✅ interviews.user_mock_interviews
@@ -5656,6 +5851,7 @@ IMPORTANT: Regular security audits. Follow OWASP guidelines.
 - ✅ interviews.mock_interview_feedback
 
 **Ratings Schema:**
+
 - ✅ ratings.user_ratings
 - ✅ ratings.rating_history
 - ✅ ratings.global_leaderboard
