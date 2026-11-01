@@ -1,5 +1,7 @@
 # 🗺️ CODEPRACTICE DEVELOPMENT GUIDE
+
 ## Coding Practice & Interview Preparation Platform
+
 ### Step-by-Step Development Roadmap
 
 ---
@@ -7,6 +9,7 @@
 ## 🎯 PROJECT OVERVIEW
 
 **CodePractice** - Ek coding practice aur interview preparation platform jahan students aur developers:
+
 - Programming problems solve kar sakte hain
 - Algorithms & Data Structures strong kar sakte hain
 - Competitive coding ka experience le sakte hain
@@ -14,6 +17,7 @@
 - Company-specific questions solve kar sakte hain
 
 **Key Features:**
+
 - ✅ 1000+ coding problems (Easy, Medium, Hard)
 - ✅ Multi-language code editor (Python, Java, C++, JavaScript, Go, Rust)
 - ✅ Online code execution & testing with real-time feedback
@@ -43,6 +47,7 @@
 ---
 
 ## 📋 PHASE 1: FOUNDATION & SETUP
+
 ### Core Infrastructure (Week 1-2)
 
 ### **STEP 1.1: Database Schema Setup**
@@ -50,6 +55,7 @@
 **1.1.1 Create Users Schema**
 
 **users_credentials Table:**
+
 - id (UUID, Primary Key)
 - username (VARCHAR(100), UNIQUE, NOT NULL, min 3 chars)
 - password_hash (VARCHAR(255), NOT NULL - bcrypt hashed)
@@ -64,6 +70,7 @@
 - updated_at (TIMESTAMP, default CURRENT_TIMESTAMP, auto-update trigger)
 
 **users_account_info Table:**
+
 - id (UUID, Primary Key)
 - user_id (UUID, Foreign Key → users_credentials.id, CASCADE on delete/update)
 - first_name (VARCHAR(100), NOT NULL, min 1 char)
@@ -89,6 +96,7 @@
 - updated_at (TIMESTAMP, default CURRENT_TIMESTAMP, auto-update trigger)
 
 **users_logging_details Table:**
+
 - id (UUID, Primary Key)
 - user_id (UUID, Foreign Key → users_credentials.id, CASCADE)
 - login_at (TIMESTAMP, default CURRENT_TIMESTAMP)
@@ -109,6 +117,7 @@
 - created_at (TIMESTAMP, default CURRENT_TIMESTAMP)
 
 **Indexes Required:**
+
 - users_credentials: username, email, account_locked_until, created_at
 - users_account_info: user_id, account_status, email_verified, account_type, account_created_at
 - users_logging_details: user_id, login_at, ip_address, login_status, session_token, (user_id, login_at)
@@ -118,6 +127,7 @@
 **1.1.2 Create Authentication Tables**
 
 **user_tokens Table (for email verification & password reset):**
+
 - id (UUID, Primary Key)
 - user_id (UUID, Foreign Key → users_credentials.id, CASCADE)
 - token (VARCHAR(500), NOT NULL)
@@ -128,6 +138,7 @@
 - created_at (TIMESTAMP, default CURRENT_TIMESTAMP)
 
 **refresh_tokens Table (for active refresh tokens & blacklisting):**
+
 - id (UUID, Primary Key)
 - user_id (UUID, Foreign Key → users_credentials.id, CASCADE)
 - token (VARCHAR(500), UNIQUE, NOT NULL)
@@ -139,16 +150,19 @@
 - created_at (TIMESTAMP, default CURRENT_TIMESTAMP)
 
 **Indexes Required:**
+
 - user_tokens: token, user_id, token_type, expires_at
 - refresh_tokens: user_id, token, expires_at, is_revoked
 
 **Note:** Login history is stored in users_logging_details table (Step 1.1.1)
 
 **1.1.3 Create Roles & Permissions**
-- User roles (student, admin, moderator)
-- Permission system
+
+- User roles (student, admin, moderator, teacher, TA, university_admin)
+- Permission system (role-based access control)
 - Feature access control
 - Premium feature flags
+- Academic feature flags (assignments, grading, etc.)
 
 **Dependencies:** None (pehla step hai)
 
@@ -161,6 +175,7 @@
 **1.2.1 User Registration**
 
 **Registration Flow:**
+
 1. User provides: username, email, password, first_name, last_name
 2. Validate inputs:
    - Username: 3-100 characters, unique check
@@ -189,6 +204,7 @@
 9. Return success response (account created, verification email sent)
 
 **Email Verification Flow:**
+
 1. User clicks verification link with token
 2. Validate token:
    - Check token exists in user_tokens table
@@ -202,6 +218,7 @@
 4. If invalid/expired: Return error, offer to resend verification email
 
 **Mobile OTP Verification (Optional - Future Enhancement):**
+
 - Store OTP in separate table or use user_tokens with token_type = 'phone_verification'
 - Send OTP via SMS service
 - Verify OTP and update phone_verified = true
@@ -209,6 +226,7 @@
 **1.2.2 Login System**
 
 **Login Flow:**
+
 1. User provides: username/email + password
 2. Validate inputs (username/email format, password not empty)
 3. Find user in users_credentials table:
@@ -249,11 +267,13 @@
    - Return: access_token, refresh_token, user info
 
 **Remember Me Functionality:**
+
 - If "Remember me" checked: Set refresh token expiry to 30 days instead of 7 days
 - Store refresh token in httpOnly cookie (more secure) or return to client
 - Client stores refresh token securely
 
 **Session Management:**
+
 - Active sessions tracked in users_logging_details (where logout_at IS NULL)
 - Each login creates new session record
 - Multiple concurrent sessions allowed (different devices)
@@ -261,23 +281,26 @@
 - Refresh token stored in refresh_tokens table for blacklisting support
 
 **JWT Token Generation:**
+
 - Access Token Payload: user_id, username, email, account_type, account_status
 - Access Token Expiry: 15 minutes
 - Refresh Token: Random UUID stored in refresh_tokens table
 - Refresh Token Expiry: 7 days (or 30 days if "Remember me")
 
 **Refresh Token Support:**
+
 - Endpoint: POST /auth/refresh
 - Validate refresh token:
-   - Check exists in refresh_tokens table
-   - Check is_revoked = false
-   - Check expires_at > CURRENT_TIMESTAMP
+  - Check exists in refresh_tokens table
+  - Check is_revoked = false
+  - Check expires_at > CURRENT_TIMESTAMP
 - If valid: Generate new access token, return new tokens
 - If invalid: Return error, client should redirect to login
 
 **1.2.3 Password Management**
 
 **Forgot Password Flow:**
+
 1. User provides: email/username
 2. Find user in users_credentials table
 3. If user exists:
@@ -291,6 +314,7 @@
 4. If user doesn't exist: Return same success message (don't reveal)
 
 **Password Reset Flow:**
+
 1. User clicks reset link with token
 2. Validate token:
    - Check token exists in user_tokens table
@@ -301,6 +325,7 @@
 4. If invalid/expired: Return error, offer to request new reset link
 
 **Password Reset Submission:**
+
 1. User provides: token, new_password, confirm_password
 2. Validate token (same as above)
 3. Validate new password:
@@ -324,6 +349,7 @@
 5. If invalid: Return error
 
 **Change Password Flow (Logged In User):**
+
 1. User provides: current_password, new_password, confirm_password
 2. Verify current password (bcrypt compare)
 3. If incorrect: Return "Current password incorrect" error
@@ -338,6 +364,7 @@
 7. If invalid: Return error
 
 **Password History (Future Enhancement):**
+
 - Create separate table: password_history
 - Store last N password hashes (e.g., last 5)
 - On password change, check new password not in history
@@ -346,12 +373,14 @@
 **1.2.4 Account Security**
 
 **Login Attempt Tracking:**
+
 - All login attempts logged in users_logging_details table
 - Track: ip_address, user_agent, device_type, browser, OS, location
 - Track success/failure with login_status and failure_reason
 - Query recent failed attempts: WHERE login_status = 'failed' AND login_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'
 
 **Account Lockout After Failed Attempts:**
+
 - Implemented in users_credentials table:
   - failed_login_attempts counter (incremented on failed login)
   - account_locked_until timestamp (set when attempts >= 5)
@@ -362,6 +391,7 @@
 - Check before login: If account_locked_until > CURRENT_TIMESTAMP, reject login
 
 **Device Tracking & Management:**
+
 - Each login creates record in users_logging_details with device info
 - Track: device_type, browser, operating_system, user_agent, ip_address
 - View active devices: Query users_logging_details WHERE logout_at IS NULL
@@ -371,6 +401,7 @@
   - Revoke all devices except current
 
 **Session Management:**
+
 - Active sessions: users_logging_details WHERE logout_at IS NULL
 - Session tokens: Stored in users_logging_details.session_token (JWT)
 - Refresh tokens: Stored in refresh_tokens table (for blacklisting)
@@ -380,6 +411,7 @@
   - Calculate duration_minutes automatically (via trigger)
 
 **Suspicious Activity Detection:**
+
 - Monitor users_logging_details for patterns:
   - Multiple failed logins from different IPs
   - Login from new location (country/city change)
@@ -389,6 +421,7 @@
 - Option to lock account from suspicious activity
 
 **Two-Factor Authentication (2FA) - Future Enhancement:**
+
 - Add 2FA table: user_2fa_settings
 - Store TOTP secret for user
 - On login with 2FA enabled:
@@ -398,6 +431,7 @@
 - Backup codes for account recovery
 
 **Social Login (OAuth) - Future Enhancement:**
+
 - Add oauth_providers table
 - Link OAuth accounts to users_credentials.id
 - On OAuth login:
@@ -407,12 +441,14 @@
 - Log in users_logging_details with login_method = 'oauth'
 
 **Password Breach Detection - Future Enhancement:**
+
 - Integrate with Have I Been Pwned API
 - Check password on registration/password change
 - Warn user if password found in breach
 - Suggest password change if breach detected
 
 **Magic Link Authentication - Future Enhancement:**
+
 - Generate magic link token in user_tokens (token_type = 'magic_link')
 - Send email with magic link
 - On click: Verify token, create session
@@ -427,6 +463,7 @@
 ### **STEP 1.3: Basic User Dashboard**
 
 **1.3.1 Dashboard Overview**
+
 - User stats (problems solved, contests participated)
 - Recent activity feed
 - Quick access to practice problems
@@ -434,6 +471,7 @@
 - Progress indicators
 
 **1.3.2 Profile Management**
+
 - Edit profile information
 - Upload profile picture
 - Change password
@@ -441,6 +479,7 @@
 - Privacy settings
 
 **1.3.3 Statistics Display**
+
 - Total problems solved with visual progress
 - Difficulty-wise breakdown (Easy/Medium/Hard) with charts
 - Contest rankings (global, weekly, monthly)
@@ -460,6 +499,7 @@
 ---
 
 ## 📋 PHASE 2: CODING PROBLEMS SYSTEM
+
 ### Problem Database & Management (Week 3-4)
 
 ### **STEP 2.1: Problem Database Structure**
@@ -467,6 +507,7 @@
 **2.1.1 Problem Table Structure**
 
 **Core Fields:**
+
 - Problem ID (UUID, unique identifier)
 - Problem title & slug (URL-friendly, SEO-optimized)
 - Problem statement (markdown support with LaTeX for math formulas)
@@ -490,6 +531,7 @@
 - Problem rating (community-based 1-5 stars, average of user ratings)
 
 **Example Problem Data:**
+
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -508,6 +550,7 @@
 ```
 
 **2.1.2 Test Cases Storage**
+
 - Test case ID
 - Problem ID (foreign key)
 - Input data
@@ -518,6 +561,7 @@
 - Test case weight (for scoring)
 
 **2.1.3 Problem Categories & Tags**
+
 - Category table (Arrays, Strings, Trees, Graphs, DP, etc.)
 - Tag table (dynamic tags)
 - Problem-tag mapping (many-to-many)
@@ -525,6 +569,7 @@
 - Tag usage statistics
 
 **2.1.4 Problem Metadata**
+
 - Problem author/creator
 - Created date
 - Updated date
@@ -542,6 +587,7 @@
 ### **STEP 2.2: Problem Display & Navigation**
 
 **2.2.1 Problem List Page**
+
 - Filter by difficulty (Easy, Medium, Hard)
 - Filter by category/topic
 - Filter by tags
@@ -552,6 +598,7 @@
 - Problem status indicators (solved, attempted, not started)
 
 **2.2.2 Problem Detail Page**
+
 - Full problem statement
 - Input/output format
 - Constraints display
@@ -563,6 +610,7 @@
 - Solution submission area
 
 **2.2.3 Problem Status Tracking**
+
 - User problem status (not started, attempted, solved)
 - Submission history per problem
 - Best submission time/space complexity
@@ -578,6 +626,7 @@
 ### **STEP 2.3: Problem Seeding & Management**
 
 **2.3.1 Problem Import System**
+
 - Bulk problem import (CSV/JSON)
 - Problem validation before import
 - Duplicate detection
@@ -585,6 +634,7 @@
 - Admin problem creation interface
 
 **2.3.2 Problem Management (Admin)**
+
 - Create new problems
 - Edit existing problems
 - Delete/archive problems
@@ -594,6 +644,7 @@
 - Set premium flags
 
 **2.3.3 Problem Quality Control**
+
 - Problem review system
 - Editorial quality check
 - Test case coverage validation
@@ -607,11 +658,22 @@
 ---
 
 ## 📋 PHASE 3: MULTI-LANGUAGE CODE SUPPORT
+
 ### Code Editor & Execution (Week 5-6)
+
+### **STEP 3.0: Beginner & Student Tools**
+
+**3.0.1 Student-Centric Features**
+
+- Step-by-step visual debugger for beginners
+- Block-based coding introduction (optional, for basic concepts)
+- Simplified, beginner-friendly error messages (AI-explained)
+- Interactive code tracing & execution visualization
 
 ### **STEP 3.1: Code Editor Integration**
 
 **3.1.1 Online Code Editor**
+
 - Monaco Editor or CodeMirror integration
 - Syntax highlighting for all languages
 - Auto-completion support
@@ -622,6 +684,7 @@
 - Tab/indentation management
 
 **3.1.2 Language Support**
+
 - Python (3.x) with popular libraries
 - Java (JDK 11/17) with standard libraries
 - C++ (C++17/C++20) with STL
@@ -636,6 +699,7 @@
 - Import suggestions & auto-complete
 
 **3.1.3 Editor Features**
+
 - Code snippets library (custom + built-in)
 - Custom input field with test case runner
 - Expected output display with diff view
@@ -663,6 +727,7 @@
 ### **STEP 3.2: Code Execution System**
 
 **3.2.1 Code Runner Service**
+
 - Docker container for code execution (per language)
 - Language-specific execution environments
 - Isolated execution (sandbox with network isolation)
@@ -678,6 +743,7 @@
 - Auto-scaling execution workers
 
 **3.2.2 Test Case Execution**
+
 - Run code with custom input
 - Run code with sample test cases
 - Submit code for all test cases
@@ -687,6 +753,7 @@
 - Error message display
 
 **3.2.3 Execution Results**
+
 - Pass/fail status per test case with visual indicators
 - Output comparison (exact match with diff highlighting)
 - Runtime error display with stack trace
@@ -711,6 +778,7 @@
 **3.3.1 Submission Storage**
 
 **Submission Table Fields:**
+
 - Submission ID (UUID, Primary Key)
 - User ID (Foreign Key → users.users_credentials.id)
 - Problem ID (Foreign Key → problems.problems.id)
@@ -726,11 +794,13 @@
 - Code quality score (optional, from AI review)
 
 **Submission Status Flow:**
+
 ```
 pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ```
 
 **Example Submission Response:**
+
 ```json
 {
   "submission_id": "123e4567-e89b-12d3-a456-426614174000",
@@ -745,6 +815,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ```
 
 **3.3.2 Submission Status**
+
 - Accepted (all test cases passed)
 - Wrong Answer (output mismatch)
 - Time Limit Exceeded
@@ -754,6 +825,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Internal Error
 
 **3.3.3 Submission History**
+
 - User submission history per problem with timeline
 - All submissions list with filters (status, language, date)
 - Best submission tracking (time, memory, code quality)
@@ -772,11 +844,35 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ---
 
 ## 📋 PHASE 4: PRACTICE & LEARNING PATHS
+
 ### Structured Learning System (Week 7-8)
+
+### **STEP 4.0: Academic & University Features**
+
+**4.0.1 Assignment & Grading System**
+
+- Professor/TA portal for creating and assigning problem sets
+- Deadline management and late submission handling
+- Automated grading with custom test cases for assignments
+- Rubric-based manual grading capabilities for TAs
+
+**4.0.2 Plagiarism & Integrity Checker**
+
+- AI-based code similarity detection across student submissions
+- Integration with external plagiarism tools (e.g., MOSS)
+- Activity logging (copy-paste detection, tab switching)
+- Integrity reports generation for professors
+
+**4.0.3 LMS Integration**
+
+- Canvas/Moodle/Blackboard integration via LTI
+- Single Sign-On (SSO) for university students
+- Gradebook syncing with university LMS
 
 ### **STEP 4.1: Topic-wise Practice Sections**
 
 **4.1.1 Topic Categories**
+
 - Arrays & Hashing
 - Two Pointers
 - Sliding Window
@@ -797,6 +893,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - String Manipulation
 
 **4.1.2 Topic Pages**
+
 - Topic overview & introduction
 - Topic-wise problem list
 - Difficulty progression (Easy → Medium → Hard)
@@ -805,6 +902,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Topic-specific tips & tricks
 
 **4.1.3 Progress Tracking per Topic**
+
 - Problems solved count per topic
 - Accuracy per topic
 - Time spent per topic
@@ -820,6 +918,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ### **STEP 4.2: Learning Paths System**
 
 **4.2.1 Path Structure**
+
 - Path ID
 - Path name (e.g., "Beginner to Advanced")
 - Path description
@@ -830,6 +929,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Learning objectives
 
 **4.2.2 Predefined Learning Paths**
+
 - Beginner Path (Arrays, Strings basics)
 - Intermediate Path (Trees, Graphs introduction)
 - Advanced Path (DP, Advanced Graphs)
@@ -838,6 +938,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Company-specific paths (Amazon, Google, etc.)
 
 **4.2.3 Path Progress Tracking**
+
 - User enrollment in paths
 - Current problem in path
 - Path completion percentage
@@ -854,6 +955,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ### **STEP 4.3: Recommendation Engine**
 
 **4.3.1 Problem Recommendations**
+
 - Based on user's solved problems
 - Based on user's weak areas
 - Based on similar users' progress
@@ -861,6 +963,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Based on upcoming contests
 
 **4.3.2 Next Problem Suggestion**
+
 - After solving a problem, suggest next
 - Difficulty progression logic
 - Topic coverage balance
@@ -868,6 +971,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - "Similar problems" feature
 
 **4.3.3 Study Plan Generator**
+
 - Daily practice plan (personalized)
 - Weekly goals with milestones
 - Topic-wise study schedule
@@ -887,6 +991,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 ---
 
 ## 📋 PHASE 5: ONLINE CONTEST SYSTEM
+
 ### Competitive Programming Features (Week 9-10)
 
 ### **STEP 5.1: Contest Creation & Management**
@@ -894,6 +999,7 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 **5.1.1 Contest Table Structure**
 
 **Contest Fields:**
+
 - Contest ID (UUID, Primary Key)
 - Contest name & slug (URL-friendly)
 - Contest description (markdown support)
@@ -913,11 +1019,13 @@ pending → processing → accepted/wrong_answer/time_limit_exceeded/...
 - Access type (public, private, invite_only)
 
 **Contest Lifecycle:**
+
 ```
 Created → Upcoming → Live → Ended → Results Published
 ```
 
 **Example Contest:**
+
 ```json
 {
   "contest_id": "550e8400-e29b-41d4-a716-446655440001",
@@ -934,6 +1042,7 @@ Created → Upcoming → Live → Ended → Results Published
 ```
 
 **5.1.2 Contest Problems**
+
 - Problem selection for contest
 - Problem difficulty distribution
 - Problem ordering
@@ -942,6 +1051,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Problem visibility (visible/hidden until start)
 
 **5.1.3 Contest Configuration**
+
 - Contest access (public/private/invite-only)
 - Leaderboard type (ICPC style, IOI style)
 - Penalty system (time penalty for wrong submissions)
@@ -958,6 +1068,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 5.2: Contest Participation System**
 
 **5.2.1 Contest Registration**
+
 - User registration for contest
 - Registration deadline check
 - Capacity limits (if any)
@@ -965,6 +1076,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Contest reminder notifications
 
 **5.2.2 Contest Interface**
+
 - Contest countdown timer
 - Problems list with status
 - Submission interface
@@ -974,6 +1086,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Problem status (solved, attempted, locked)
 
 **5.2.3 Contest Submission Handling**
+
 - Contest-specific submission tracking
 - Real-time submission status
 - Penalty calculation
@@ -990,6 +1103,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 5.3: Ranking & Leaderboard System**
 
 **5.3.1 Leaderboard Calculation**
+
 - Real-time ranking updates
 - Score calculation (problems solved + time)
 - Penalty calculation (wrong submissions)
@@ -997,6 +1111,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Ranking display (top 100, user's rank, friends' ranks)
 
 **5.3.2 Leaderboard Types**
+
 - Global leaderboard (all-time)
 - Contest leaderboard (per contest)
 - Weekly leaderboard
@@ -1005,6 +1120,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Country/region leaderboard
 
 **5.3.3 Performance Analytics**
+
 - Contest performance history
 - Rating changes (if rating system)
 - Best contest rank
@@ -1019,11 +1135,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 6: INTERVIEW PREPARATION TOOLS
+
 ### Mock Interviews & Company Prep (Week 11-12)
 
 ### **STEP 6.1: Mock Interview System**
 
 **6.1.1 Mock Interview Structure**
+
 - Interview ID
 - Interview type (technical, system design, behavioral)
 - Duration (typically 45-60 minutes)
@@ -1033,6 +1151,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Interview mode (timed, untimed, practice)
 
 **6.1.2 Interview Session**
+
 - Start interview button
 - Timer display
 - Problem presentation (one at a time)
@@ -1042,6 +1161,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Performance summary
 
 **6.1.3 Interview Feedback**
+
 - Problems solved count
 - Time taken per problem
 - Code quality assessment (basic)
@@ -1059,6 +1179,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 6.2: Company-wise Question Sets**
 
 **6.2.1 Company Database**
+
 - Company ID
 - Company name
 - Company logo
@@ -1067,6 +1188,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Company-specific problem sets
 
 **6.2.2 Company Problem Sets**
+
 - Curated problems for each company
 - Problem frequency (most asked)
 - Problem difficulty distribution
@@ -1075,6 +1197,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Company-specific patterns
 
 **6.2.3 Company Preparation Dashboard**
+
 - Company selection
 - Company-wise progress
 - Problems solved per company
@@ -1091,6 +1214,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 6.3: Interview Resources**
 
 **6.3.1 Interview Guides**
+
 - Company-specific interview guides
 - Technical interview tips
 - System design basics
@@ -1099,6 +1223,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Resume tips
 
 **6.3.2 Practice Materials**
+
 - Common interview patterns
 - Problem-solving strategies
 - Time complexity optimization
@@ -1106,11 +1231,19 @@ Created → Upcoming → Live → Ended → Results Published
 - Code review best practices
 
 **6.3.3 Premium Content**
+
 - Advanced mock interviews
 - Video solutions (premium)
 - Detailed explanations (premium)
 - Interview experiences (premium)
 - One-on-one mentoring (future)
+
+**6.3.4 Campus & Internship Portal**
+
+- University-specific internship drives & job boards
+- Direct matching with tech companies based on coding performance
+- Automated resume generation highlighting platform achievements
+- Interview experiences specific to campus placements
 
 **Dependencies:** Step 6.2 complete hona chahiye
 
@@ -1119,11 +1252,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 7: COMMUNITY & DISCUSSION
+
 ### Peer Learning & Collaboration (Week 13)
 
 ### **STEP 7.1: Discussion Threads System**
 
 **7.1.1 Discussion Table Structure**
+
 - Discussion ID
 - Problem ID (foreign key)
 - User ID (author)
@@ -1138,6 +1273,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Best answer flag
 
 **7.1.2 Discussion Features**
+
 - Create discussion for a problem
 - Reply to discussions
 - Upvote/downvote discussions
@@ -1147,6 +1283,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Report inappropriate content
 
 **7.1.3 Discussion Display**
+
 - Problem discussion section
 - Sort by (newest, most upvoted, oldest)
 - Filter by type (solutions, hints, questions)
@@ -1163,6 +1300,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 7.2: Solution Sharing & Peer Learning**
 
 **7.2.1 Solution Sharing**
+
 - Users can share their solutions
 - Solution code display
 - Solution explanation (markdown)
@@ -1171,6 +1309,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Alternative solutions
 
 **7.2.2 Solution Comparison**
+
 - Multiple solutions for same problem
 - Compare different approaches
 - Best solution highlighting
@@ -1178,6 +1317,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Solution upvoting
 
 **7.2.3 Learning from Solutions**
+
 - Browse solutions after solving
 - Learn different approaches
 - Understand optimizations
@@ -1193,6 +1333,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 7.3: Community Features**
 
 **7.3.1 User Profiles (Public)**
+
 - Solved problems count
 - Contest rankings
 - Contributions (discussions, solutions)
@@ -1201,17 +1342,26 @@ Created → Upcoming → Live → Ended → Results Published
 - Public activity feed
 
 **7.3.2 Follow System**
+
 - Follow other users
 - Followers/following count
 - Activity feed from followed users
 - Notification when followed user solves problem
 
 **7.3.3 Community Moderation**
+
 - Report inappropriate content
 - Moderation queue
 - Content removal
 - User warnings
 - Community guidelines
+
+**7.3.4 Student Support & Mentorship**
+
+- Live "Ask a TA/Mentor" doubt resolution system
+- Alumni & senior student mentorship portal
+- Study groups based on university/college
+- College-specific leaderboards and coding clubs
 
 **Dependencies:** Step 7.2 complete hona chahiye
 
@@ -1220,11 +1370,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 8: FREE & PREMIUM MODEL
+
 ### Subscription & Monetization (Week 14)
 
 ### **STEP 8.1: Subscription System**
 
 **8.1.1 Subscription Plans**
+
 - Free Plan:
   - Limited problems (e.g., 200 problems)
   - Basic contests
@@ -1240,6 +1392,7 @@ Created → Upcoming → Live → Ended → Results Published
   - Priority support
 
 **8.1.2 Subscription Management**
+
 - Subscription table
 - User subscription status
 - Subscription start date
@@ -1249,6 +1402,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Subscription cancellation
 
 **8.1.3 Payment Integration**
+
 - Payment gateway integration (Stripe, Razorpay, etc.)
 - One-time payment
 - Monthly subscription
@@ -1265,6 +1419,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 8.2: Feature Access Control**
 
 **8.2.1 Premium Feature Flags**
+
 - Check subscription status
 - Feature access validation
 - Premium content gating
@@ -1272,6 +1427,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Trial period (optional)
 
 **8.2.2 Content Restrictions**
+
 - Free users: Limited problem access
 - Premium users: Full access
 - Company questions: Premium only
@@ -1279,6 +1435,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Ad display: Free users only
 
 **8.2.3 Upgrade Flow**
+
 - Upgrade button/CTA
 - Pricing page
 - Payment flow
@@ -1294,6 +1451,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 8.3: Analytics & Reporting (Premium)**
 
 **8.3.1 Advanced Analytics Dashboard**
+
 - Detailed performance metrics
 - Problem-solving trends
 - Time spent analysis
@@ -1302,6 +1460,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Strength areas highlighting
 
 **8.3.2 Progress Reports**
+
 - Weekly progress report
 - Monthly summary
 - Yearly review
@@ -1310,6 +1469,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Comparison with peers (anonymized)
 
 **8.3.3 Personalized Insights**
+
 - Recommended practice areas
 - Skill gap analysis
 - Interview readiness score
@@ -1323,11 +1483,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 9: AI & INTELLIGENT FEATURES
+
 ### AI-Powered Enhancements (Week 15-16)
 
 ### **STEP 9.1: AI Code Review System**
 
 **9.1.1 Code Analysis**
+
 - Automated code review after submission
 - Code quality scoring
 - Best practices suggestions
@@ -1337,6 +1499,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Code complexity analysis
 
 **9.1.2 Intelligent Hints**
+
 - Context-aware hints (don't reveal solution)
 - Progressive hint system (hint 1, 2, 3)
 - Approach suggestions (without code)
@@ -1344,6 +1507,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Edge case reminders
 
 **9.1.3 Code Explanation**
+
 - AI-generated code explanations
 - Line-by-line code comments
 - Algorithm explanation
@@ -1359,6 +1523,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 9.2: Video Solutions & Explanations**
 
 **9.2.1 Video Content Management**
+
 - Video solution storage (YouTube/Vimeo integration)
 - Video metadata (duration, quality, language)
 - Video transcript generation
@@ -1366,6 +1531,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Multiple video solutions per problem
 
 **9.2.2 Video Player Features**
+
 - Embedded video player
 - Playback speed control
 - Subtitles/captions
@@ -1374,6 +1540,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Video progress tracking
 
 **9.2.3 Premium Video Content**
+
 - Premium-only video solutions
 - Advanced problem explanations
 - Interview preparation videos
@@ -1389,6 +1556,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 9.3: Code Visualization**
 
 **9.3.1 Algorithm Visualization**
+
 - Step-by-step algorithm execution
 - Data structure visualization
 - Variable state tracking
@@ -1396,6 +1564,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Memory allocation visualization
 
 **9.3.2 Interactive Visualizations**
+
 - Interactive code execution
 - Play/pause/step controls
 - Speed adjustment
@@ -1403,6 +1572,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Call stack visualization
 
 **9.3.3 Visual Learning Tools**
+
 - Tree/graph visualization
 - Array manipulation visualization
 - Sorting algorithm animations
@@ -1415,11 +1585,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 10: SOCIAL & GAMIFICATION
+
 ### Community & Engagement (Week 17-18)
 
 ### **STEP 10.1: Social Features**
 
 **10.1.1 Friends System**
+
 - Add/remove friends
 - Friend activity feed
 - Friend leaderboard
@@ -1427,6 +1599,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Friend challenges
 
 **10.1.2 Teams & Study Groups**
+
 - Create/join teams
 - Team leaderboards
 - Team contests
@@ -1434,6 +1607,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Team goals & achievements
 
 **10.1.3 Follow System**
+
 - Follow top performers
 - Follow friends
 - Activity feed from followed users
@@ -1448,6 +1622,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 10.2: Gamification System**
 
 **10.2.1 Points & Levels**
+
 - Points for solving problems
 - Points for contests
 - Level system (Bronze, Silver, Gold, Platinum, Diamond)
@@ -1455,6 +1630,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Points leaderboard
 
 **10.2.2 Badges & Achievements**
+
 - Problem-solving badges
 - Contest badges
 - Streak badges
@@ -1463,6 +1639,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Badge showcase on profile
 
 **10.2.3 Streaks & Challenges**
+
 - Daily practice streak
 - Weekly challenges
 - Monthly goals
@@ -1478,6 +1655,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 10.3: Leaderboards**
 
 **10.3.1 Global Leaderboards**
+
 - All-time leaderboard
 - Weekly leaderboard
 - Monthly leaderboard
@@ -1485,11 +1663,13 @@ Created → Upcoming → Live → Ended → Results Published
 - Language-wise leaderboards
 
 **10.3.2 Friend Leaderboards**
+
 - Friends-only leaderboard
 - Team leaderboard
 - Custom group leaderboards
 
 **10.3.3 Ranking System**
+
 - Rating system (ELO-based or custom)
 - Rating changes tracking
 - Rating history graph
@@ -1502,11 +1682,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 11: ADVANCED FEATURES
+
 ### Enhancements & Optimization (Week 19-20)
 
 ### **STEP 11.1: Search & Discovery**
 
 **11.1.1 Advanced Search**
+
 - Search problems by name (fuzzy search)
 - Search by tags (multiple tags)
 - Search by difficulty
@@ -1517,6 +1699,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Saved searches
 
 **11.1.2 Problem Discovery**
+
 - Trending problems (real-time)
 - Most solved problems
 - Recently added problems
@@ -1526,6 +1709,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Difficulty progression suggestions
 
 **11.1.3 User Discovery**
+
 - Top performers
 - Most active users
 - Contributors leaderboard
@@ -1541,6 +1725,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 11.2: Notifications System**
 
 **11.2.1 Notification Types**
+
 - Contest reminders (before start, during)
 - New problem added (matching interests)
 - Discussion replies
@@ -1553,6 +1738,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Goal achievement notifications
 
 **11.2.2 Notification Channels**
+
 - In-app notifications (real-time)
 - Email notifications (digest, important only)
 - Push notifications (if mobile app)
@@ -1561,6 +1747,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Notification center (unified inbox)
 
 **11.2.3 Notification Management**
+
 - Mark as read/unread
 - Mark all as read
 - Notification settings (per type)
@@ -1578,6 +1765,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 11.3: Performance Optimization**
 
 **11.3.1 Code Execution Optimization**
+
 - Faster code execution (optimized containers)
 - Better resource management (auto-scaling)
 - Queue system for submissions (priority queues)
@@ -1587,6 +1775,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Pre-warmed containers
 
 **11.3.2 Database Optimization**
+
 - Indexing for fast queries (composite indexes)
 - Query optimization (query analysis, slow query log)
 - Database connection pooling
@@ -1596,6 +1785,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Materialized views for analytics
 
 **11.3.3 Frontend Optimization**
+
 - Code splitting (route-based, component-based)
 - Lazy loading (images, components, routes)
 - Image optimization (WebP, lazy loading, responsive images)
@@ -1606,6 +1796,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Minification & compression
 
 **11.3.4 API Optimization**
+
 - API response caching
 - GraphQL query optimization
 - Rate limiting per endpoint
@@ -1620,11 +1811,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 12: ADMIN PANEL
+
 ### Management & Control (Week 17)
 
 ### **STEP 12.1: Admin Dashboard**
 
 **12.1.1 Platform Statistics**
+
 - Total users count (with growth chart)
 - Active users (daily, weekly, monthly) with trends
 - Problems count (by difficulty, category)
@@ -1635,6 +1828,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Retention metrics (cohort analysis)
 
 **12.1.2 Content Management**
+
 - Problem management interface (CRUD operations)
 - Contest management interface
 - User management (view, edit, suspend, ban)
@@ -1643,6 +1837,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Bulk operations (bulk edit, bulk delete)
 
 **12.1.3 System Monitoring**
+
 - Server health (CPU, memory, disk)
 - Code execution queue status (pending, processing, completed)
 - Error logs (real-time error tracking)
@@ -1652,6 +1847,7 @@ Created → Upcoming → Live → Ended → Results Published
 - API usage statistics
 
 **12.1.4 Analytics Dashboard**
+
 - User behavior analytics
 - Feature usage statistics
 - Conversion funnel analysis
@@ -1667,6 +1863,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 12.2: Content Moderation**
 
 **12.2.1 User Reports**
+
 - Review reported discussions (with context)
 - Review reported solutions
 - Review inappropriate content
@@ -1675,6 +1872,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Auto-moderation rules
 
 **12.2.2 User Management**
+
 - View user profiles (full details)
 - Suspend/ban users (temporary/permanent)
 - Reset user passwords
@@ -1684,6 +1882,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Export user data (GDPR compliance)
 
 **12.2.3 Problem Quality Control**
+
 - Review problem submissions (community-submitted)
 - Approve/reject problems
 - Edit problem content (full editor)
@@ -1693,6 +1892,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Problem feedback review
 
 **12.2.4 Contest Management**
+
 - Create/edit contests
 - Manage contest problems
 - Monitor contest progress (real-time)
@@ -1707,11 +1907,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 13: MOBILE & ACCESSIBILITY
+
 ### Cross-Platform & Inclusive Design (Week 21-22)
 
 ### **STEP 13.1: Mobile Responsiveness**
 
 **13.1.1 Responsive Design**
+
 - Mobile-first approach
 - Tablet optimization
 - Touch-friendly UI
@@ -1719,6 +1921,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Mobile navigation (bottom nav, hamburger menu)
 
 **13.1.2 Mobile-Specific Features**
+
 - Mobile code editor (optimized for small screens)
 - Mobile-friendly problem display
 - Quick actions (swipe to solve, save)
@@ -1726,6 +1929,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Push notifications
 
 **13.1.3 Progressive Web App (PWA)**
+
 - Installable PWA
 - Offline functionality
 - App-like experience
@@ -1741,6 +1945,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 13.2: Accessibility Features**
 
 **13.2.1 WCAG Compliance**
+
 - Keyboard navigation (full functionality)
 - Screen reader support (ARIA labels)
 - High contrast mode
@@ -1748,6 +1953,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Color blind friendly (color + icons)
 
 **13.2.2 Inclusive Design**
+
 - Multiple language support (i18n)
 - Right-to-left (RTL) language support
 - Reduced motion option
@@ -1755,6 +1961,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Error message clarity
 
 **13.2.3 Assistive Technologies**
+
 - Voice input for code (future)
 - Code-to-speech
 - Visual code highlighting
@@ -1767,11 +1974,13 @@ Created → Upcoming → Live → Ended → Results Published
 ---
 
 ## 📋 PHASE 14: TESTING & QUALITY ASSURANCE
+
 ### Reliability & Stability (Week 23-24)
 
 ### **STEP 14.1: Testing Strategy**
 
 **14.1.1 Unit Testing**
+
 - Backend API unit tests
 - Frontend component tests
 - Code execution service tests
@@ -1779,12 +1988,14 @@ Created → Upcoming → Live → Ended → Results Published
 - Test coverage targets (80%+)
 
 **14.1.2 Integration Testing**
+
 - API integration tests
 - Database integration tests
 - Third-party service integration tests
 - End-to-end workflow tests
 
 **14.1.3 End-to-End Testing**
+
 - User journey tests (signup to problem solving)
 - Contest flow tests
 - Payment flow tests
@@ -1799,12 +2010,14 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 14.2: Performance Testing**
 
 **14.2.1 Load Testing**
+
 - Concurrent user simulation
 - Code execution load testing
 - Database load testing
 - API endpoint stress testing
 
 **14.2.2 Performance Benchmarks**
+
 - Response time targets
 - Throughput targets
 - Resource usage limits
@@ -1819,6 +2032,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### **STEP 14.3: Security Testing**
 
 **14.3.1 Security Audits**
+
 - Code injection testing
 - XSS vulnerability testing
 - SQL injection testing
@@ -1826,6 +2040,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Authorization testing
 
 **14.3.2 Penetration Testing**
+
 - External security audit
 - Vulnerability scanning
 - Security best practices review
@@ -1839,6 +2054,7 @@ Created → Upcoming → Live → Ended → Results Published
 ## 🎯 QUICK START CHECKLIST
 
 ### MVP (Minimum Viable Product) - 8-10 weeks
+
 - [ ] Phase 1: Foundation & Setup
 - [ ] Phase 2: Coding Problems System
 - [ ] Phase 3: Multi-Language Code Support
@@ -1847,6 +2063,7 @@ Created → Upcoming → Live → Ended → Results Published
 - [ ] Phase 8: Free & Premium Model (Basic)
 
 ### Enhanced Platform - 16-18 weeks
+
 - [ ] Phase 5: Online Contest System
 - [ ] Phase 6: Interview Preparation Tools
 - [ ] Phase 9: AI & Intelligent Features (Basic)
@@ -1855,6 +2072,7 @@ Created → Upcoming → Live → Ended → Results Published
 - [ ] Phase 12: Admin Panel
 
 ### Full Featured - 24 weeks
+
 - [ ] Phase 13: Mobile & Accessibility
 - [ ] Phase 14: Testing & Quality Assurance
 - [ ] All features complete
@@ -1885,42 +2103,49 @@ Created → Upcoming → Live → Ended → Results Published
 ## 🔑 KEY FEATURES SUMMARY
 
 ### ✅ Coding Problems
+
 - 1000+ problems with varying difficulty
 - Topic-wise organization
 - Company-specific questions
 - Test cases & solutions
 
 ### ✅ Multi-Language Support
+
 - Python, Java, C++, JavaScript
 - Online code editor
 - Real-time code execution
 - Automatic test case checking
 
 ### ✅ Learning Paths
+
 - Structured learning roadmaps
 - Topic-wise practice
 - Progress tracking
 - Personalized recommendations
 
 ### ✅ Contests
+
 - Weekly/Biweekly contests
 - Real-time leaderboard
 - Ranking system
 - Performance analytics
 
 ### ✅ Interview Preparation
+
 - Mock interviews
 - Company-specific questions
 - Interview guides
 - Performance feedback
 
 ### ✅ Community
+
 - Discussion threads
 - Solution sharing
 - Peer learning
 - Community moderation
 
 ### ✅ Premium Features
+
 - Unlimited problems (all 1000+)
 - Advanced analytics & insights
 - Company-specific questions
@@ -1933,6 +2158,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Detailed performance reports
 
 ### ✅ AI & Intelligent Features
+
 - AI-powered code review
 - Intelligent hints system
 - Code explanation generation
@@ -1940,6 +2166,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Smart problem recommendations
 
 ### ✅ Social & Gamification
+
 - Friends system
 - Teams & study groups
 - Points, levels & badges
@@ -1948,6 +2175,7 @@ Created → Upcoming → Live → Ended → Results Published
 - Achievement system
 
 ### ✅ Mobile & Accessibility
+
 - Fully responsive design
 - Progressive Web App (PWA)
 - Mobile-optimized code editor
@@ -1959,6 +2187,7 @@ Created → Upcoming → Live → Ended → Results Published
 ## 📝 TECHNICAL STACK RECOMMENDATIONS
 
 ### Backend
+
 - **Language:** Node.js (Express) / Python (Django/FastAPI) / Java (Spring Boot)
 - **Database:** PostgreSQL (for structured data) + Redis (for caching)
 - **Code Execution:** Docker containers for sandboxed execution
@@ -1966,6 +2195,7 @@ Created → Upcoming → Live → Ended → Results Published
 - **File Storage:** AWS S3 / Cloudinary (for code storage, if needed)
 
 ### Frontend
+
 - **Framework:** React / Next.js / Vue.js (recommended: Next.js for SSR)
 - **Code Editor:** Monaco Editor (VS Code editor) / CodeMirror
 - **State Management:** Redux Toolkit / Zustand / Context API
@@ -1976,6 +2206,7 @@ Created → Upcoming → Live → Ended → Results Published
 - **Testing:** Jest / React Testing Library / Cypress
 
 ### Infrastructure
+
 - **Hosting:** AWS / DigitalOcean / Heroku / Vercel (for frontend)
 - **Container Orchestration:** Docker + Kubernetes (for code execution)
 - **CDN:** CloudFront / Cloudflare (for static assets)
@@ -1986,6 +2217,7 @@ Created → Upcoming → Live → Ended → Results Published
 - **Version Control:** Git (GitHub / GitLab)
 
 ### Code Execution Service
+
 - **Sandbox:** Docker containers (per language)
 - **Languages:** Python, Java, C++, JavaScript, Go, Rust runtimes
 - **Security:** Resource limits, network isolation, file system restrictions, code injection prevention
@@ -2029,7 +2261,8 @@ Created → Upcoming → Live → Ended → Results Published
 
 ### Complete Database Structure (10 Schemas)
 
-**1. Users Schema (users.*)**
+**1. Users Schema (users.\*)**
+
 - `users_credentials` - Authentication (username, email, password_hash, account lockout)
 - `users_account_info` - Profile information (name, bio, avatar, account status, verification)
 - `users_logging_details` - Login sessions and activity logging
@@ -2049,7 +2282,8 @@ Created → Upcoming → Live → Ended → Results Published
 - `user_account_lockout_history` - Account lockout history
 - `user_suspicious_activities` - Suspicious activity alerts
 
-**2. Problems Schema (problems.*)**
+**2. Problems Schema (problems.\*)**
+
 - `problem_categories` - Problem categories (Arrays, Strings, Trees, etc.)
 - `problem_tags` - Dynamic tags for problems
 - `companies` - Company database
@@ -2060,37 +2294,43 @@ Created → Upcoming → Live → Ended → Results Published
 - `problem_hints` - Progressive hints system
 - `related_problems` - Related problems suggestions
 
-**3. Submissions Schema (submissions.*)**
+**3. Submissions Schema (submissions.\*)**
+
 - `submissions` - User code submissions
 - `submission_test_results` - Individual test case results
 - `user_problem_status` - User's status per problem
 - `code_reviews` - AI code review results
 
-**4. Contests Schema (contests.*)**
+**4. Contests Schema (contests.\*)**
+
 - `contests` - Contest information
 - `contest_problems` - Problems in contests
 - `contest_participants` - Contest registrations
 - `contest_submissions` - Contest-specific submissions
 - `contest_announcements` - Contest announcements
 
-**5. Community Schema (community.*)**
+**5. Community Schema (community.\*)**
+
 - `discussions` - Problem discussions
 - `discussion_comments` - Threaded comments
 - `votes` - Upvotes/downvotes
 
-**6. Learning Schema (learning.*)**
+**6. Learning Schema (learning.\*)**
+
 - `learning_paths` - Learning path definitions
 - `learning_path_problems` - Problems in paths (ordered)
 - `user_path_progress` - User progress tracking
 
-**7. System Schema (system.*)**
+**7. System Schema (system.\*)**
+
 - `notifications` - User notifications
 - `video_solutions` - Video solution metadata
 - `saved_searches` - User saved searches
 - `api_keys` - API key management
 - `audit_logs` - System audit trail
 
-**8. Admin Schema (admin.*)**
+**8. Admin Schema (admin.\*)**
+
 - `admin_users` - Admin accounts with roles
 - `system_config` - Platform-wide configuration
 - `content_reports` - User reports on content
@@ -2102,14 +2342,16 @@ Created → Upcoming → Live → Ended → Results Published
 - `auto_moderation_rules` - Automated moderation rules
 - `bulk_operations` - Bulk admin operations tracking
 
-**9. Interviews Schema (interviews.*)**
+**9. Interviews Schema (interviews.\*)**
+
 - `mock_interviews` - Mock interview definitions
 - `mock_interview_problems` - Problems in interviews
 - `user_mock_interviews` - User interview sessions
 - `mock_interview_submissions` - Interview submissions
 - `mock_interview_feedback` - Interview feedback
 
-**10. Ratings Schema (ratings.*) - LeetCode-style**
+**10. Ratings Schema (ratings.\*) - LeetCode-style**
+
 - `user_ratings` - ELO-based rating system
 - `rating_history` - Rating changes tracking
 - `global_leaderboard` - All-time rankings
@@ -2123,6 +2365,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### Database Schema Features
 
 **Schema Features:**
+
 - ✅ UUID primary keys for all tables
 - ✅ Foreign key constraints with CASCADE/SET NULL/RESTRICT
 - ✅ Auto-updating timestamps (triggers for updated_at)
@@ -2147,6 +2390,7 @@ Created → Upcoming → Live → Ended → Results Published
 ## 🚀 DEPLOYMENT CHECKLIST
 
 ### Pre-Deployment
+
 - [ ] All phases complete
 - [ ] Database migrations ready & tested
 - [ ] Environment variables configured (staging & production)
@@ -2163,6 +2407,7 @@ Created → Upcoming → Live → Ended → Results Published
 - [ ] Documentation complete (API docs, user guide)
 
 ### Deployment
+
 - [ ] Database backup (pre-deployment snapshot)
 - [ ] Code deployment (blue-green or rolling deployment)
 - [ ] Database migrations run (with rollback plan)
@@ -2178,6 +2423,7 @@ Created → Upcoming → Live → Ended → Results Published
 - [ ] Payment gateway tested (test transactions)
 
 ### Post-Deployment
+
 - [ ] Monitoring active (real-time dashboards)
 - [ ] Error tracking configured (Sentry alerts)
 - [ ] Analytics configured (user tracking, events)
@@ -2217,6 +2463,7 @@ Created → Upcoming → Live → Ended → Results Published
 ## 🚀 QUICK WINS & PRIORITIES
 
 ### High Priority (MVP)
+
 1. Fast code execution (<5s)
 2. Good problem quality (clear statements, good test cases)
 3. Smooth user onboarding
@@ -2224,6 +2471,7 @@ Created → Upcoming → Live → Ended → Results Published
 5. Basic analytics
 
 ### Medium Priority (Post-MVP)
+
 1. AI code review
 2. Video solutions
 3. Social features
@@ -2231,6 +2479,7 @@ Created → Upcoming → Live → Ended → Results Published
 5. Gamification
 
 ### Low Priority (Future)
+
 1. Mobile native apps
 2. Advanced AI features
 3. Corporate features
@@ -2242,11 +2491,13 @@ Created → Upcoming → Live → Ended → Results Published
 ## 📚 ADDITIONAL RESOURCES
 
 ### Recommended Reading
+
 - Clean Code by Robert C. Martin
 - System Design Interview by Alex Xu
 - Designing Data-Intensive Applications by Martin Kleppmann
 
 ### Tools & Services
+
 - **Code Execution:** Docker, Kubernetes, AWS ECS/Fargate
 - **Queue:** Redis Queue, RabbitMQ, AWS SQS
 - **Monitoring:** Prometheus, Grafana, DataDog
@@ -2264,6 +2515,7 @@ Created → Upcoming → Live → Ended → Results Published
 ### Core Relationships
 
 **User Relationships:**
+
 ```
 users_credentials (1) ←→ (1) users_account_info
 users_credentials (1) ←→ (1) users (consolidated)
@@ -2278,6 +2530,7 @@ users_credentials (1) ←→ (N) user_badges
 ```
 
 **Problem Relationships:**
+
 ```
 problems (1) ←→ (N) test_cases
 problems (1) ←→ (N) problem_hints
@@ -2290,6 +2543,7 @@ problems (1) ←→ (N) related_problems
 ```
 
 **Contest Relationships:**
+
 ```
 contests (1) ←→ (N) contest_problems
 contests (1) ←→ (N) contest_participants
@@ -2299,6 +2553,7 @@ contests (1) ←→ (N) contest_rating_changes
 ```
 
 **Submission Relationships:**
+
 ```
 submissions (1) ←→ (N) submission_test_results
 submissions (1) ←→ (1) code_reviews
@@ -2307,6 +2562,7 @@ submissions (1) ←→ (N) mock_interview_submissions
 ```
 
 **Rating & Leaderboard Relationships:**
+
 ```
 users_credentials (1) ←→ (1) user_ratings
 users_credentials (1) ←→ (N) rating_history
@@ -2325,23 +2581,27 @@ users_credentials (1) ←→ (N) country_leaderboard
 ### Authentication APIs
 
 **POST /api/auth/register**
+
 - Register new user
 - Request: `{ username, email, password, first_name, last_name }`
 - Response: `{ success, message, user_id }`
 - Creates: `users_credentials`, `users_account_info`, `user_tokens` (verification)
 
 **POST /api/auth/login**
+
 - User login
 - Request: `{ username/email, password, remember_me? }`
 - Response: `{ access_token, refresh_token, user_info }`
 - Creates: `users_logging_details`, `refresh_tokens`
 
 **POST /api/auth/refresh**
+
 - Refresh access token
 - Request: `{ refresh_token }`
 - Response: `{ access_token, refresh_token }`
 
 **POST /api/auth/forgot-password**
+
 - Request password reset
 - Request: `{ email/username }`
 - Creates: `user_tokens` (password_reset)
@@ -2349,15 +2609,18 @@ users_credentials (1) ←→ (N) country_leaderboard
 ### Problems APIs
 
 **GET /api/problems**
+
 - Get problems list
 - Query params: `difficulty`, `category`, `tags`, `company`, `search`, `page`, `limit`
 - Response: `{ problems[], total, page, limit }`
 
 **GET /api/problems/:id**
+
 - Get problem details
 - Response: `{ problem, test_cases[], hints[], related_problems[] }`
 
 **POST /api/problems/:id/submit**
+
 - Submit solution
 - Request: `{ code, language }`
 - Response: `{ submission_id, status, test_results[] }`
@@ -2366,54 +2629,65 @@ users_credentials (1) ←→ (N) country_leaderboard
 ### Contests APIs
 
 **GET /api/contests**
+
 - Get contests list
 - Query params: `status`, `type`, `page`
 - Response: `{ contests[], total }`
 
 **GET /api/contests/:id**
+
 - Get contest details
 - Response: `{ contest, problems[], participants_count, announcements[] }`
 
 **POST /api/contests/:id/register**
+
 - Register for contest
 - Creates: `contest_participants`
 
 **GET /api/contests/:id/leaderboard**
+
 - Get contest leaderboard
 - Response: `{ participants[], user_rank }`
 
 ### User APIs
 
 **GET /api/user/profile**
+
 - Get user profile
 - Response: `{ user_info, stats, ratings, badges[] }`
 
 **GET /api/user/submissions**
+
 - Get user submissions
 - Query params: `problem_id`, `status`, `language`, `page`
 - Response: `{ submissions[], total }`
 
 **GET /api/user/stats**
+
 - Get user statistics
 - Response: `{ problems_solved, contests_participated, rating, rank, streak }`
 
 ### Leaderboard APIs
 
 **GET /api/leaderboard/global**
+
 - Global leaderboard
 - Query params: `page`, `limit`
 - Response: `{ rankings[], user_rank }`
 
 **GET /api/leaderboard/weekly**
+
 - Weekly leaderboard
 - Query params: `week_start_date`
 - Response: `{ rankings[], user_rank }`
 
 **GET /api/leaderboard/topic/:category_id**
+
 - Topic-wise leaderboard
 - Response: `{ rankings[], user_rank }`
 
 **GET /api/leaderboard/language/:language**
+
 - Language-wise leaderboard
 - Response: `{ rankings[], user_rank }`
 
@@ -2424,8 +2698,9 @@ users_credentials (1) ←→ (N) country_leaderboard
 ### Common Queries
 
 **Get User Profile with Stats:**
+
 ```sql
-SELECT 
+SELECT
     u.*,
     ai.first_name, ai.last_name, ai.bio, ai.profile_image_url,
     g.total_points, g.current_level, g.current_streak,
@@ -2435,15 +2710,16 @@ FROM users.users u
 JOIN users.users_account_info ai ON u.account_info_id = ai.id
 LEFT JOIN users.user_gamification g ON u.credentials_id = g.user_id
 LEFT JOIN ratings.user_ratings r ON u.credentials_id = r.user_id
-LEFT JOIN submissions.submissions s ON u.credentials_id = s.user_id 
+LEFT JOIN submissions.submissions s ON u.credentials_id = s.user_id
     AND s.submission_status = 'accepted'
 WHERE u.credentials_id = $1
 GROUP BY u.id, ai.id, g.id, r.id;
 ```
 
 **Get Problem with Test Cases:**
+
 ```sql
-SELECT 
+SELECT
     p.*,
     c.category_name,
     array_agg(DISTINCT t.tag_name) as tags,
@@ -2465,8 +2741,9 @@ GROUP BY p.id, c.id;
 ```
 
 **Get Contest Leaderboard:**
+
 ```sql
-SELECT 
+SELECT
     cp.user_id,
     u.username,
     cp.total_score,
@@ -2483,8 +2760,9 @@ LIMIT 100;
 ```
 
 **Get User Rating History:**
+
 ```sql
-SELECT 
+SELECT
     rh.*,
     c.contest_name
 FROM ratings.rating_history rh
@@ -2500,28 +2778,28 @@ LIMIT 50;
 
 ### ✅ Features Matching LeetCode
 
-| LeetCode Feature | CodePractice Implementation | Status |
-|-----------------|----------------------------|--------|
-| Problems Database | `problems.problems` with difficulty, categories, tags | ✅ Complete |
-| Test Cases | `problems.test_cases` (sample, hidden, edge cases) | ✅ Complete |
-| Code Submissions | `submissions.submissions` with multi-language support | ✅ Complete |
-| Contests | `contests.contests` (weekly/biweekly) | ✅ Complete |
-| Contest Leaderboard | `contests.contest_participants` with ranking | ✅ Complete |
-| Rating System | `ratings.user_ratings` (ELO-based) | ✅ Complete |
-| Rating History | `ratings.rating_history` | ✅ Complete |
-| Global Leaderboard | `ratings.global_leaderboard` | ✅ Complete |
-| Weekly Leaderboard | `ratings.weekly_leaderboard` | ✅ Complete |
-| Monthly Leaderboard | `ratings.monthly_leaderboard` | ✅ Complete |
-| Topic Leaderboard | `ratings.topic_wise_leaderboard` | ✅ Complete |
-| Language Leaderboard | `ratings.language_wise_leaderboard` | ✅ Complete |
-| Country Leaderboard | `ratings.country_leaderboard` | ✅ Complete |
-| Discussions | `community.discussions` | ✅ Complete |
-| Comments | `community.discussion_comments` | ✅ Complete |
-| Voting | `community.votes` | ✅ Complete |
-| Company Problems | `problems.company_problem_mapping` | ✅ Complete |
-| User Stats | `users.user_gamification` | ✅ Complete |
-| Badges | `users.user_badges` | ✅ Complete |
-| Learning Paths | `learning.learning_paths` | ✅ Complete |
+| LeetCode Feature     | CodePractice Implementation                           | Status      |
+| -------------------- | ----------------------------------------------------- | ----------- |
+| Problems Database    | `problems.problems` with difficulty, categories, tags | ✅ Complete |
+| Test Cases           | `problems.test_cases` (sample, hidden, edge cases)    | ✅ Complete |
+| Code Submissions     | `submissions.submissions` with multi-language support | ✅ Complete |
+| Contests             | `contests.contests` (weekly/biweekly)                 | ✅ Complete |
+| Contest Leaderboard  | `contests.contest_participants` with ranking          | ✅ Complete |
+| Rating System        | `ratings.user_ratings` (ELO-based)                    | ✅ Complete |
+| Rating History       | `ratings.rating_history`                              | ✅ Complete |
+| Global Leaderboard   | `ratings.global_leaderboard`                          | ✅ Complete |
+| Weekly Leaderboard   | `ratings.weekly_leaderboard`                          | ✅ Complete |
+| Monthly Leaderboard  | `ratings.monthly_leaderboard`                         | ✅ Complete |
+| Topic Leaderboard    | `ratings.topic_wise_leaderboard`                      | ✅ Complete |
+| Language Leaderboard | `ratings.language_wise_leaderboard`                   | ✅ Complete |
+| Country Leaderboard  | `ratings.country_leaderboard`                         | ✅ Complete |
+| Discussions          | `community.discussions`                               | ✅ Complete |
+| Comments             | `community.discussion_comments`                       | ✅ Complete |
+| Voting               | `community.votes`                                     | ✅ Complete |
+| Company Problems     | `problems.company_problem_mapping`                    | ✅ Complete |
+| User Stats           | `users.user_gamification`                             | ✅ Complete |
+| Badges               | `users.user_badges`                                   | ✅ Complete |
+| Learning Paths       | `learning.learning_paths`                             | ✅ Complete |
 
 ### 🚀 Additional Features (Beyond LeetCode)
 
@@ -2543,6 +2821,7 @@ LIMIT 50;
 ### Database Optimization
 
 **Indexing Strategy:**
+
 - All foreign keys indexed
 - Composite indexes for common queries (user_id + problem_id)
 - Partial indexes for filtered queries (WHERE is_active = true)
@@ -2550,6 +2829,7 @@ LIMIT 50;
 - Full-text search indexes for problem statements
 
 **Query Optimization:**
+
 - Use EXPLAIN ANALYZE for slow queries
 - Implement query result caching (Redis)
 - Use materialized views for leaderboards
@@ -2557,6 +2837,7 @@ LIMIT 50;
 - Connection pooling (PgBouncer)
 
 **Caching Strategy:**
+
 - Cache problem details (Redis, 1 hour TTL)
 - Cache leaderboards (Redis, 5 minutes TTL)
 - Cache user stats (Redis, 15 minutes TTL)
@@ -2567,6 +2848,7 @@ LIMIT 50;
 ## 🔒 SECURITY BEST PRACTICES
 
 ### Code Execution Security
+
 - Docker containers with resource limits
 - Network isolation (no internet access)
 - File system restrictions
@@ -2575,6 +2857,7 @@ LIMIT 50;
 - Code injection prevention
 
 ### API Security
+
 - Rate limiting (per user, per IP)
 - JWT token expiration (15 min access, 7 day refresh)
 - HTTPS only
@@ -2583,6 +2866,7 @@ LIMIT 50;
 - XSS prevention (content sanitization)
 
 ### Data Security
+
 - Password hashing (bcrypt, cost factor 12)
 - Sensitive data encryption
 - GDPR compliance (data export, deletion)
@@ -2594,6 +2878,7 @@ LIMIT 50;
 ## 📱 MOBILE APP CONSIDERATIONS (Future)
 
 ### API Requirements for Mobile
+
 - RESTful API design
 - GraphQL option (for flexible queries)
 - Push notification support
@@ -2602,6 +2887,7 @@ LIMIT 50;
 - Reduced payload sizes
 
 ### Mobile-Specific Features
+
 - Biometric authentication
 - App-specific notifications
 - Background sync
@@ -2613,24 +2899,28 @@ LIMIT 50;
 ## 🧪 TESTING STRATEGY
 
 ### Unit Tests
+
 - Backend API endpoints (80%+ coverage)
 - Database functions & triggers
 - Business logic validation
 - Code execution service
 
 ### Integration Tests
+
 - API workflow tests
 - Database operations
 - Code execution pipeline
 - Payment gateway integration
 
 ### E2E Tests
+
 - User registration → problem solving flow
 - Contest participation flow
 - Mock interview flow
 - Subscription flow
 
 ### Performance Tests
+
 - Load testing (1000+ concurrent users)
 - Code execution stress testing
 - Database query performance
@@ -2641,18 +2931,21 @@ LIMIT 50;
 ## 📚 DOCUMENTATION STANDARDS
 
 ### Code Documentation
+
 - API endpoint documentation (OpenAPI/Swagger)
 - Database schema documentation
 - Function/class documentation
 - README files for each module
 
 ### User Documentation
+
 - Getting started guide
 - Problem solving guide
 - Contest participation guide
 - Feature tutorials
 
 ### Developer Documentation
+
 - Setup instructions
 - Architecture overview
 - Deployment guide
@@ -2667,6 +2960,7 @@ LIMIT 50;
 ### Documentation Completeness
 
 **✅ Problem System Documentation:**
+
 - [x] Problem structure with all fields
 - [x] Test case structure
 - [x] Categories and tags system
@@ -2674,6 +2968,7 @@ LIMIT 50;
 - [x] Example problem data (JSON)
 
 **✅ Submission System Documentation:**
+
 - [x] Submission table structure
 - [x] Submission status flow
 - [x] Test result tracking
@@ -2681,6 +2976,7 @@ LIMIT 50;
 - [x] Example submission response (JSON)
 
 **✅ Contest System Documentation:**
+
 - [x] Contest structure
 - [x] Contest lifecycle
 - [x] Leaderboard calculation
@@ -2688,6 +2984,7 @@ LIMIT 50;
 - [x] Example contest data (JSON)
 
 **✅ Rating & Leaderboard Documentation:**
+
 - [x] Rating system (ELO-based)
 - [x] Rating history tracking
 - [x] Multiple leaderboard types
@@ -2695,6 +2992,7 @@ LIMIT 50;
 - [x] Contest rating changes
 
 **✅ API Documentation:**
+
 - [x] Authentication endpoints
 - [x] Problem endpoints
 - [x] Contest endpoints
@@ -2702,6 +3000,7 @@ LIMIT 50;
 - [x] Leaderboard endpoints
 
 **✅ Database Documentation:**
+
 - [x] Complete schema overview
 - [x] ER diagram relationships
 - [x] Query examples
@@ -2709,6 +3008,7 @@ LIMIT 50;
 - [x] Performance optimization
 
 **✅ Implementation Guide:**
+
 - [x] Step-by-step phases
 - [x] Dependencies mapping
 - [x] Testing strategy
@@ -2721,16 +3021,16 @@ LIMIT 50;
 
 ### LeetCode Standards Comparison
 
-| Aspect | LeetCode | CodePractice | Status |
-|--------|----------|--------------|--------|
-| Problem Documentation | ✅ Detailed | ✅ Detailed with examples | ✅ Matches |
-| API Documentation | ✅ Complete | ✅ Complete with examples | ✅ Matches |
-| Database Schema | ✅ Documented | ✅ Fully documented with ER | ✅ Exceeds |
-| Code Examples | ✅ Provided | ✅ SQL queries + JSON examples | ✅ Exceeds |
-| Workflow Documentation | ✅ Basic | ✅ Detailed step-by-step | ✅ Exceeds |
-| Testing Guide | ✅ Basic | ✅ Comprehensive strategy | ✅ Exceeds |
-| Deployment Guide | ✅ Basic | ✅ Complete checklist | ✅ Exceeds |
-| Security Documentation | ✅ Basic | ✅ Detailed best practices | ✅ Exceeds |
+| Aspect                 | LeetCode      | CodePractice                   | Status     |
+| ---------------------- | ------------- | ------------------------------ | ---------- |
+| Problem Documentation  | ✅ Detailed   | ✅ Detailed with examples      | ✅ Matches |
+| API Documentation      | ✅ Complete   | ✅ Complete with examples      | ✅ Matches |
+| Database Schema        | ✅ Documented | ✅ Fully documented with ER    | ✅ Exceeds |
+| Code Examples          | ✅ Provided   | ✅ SQL queries + JSON examples | ✅ Exceeds |
+| Workflow Documentation | ✅ Basic      | ✅ Detailed step-by-step       | ✅ Exceeds |
+| Testing Guide          | ✅ Basic      | ✅ Comprehensive strategy      | ✅ Exceeds |
+| Deployment Guide       | ✅ Basic      | ✅ Complete checklist          | ✅ Exceeds |
+| Security Documentation | ✅ Basic      | ✅ Detailed best practices     | ✅ Exceeds |
 
 ### Documentation Strengths
 
