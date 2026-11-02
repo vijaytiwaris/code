@@ -1,11 +1,11 @@
 // Cleanup background jobs
 
-import { Queue, Worker } from 'bull';
-import { User } from '@/models';
+import Bull, { Job } from 'bull';
+import { query } from '@/config/database';
 import logger from '@/utils/logger';
 
 // Create cleanup queue
-const cleanupQueue = new Queue('cleanup', {
+const cleanupQueue = new Bull('cleanup', {
   redis: {
     host: process.env.REDIS_HOST || 'localhost',
     port: parseInt(process.env.REDIS_PORT || '6379'),
@@ -19,7 +19,7 @@ export interface CleanupJobData {
 }
 
 // Process cleanup jobs
-const cleanupWorker = new Worker('cleanup', async (job) => {
+cleanupQueue.process(async (job: Job) => {
   const { type, data } = job.data as CleanupJobData;
 
   try {
@@ -52,12 +52,12 @@ const cleanupInactiveUsers = async (data: any) => {
   const cutoffDate = new Date();
   cutoffDate.setFullYear(cutoffDate.getFullYear() - 1);
 
-  const result = await User.deleteMany({
-    lastLoginAt: { $lt: cutoffDate },
-    isActive: false,
-  });
+  const result = await query(
+    'DELETE FROM users WHERE last_login_at < $1 AND is_active = false',
+    [cutoffDate]
+  );
 
-  logger.info(`Cleaned up ${result.deletedCount} inactive users`);
+  logger.info(`Cleaned up ${result.rowCount} inactive users`);
 };
 
 // Cleanup old sessions (placeholder)

@@ -40,3 +40,9 @@ export {
   RefreshTokenInfo,
 } from './auth';
 
+// Explicit re-exports to resolve ambiguous export * conflicts
+export type { UserProfile, UpdatePreferencesData, UpdateProfileData, UserPreferences } from './user';
+export type { TestCase } from './problems';
+export type { SupportedLanguage } from './submissions';
+export type { DifficultyLevel } from './learning';
+

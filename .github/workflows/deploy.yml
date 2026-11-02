@@ -1,0 +1,57 @@
+name: Deploy to Coolify
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Build & Verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Backend Dependencies & Build
+        run: |
+          cd server
+          npm ci --include=dev --ignore-scripts
+          npm run build
+
+      - name: Verify Frontend Dependencies & Build
+        run: |
+          cd frontend
+          npm ci --include=dev --ignore-scripts
+          npm run build
+
+  deploy:
+    name: Trigger Coolify Webhook
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Coolify Deployment Webhook
+        env:
+          COOLIFY_WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK_URL" ]; then
+            echo "::error::Secret COOLIFY_WEBHOOK_URL is not set in GitHub repository secrets!"
+            echo "Please go to Settings > Secrets and variables > Actions > New repository secret, and add COOLIFY_WEBHOOK_URL."
+            exit 1
+          fi
+
+          echo "🚀 Triggering Coolify deployment..."
+          HTTP_STATUS=$(curl --write-out "%{http_code}" --silent --output /dev/null -X GET "$COOLIFY_WEBHOOK_URL")
+
+          echo "Coolify response HTTP code: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "✅ Deployment triggered successfully on Coolify!"
+          else
+            echo "::error::Coolify deployment trigger failed with HTTP status: $HTTP_STATUS"
+            exit 1
+          fi

@@ -1,11 +1,11 @@
 // Email background jobs
 
-import { Queue, Worker } from 'bull';
+import Bull, { Job } from 'bull';
 import { emailService } from '@/services/emailService';
 import logger from '@/utils/logger';
 
 // Create email queue
-const emailQueue = new Queue('email', {
+const emailQueue = new Bull('email', {
   redis: {
     host: process.env.REDIS_HOST || 'localhost',
     port: parseInt(process.env.REDIS_PORT || '6379'),
@@ -22,7 +22,7 @@ export interface EmailJobData {
 }
 
 // Process email jobs
-const emailWorker = new Worker('email', async (job) => {
+emailQueue.process(async (job: Job) => {
   const { type, to, subject, template, data } = job.data as EmailJobData;
 
   try {
