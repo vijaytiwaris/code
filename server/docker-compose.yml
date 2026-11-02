@@ -4,6 +4,8 @@ services:
     restart: always
     ports:
       - "${PORT:-5000}:5000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - path: .env
         required: false
@@ -11,7 +13,7 @@ services:
       - NODE_ENV=${NODE_ENV:-production}
       - PORT=${PORT:-5000}
       - HOST=0.0.0.0
-      - DB_HOST=${DB_HOST:-postgres}
+      - DB_HOST=${DB_HOST:-host.docker.internal}
       - DB_PORT=${DB_PORT:-5432}
       - DB_NAME
       - DB_USER
@@ -22,8 +24,6 @@ services:
       - JWT_SECRET
       - FRONTEND_URL
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_started
     healthcheck:
@@ -31,29 +31,6 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
-    networks:
-      - app-network
-
-  postgres:
-    image: postgres:16-alpine
-    restart: always
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      - POSTGRES_DB=${DB_NAME:-code}
-      - POSTGRES_USER=${DB_USER:-postgres}
-      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-code}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
       start_period: 10s
     networks:
       - app-network
@@ -70,7 +47,6 @@ services:
       - app-network
 
 volumes:
-  postgres_data:
   redis_data:
 
 networks:
