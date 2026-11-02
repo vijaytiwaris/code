@@ -41,8 +41,26 @@ CRITICAL INSTRUCTION:
        ```
    - ❌ **NEVER PUT `NODE_ENV=development` IN LOCAL FRONTEND `.env` FILES:**
      - NEVER write `NODE_ENV=development` in any `.env` file inside `frontend/`. If read during build, it overrides Webpack's production mode and triggers Babel's `react-refresh` crash.
-   - ❌ **THE ONLY ALLOWED BUILD-TIME DEPENDENCY FLAG IS `npm ci --include=dev`:**
-     - The ONLY place devDependencies are ensured is during installation: `RUN npm ci --include=dev --ignore-scripts`. Do NOT set `ENV NODE_ENV=development` in Dockerfile.
+    - ❌ **THE ONLY ALLOWED BUILD-TIME DEPENDENCY FLAG IS `npm ci --include=dev`:**
+      - The ONLY place devDependencies are ensured is during installation: `RUN npm ci --include=dev --ignore-scripts`. Do NOT set `ENV NODE_ENV=development` in Dockerfile.
+
+6. 🛑 NEVER SPAWN POSTGRESQL / DATABASE CONTAINERS IN DOCKER COMPOSE:
+   - PostgreSQL (and production databases) are ALREADY RUNNING externally (e.g. host VPS PostgreSQL, separate Coolify database resource, or managed cloud DB).
+   - NEVER create a `postgres` service or `postgres_data` volume inside `docker-compose.yml`.
+   - To connect backend containers to the host's existing PostgreSQL, always add `extra_hosts` to the backend service:
+     ```yaml
+     extra_hosts:
+       - "host.docker.internal:host-gateway"
+     ```
+   - Use runtime pass-through for database credentials:
+     ```yaml
+     environment:
+       - DB_HOST=${DB_HOST:-host.docker.internal}
+       - DB_PORT=${DB_PORT:-5432}
+       - DB_NAME
+       - DB_USER
+       - DB_PASSWORD
+     ```
 
 ---
 
@@ -58,6 +76,9 @@ CRITICAL INSTRUCTION:
 #### STEP 2: DOCKER COMPOSE CONFIGURATION (`docker-compose.yml`)
 Create or update `docker-compose.yml` strictly following these Coolify-compatible standards:
 - **No Obsolete Attributes:** Do NOT add `version: "..."` at the top (Docker Compose v2 treats this as obsolete and warns).
+- **No Standalone Database Containers (PostgreSQL Runs Separately):**
+  - NEVER create a `postgres` service or `postgres_data` volume. PostgreSQL is already running separately.
+  - Always include `extra_hosts: ["host.docker.internal:host-gateway"]` on the backend/server service to connect to the host's existing PostgreSQL instance.
 - **Runtime Environment Pass-Through (Crucial for Coolify):**
   - NEVER write `- DB_PASSWORD=${DB_PASSWORD}` because Compose tries to interpolate this during build time and sets it to an empty string `""` with build warnings.
   - INSTEAD, use pass-through syntax without values:
@@ -65,7 +86,7 @@ Create or update `docker-compose.yml` strictly following these Coolify-compatibl
     environment:
       - NODE_ENV=${NODE_ENV:-production}
       - PORT=${PORT:-4005}
-      - DB_HOST=${DB_HOST:-localhost}
+      - DB_HOST=${DB_HOST:-host.docker.internal}
       - DB_PORT=${DB_PORT:-5432}
       - DB_NAME
       - DB_USER
