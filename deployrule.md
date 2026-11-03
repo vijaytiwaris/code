@@ -19,8 +19,9 @@ CRITICAL INSTRUCTION:
      2. Keep the build command clean: `RUN npm run build`. NEVER pass `NODE_ENV=development` to React/Craco production builds.
      3. Only switch to production dependencies in the final production stage (`RUN npm ci --only=production`).
    - **Coolify UI Settings**:
-     1. In Coolify Dashboard under **Environment Variables**, ensure runtime secrets and `NODE_ENV` have "Available at Buildtime" unchecked (set to "Runtime only").
-     2. In Coolify Dashboard under **Advanced** ➔ **Build**, set **Build arguments** to **"Managed manually in Dockerfile"** to prevent Coolify from automatically injecting 100+ `ARG` declarations.
+     1. In Coolify Dashboard under **Configuration** ➔ **General**, set **Build Pack** to **"Docker Compose"** (NEVER use Railpack or Nixpacks). Ensure **Docker Compose Location** is set to `/docker-compose.yml` and **Base Directory** is `/`.
+     2. In Coolify Dashboard under **Environment Variables**, ensure runtime secrets and `NODE_ENV` have "Available at Buildtime" unchecked (set to "Runtime only").
+     3. In Coolify Dashboard under **Advanced** ➔ **Build**, set **Build arguments** to **"Managed manually in Dockerfile"** to prevent Coolify from automatically injecting 100+ `ARG` declarations.
 
 5. 🚫 CRITICAL ANTI-PATTERNS (WHAT NEVER TO DO IN ANY PROJECT):
    - ❌ **NEVER INLINE ENVIRONMENT VARIABLES IN DOCKERFILE BUILD COMMANDS:**
@@ -61,6 +62,18 @@ CRITICAL INSTRUCTION:
        - DB_USER
        - DB_PASSWORD
      ```
+
+7. 🚫 STRICT BUILD PACK RULE (COOLIFY SETTING — NEVER USE RAILPACK OR NIXPACKS):
+   - Coolify v4 defaults newly added Git applications to **"Railpack"** (`ghcr.io/railwayapp/railpack-frontend`) or **"Nixpacks"**.
+   - Railpack/Nixpacks will **FAIL** with exit code 1 (`coolify-railpack` build errors) because our architecture uses multi-container Docker Compose with custom Dockerfiles.
+   - You MUST configure Coolify to use **"Docker Compose"**:
+     - In Coolify Dashboard under **Configuration** ➔ **General**:
+       - Change **Build Pack** from `Railpack` (or `Nixpacks`) to **`Docker Compose`**.
+       - Set **Base Directory** to `/` (root).
+       - Set **Docker Compose Location** to `/docker-compose.yml`.
+       - Click **Save** and trigger deployment.
+     - Alternatively, when adding a new resource in Coolify, select **Docker Compose** directly instead of standard Application.
+
 
 ---
 
