@@ -21,7 +21,7 @@ COPY --from=build /app/build /usr/share/nginx/html
 COPY nginx/nginx.conf.template /etc/nginx/templates/default.conf.template
 
 # Default runtime backend proxy URL (can be overridden via Coolify runtime env)
-ENV BACKEND_URL=http://backend:5000
+ENV BACKEND_URL=http://backend:4014
 
 EXPOSE 80
 

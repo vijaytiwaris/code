@@ -27,9 +27,9 @@ COPY --from=builder /app/scripts ./scripts
 RUN mkdir -p logs uploads images && chown -R node:node /app
 
 USER node
-EXPOSE 5000
+EXPOSE 4014
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl -f http://localhost:5000/health || exit 1
+  CMD curl -f http://localhost:4014/health || exit 1
 
 CMD ["npm", "start"]
