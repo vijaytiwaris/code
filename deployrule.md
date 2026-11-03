@@ -74,6 +74,27 @@ CRITICAL INSTRUCTION:
        - Click **Save** and trigger deployment.
      - Alternatively, when adding a new resource in Coolify, select **Docker Compose** directly instead of standard Application.
 
+8. 🔌 STRICT USER-DEFINED PORTS RULE (PROMPT PRIORITY):
+   - Always inspect the user's prompt for explicit port definitions (e.g. `Frontend: <port>`, `Backend: <port>`, `Redis: <port>`).
+   - When user ports are provided, you MUST strictly prioritize and configure those exact ports across all configurations:
+     1. `docker-compose.yml`:
+        - Frontend: `${FRONTEND_PORT:-<user_frontend_port>}:80`
+        - Backend: `${PORT:-<user_backend_port>}:<user_backend_port>` (container port matching host port)
+        - Redis: `${REDIS_PORT:-<user_redis_port>}:6379`
+        - Proxy: `BACKEND_URL=http://backend:<user_backend_port>`
+     2. `server/Dockerfile`:
+        - `EXPOSE <user_backend_port>`
+        - Healthcheck: `CMD curl -f http://localhost:<user_backend_port>/health || exit 1`
+     3. `frontend/Dockerfile`:
+        - `ENV BACKEND_URL=http://backend:<user_backend_port>`
+     4. `.env.example`:
+        - `PORT=<user_backend_port>`
+        - `FRONTEND_PORT=<user_frontend_port>`
+        - `REDIS_PORT=<user_redis_port>`
+        - `BACKEND_URL=http://backend:<user_backend_port>`
+        - `FRONTEND_URL=http://localhost:<user_frontend_port>`
+   - Only fallback to repository defaults (`4013`, `4014`, `6385`) if the user did not specify ports in their prompt.
+
 
 ---
 
