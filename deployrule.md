@@ -180,13 +180,14 @@ Create or update `docker-compose.yml` strictly following these Coolify-compatibl
   - Add lightweight healthchecks on web/API services where possible for smooth zero-downtime rolling deploys.
 
 #### STEP 2.1: BULLETPROOF DOCKERFILE CONFIGURATION (MULTI-STAGE BUILDS)
-To prevent Docker build failures where compilation commands fail with **exit code 127 (`command not found`)** or Babel React-Refresh crashes:
-1. **Builder Stage (Always Include devDependencies cleanly):**
+To prevent Docker build failures where compilation commands fail with **exit code 127 (`command not found`)**, Babel React-Refresh crashes, or production `npm ci` failures:
+1. **Builder Stage (Always Include devDependencies cleanly & Prune before export):**
    - Use `RUN npm ci --include=dev --ignore-scripts` to install devDependencies even if `NODE_ENV=production` is passed by Coolify.
    - Run clean compilation: `RUN npm run build`. NEVER set `ENV NODE_ENV=development` or inline environment variables on the build command!
-2. **Production Stage (Lean & Secure):**
-   - Copy only the compiled output (e.g. `dist` for backend, `build` for frontend) into the production container.
-   - Install only production dependencies: `RUN npm ci --only=production --ignore-scripts && npm cache clean --force`.
+   - Prune devDependencies cleanly: `RUN npm prune --omit=dev --ignore-scripts` to leave lean production dependencies in `node_modules`.
+2. **Production Stage (Lean & Fast - Zero Network Overhead):**
+   - Copy only the compiled output (`dist`) and production `node_modules` directly from the builder stage (`COPY --from=builder /app/node_modules ./node_modules`).
+   - NEVER run `npm ci` a second time in the production container; copying from builder avoids missing build tools, saves bandwidth, and builds 2x faster.
 
 ```dockerfile
 # 1. Standard Backend Multi-Stage Template (Node.js / Express / TypeScript):
@@ -197,11 +198,14 @@ RUN npm ci --include=dev --ignore-scripts
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 RUN npm run build
+RUN npm prune --omit=dev --ignore-scripts
 
-FROM node:22-slim AS production
+FROM node:22-alpine AS production
 WORKDIR /app
+ENV NODE_ENV=production
+RUN apk add --no-cache curl
 COPY package*.json ./
-RUN npm ci --only=production --ignore-scripts && npm cache clean --force
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/scripts ./scripts
 USER node

@@ -8,18 +8,19 @@ RUN npm ci --include=dev --ignore-scripts
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 RUN npm run build
+# Prune devDependencies cleanly to leave only production modules
+RUN npm prune --omit=dev --ignore-scripts
 
 # Stage 2: Production
-FROM node:22-slim AS production
+FROM node:22-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
 # Install curl for container healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache curl
 
 COPY package*.json ./
-RUN npm ci --only=production --ignore-scripts && npm cache clean --force
-
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/scripts ./scripts
 
