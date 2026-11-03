@@ -105,6 +105,34 @@ CRITICAL INSTRUCTION:
      4. This ensures the production container runs pure, dependency-free JavaScript via `node dist/server.js` with zero runtime alias crashes.
 
 
+10. 🔒 SSL / TLS & TRAEFIK LET'S ENCRYPT CERTRESOLVER RULE:
+    - Coolify uses **Traefik** as its built-in reverse proxy with an automatic Let's Encrypt certificate resolver named **`letsencrypt`**.
+    - **Standard Mode (Coolify UI Managed — Recommended)**:
+      - Entering a domain with `https://` (e.g. `https://app.yourdomain.com`) in the Coolify Dashboard automatically attaches Traefik TLS routing and requests SSL certificates via `certresolver=letsencrypt`.
+      - In this mode, do NOT hardcode conflicting Traefik labels in `docker-compose.yml` to prevent duplicate router clashes.
+    - **Manual Labels Mode (If Custom Traefik Labels are Configured in Compose)**:
+      - If services define Traefik labels in `docker-compose.yml`, you MUST strictly use Coolify's default resolver name `letsencrypt`:
+        ```yaml
+        labels:
+          - "traefik.enable=true"
+          - "traefik.http.routers.<service>.rule=Host(`${DOMAIN}`)"
+          - "traefik.http.routers.<service>.entrypoints=websecure"
+          - "traefik.http.routers.<service>.tls=true"
+          - "traefik.http.routers.<service>.tls.certresolver=letsencrypt"
+        ```
+      - When using manual labels:
+        1. Connect the container to Coolify's external proxy network:
+           ```yaml
+           networks:
+             - default
+             - coolify
+           ...
+           networks:
+             coolify:
+               external: true
+           ```
+        2. In Coolify Dashboard under **Configuration** ➔ **General**, set **Label Management** to **"Managed manually"** so Coolify respects your custom compose labels.
+
 ---
 
 ### 📋 STEP-BY-STEP INSTRUCTIONS
