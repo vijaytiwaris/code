@@ -95,6 +95,15 @@ CRITICAL INSTRUCTION:
         - `FRONTEND_URL=http://localhost:<user_frontend_port>`
    - Only fallback to repository defaults (`4013`, `4014`, `6385`) if the user did not specify ports in their prompt.
 
+9. 📦 TYPESCRIPT PATH ALIAS RESOLUTION RULE (`Cannot find module '@/...'` FIX):
+   - In Node.js / Express TypeScript projects using path aliases (like `@/*` in `tsconfig.json`), `tsc` does NOT replace aliases with relative paths during compilation.
+   - Consequently, running compiled JavaScript via `node dist/server.js` throws: `Error: Cannot find module '@/...'`.
+   - **Mandatory Resolution**:
+     1. Add `tsc-alias` to `devDependencies`: `npm install -D tsc-alias`.
+     2. Update the build script in `package.json`: `"build": "tsc && tsc-alias"`.
+     3. During the Docker builder stage, `RUN npm run build` will compile TypeScript and automatically rewrite all `@/*` aliases to standard relative paths (`./config`, `../services`).
+     4. This ensures the production container runs pure, dependency-free JavaScript via `node dist/server.js` with zero runtime alias crashes.
+
 
 ---
 

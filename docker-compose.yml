@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     restart: always
     ports:
-      - "${PORT:-4014}:4014"
+      - "${PORT:-4014}:4016"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:
@@ -13,7 +13,7 @@ services:
         required: false
     environment:
       - NODE_ENV=${NODE_ENV:-production}
-      - PORT=${PORT:-4014}
+      - PORT=4016
       - HOST=0.0.0.0
       - DB_HOST=${DB_HOST:-host.docker.internal}
       - DB_PORT=${DB_PORT:-5432}
@@ -66,7 +66,7 @@ services:
       redis:
         condition: service_started
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:4014/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:4016/health || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -84,17 +84,17 @@ services:
       dockerfile: Dockerfile
     restart: always
     ports:
-      - "${FRONTEND_PORT:-4013}:80"
+      - "${FRONTEND_PORT:-4013}:4015"
     env_file:
       - path: .env
         required: false
     environment:
-      - BACKEND_URL=${BACKEND_URL:-http://backend:4014}
+      - BACKEND_URL=${BACKEND_URL:-http://backend:4016}
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4015/ || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

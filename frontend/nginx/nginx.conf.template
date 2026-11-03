@@ -1,5 +1,5 @@
 server {
-    listen 80;
+    listen 4015;
     server_name localhost;
 
     # Gzip compression
