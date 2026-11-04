@@ -23,6 +23,6 @@ COPY nginx/nginx.conf.template /etc/nginx/templates/default.conf.template
 # Default runtime backend proxy URL (can be overridden via Coolify runtime env)
 ENV BACKEND_URL=http://backend:4016
 
-EXPOSE 4015
+EXPOSE 80 4015
 
 CMD ["nginx", "-g", "daemon off;"]
