@@ -10,48 +10,138 @@ jobs:
     name: Build & Verify
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
+      - name: "📥 Checkout Code"
         uses: actions/checkout@v4
 
-      - name: Setup Node.js Environment
+      - name: "📋 Print Commit Info"
+        run: |
+          echo "========================================"
+          echo "🔖 Commit SHA  : ${{ github.sha }}"
+          echo "👤 Author      : ${{ github.actor }}"
+          echo "📝 Message     : ${{ github.event.head_commit.message }}"
+          echo "🌿 Branch      : ${{ github.ref_name }}"
+          echo "⏰ Triggered at: $(date '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "========================================"
+
+      - name: "⚙️ Setup Node.js v22"
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Verify Backend Dependencies & Build
+      - name: "📦 Backend — Install Dependencies"
         run: |
+          echo "========================================"
+          echo "📦 Installing backend (server/) dependencies..."
+          echo "Directory: $(pwd)/server"
+          echo "Node: $(node -v) | npm: $(npm -v)"
+          echo "========================================"
           cd server
           npm ci --include=dev --ignore-scripts
-          npm run build
+          echo "✅ Backend dependencies installed."
+          echo "   Total packages: $(ls node_modules | wc -l)"
 
-      - name: Verify Frontend Dependencies & Build
+      - name: "🏗️ Backend — TypeScript Build (tsc + tsc-alias)"
         run: |
+          echo "========================================"
+          echo "🏗️ Building backend TypeScript..."
+          echo "========================================"
+          cd server
+          npm run build
+          echo ""
+          echo "✅ Backend build complete."
+          echo "   Output files in dist/:"
+          ls -lh dist/ | head -20
+
+      - name: "🔍 Backend — Verify No @/ Aliases Remain"
+        run: |
+          echo "========================================"
+          echo "🔍 Checking for unresolved @/ path aliases in dist/..."
+          echo "========================================"
+          cd server
+          if grep -r "@/" dist/ --include="*.js" -l 2>/dev/null; then
+            echo "::error::Unresolved @/ path aliases found in compiled dist! tsc-alias may have failed."
+            exit 1
+          else
+            echo "✅ No @/ aliases found. All paths correctly resolved."
+          fi
+
+      - name: "📦 Frontend — Install Dependencies"
+        run: |
+          echo "========================================"
+          echo "📦 Installing frontend (frontend/) dependencies..."
+          echo "Directory: $(pwd)/frontend"
+          echo "========================================"
           cd frontend
           npm ci --include=dev --ignore-scripts
+          echo "✅ Frontend dependencies installed."
+
+      - name: "🎨 Frontend — React Build (Craco)"
+        run: |
+          echo "========================================"
+          echo "🎨 Building React frontend (craco build)..."
+          echo "========================================"
+          cd frontend
           npm run build
+          echo ""
+          echo "✅ Frontend build complete."
+          echo "   Build artifact sizes:"
+          du -sh build/ 2>/dev/null || du -sh dist/ 2>/dev/null || echo "   (build folder not found)"
+          ls -lh build/static/js/ 2>/dev/null | head -10 || true
+
+      - name: "✅ Validation Summary"
+        run: |
+          echo "========================================"
+          echo "✅ ALL VALIDATIONS PASSED"
+          echo "   ✓ Backend TypeScript compiled without errors"
+          echo "   ✓ No unresolved @/ path aliases"
+          echo "   ✓ Frontend React bundle built successfully"
+          echo "   Ready to trigger Coolify deployment!"
+          echo "========================================"
 
   deploy:
     name: Trigger Coolify Webhook
     needs: validate
     runs-on: ubuntu-latest
     steps:
-      - name: Call Coolify Deployment Webhook
+      - name: "🚀 Trigger Coolify Deployment Webhook"
         env:
           COOLIFY_WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_URL }}
         run: |
+          echo "========================================"
+          echo "🚀 TRIGGERING COOLIFY DEPLOYMENT"
+          echo "   Commit: ${{ github.sha }}"
+          echo "   Branch: ${{ github.ref_name }}"
+          echo "========================================"
+
           if [ -z "$COOLIFY_WEBHOOK_URL" ]; then
-            echo "::error::Secret COOLIFY_WEBHOOK_URL is not set in GitHub repository secrets!"
-            echo "Please go to Settings > Secrets and variables > Actions > New repository secret, and add COOLIFY_WEBHOOK_URL."
+            echo "::error::Secret COOLIFY_WEBHOOK_URL is not set!"
+            echo "Go to: GitHub Repo > Settings > Secrets > Actions > New secret"
+            echo "Name : COOLIFY_WEBHOOK_URL"
+            echo "Value: (Coolify Dashboard > Application > Webhooks > copy URL)"
             exit 1
           fi
 
-          echo "🚀 Triggering Coolify deployment..."
-          HTTP_STATUS=$(curl --write-out "%{http_code}" --silent --output /dev/null -X GET "$COOLIFY_WEBHOOK_URL")
+          echo "📡 Calling webhook..."
+          HTTP_STATUS=$(curl \
+            --write-out "%{http_code}" \
+            --silent \
+            --output /tmp/coolify_response.txt \
+            --max-time 30 \
+            -X GET "$COOLIFY_WEBHOOK_URL")
 
-          echo "Coolify response HTTP code: $HTTP_STATUS"
+          echo ""
+          echo "📬 Coolify HTTP response code : $HTTP_STATUS"
+          if [ -s /tmp/coolify_response.txt ]; then
+            echo "📄 Coolify response body      : $(cat /tmp/coolify_response.txt)"
+          fi
+          echo ""
+
           if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
-            echo "✅ Deployment triggered successfully on Coolify!"
+            echo "========================================"
+            echo "✅ Coolify deployment triggered!"
+            echo "   Monitor live at: Coolify Dashboard > Deployment Logs"
+            echo "========================================"
           else
-            echo "::error::Coolify deployment trigger failed with HTTP status: $HTTP_STATUS"
+            echo "::error::Coolify webhook call failed — HTTP $HTTP_STATUS"
             exit 1
           fi
