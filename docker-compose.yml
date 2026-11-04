@@ -1,4 +1,28 @@
 services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-4013}:4015"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - BACKEND_URL=${BACKEND_URL:-http://backend:4016}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4015/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - app-network
+
   backend:
     build:
       context: ./server
@@ -75,30 +99,6 @@ services:
       - backend_uploads:/app/uploads
       - backend_images:/app/images
       - backend_logs:/app/logs
-    networks:
-      - app-network
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    restart: always
-    ports:
-      - "${FRONTEND_PORT:-4013}:4015"
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      - BACKEND_URL=${BACKEND_URL:-http://backend:4016}
-    depends_on:
-      backend:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4015/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
     networks:
       - app-network
 
