@@ -133,6 +133,18 @@ CRITICAL INSTRUCTION:
            ```
         2. In Coolify Dashboard under **Configuration** ➔ **General**, set **Label Management** to **"Managed manually"** so Coolify respects your custom compose labels.
 
+11. 🌐 PRIMARY WEB GATEWAY & DOMAIN TARGET RULE (ALWAYS FRONTEND FIRST):
+    - In fullstack architectures containing separate frontend (SPA/SSR) and backend (API) services:
+      1. **Primary Entrypoint Order in `docker-compose.yml`**:
+         - The `frontend` service MUST ALWAYS be declared **FIRST** under `services:` in `docker-compose.yml`.
+         - Coolify parses compose services sequentially; placing `frontend` first ensures Coolify treats it as the default primary service for domain assignment, default routing, and preview URLs.
+      2. **Domain Mapping Target**:
+         - The public application domain (e.g. `https://code.presently.in`) MUST ALWAYS be assigned to the **`frontend`** service (listening on port 80 / 4015).
+         - NEVER assign the root website domain to the `backend` service, as Express/Nest/FastAPI servers return 404 (`{"success":false,"message":"Route / not found"}`) on root `/`.
+         - The `frontend` container (via Nginx reverse proxy) serves compiled static assets on root `/` and proxies `/api`, `/images`, and `/health` requests to `http://backend:<port>` internally.
+      3. **Optional API Subdomain**:
+         - If the backend API requires a separate public URL, use a dedicated API subdomain (e.g. `https://api.yourdomain.com`) mapped explicitly to the `backend` service. Keep it strictly internal if no external API access is required.
+
 ---
 
 ### 📋 STEP-BY-STEP INSTRUCTIONS
@@ -146,6 +158,9 @@ CRITICAL INSTRUCTION:
 
 #### STEP 2: DOCKER COMPOSE CONFIGURATION (`docker-compose.yml`)
 Create or update `docker-compose.yml` strictly following these Coolify-compatible standards:
+- **Service Declaration Order (Frontend First):**
+  - Always declare `frontend` FIRST under `services:`.
+  - This ensures Coolify parses the user-facing UI as the primary component for domain mapping, preview URLs, and health checks.
 - **No Obsolete Attributes:** Do NOT add `version: "..."` at the top (Docker Compose v2 treats this as obsolete and warns).
 - **No Standalone Database Containers (PostgreSQL Runs Separately):**
   - NEVER create a `postgres` service or `postgres_data` volume. PostgreSQL is already running separately.
