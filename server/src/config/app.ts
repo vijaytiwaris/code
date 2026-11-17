@@ -12,8 +12,8 @@ export const appConfig = {
   
   // CORS configuration
   cors: {
-    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
-    credentials: process.env.CORS_CREDENTIALS === 'true',
+    origin: process.env.CORS_ORIGIN || 'http://localhost:4015,http://localhost:4016,http://localhost:3000,https://crm.presently.in,http://crm.presently.in',
+    credentials: process.env.CORS_CREDENTIALS !== 'false',
   },
   
   // Rate limiting
