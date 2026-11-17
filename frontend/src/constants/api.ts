@@ -1,7 +1,30 @@
 // API related constants
 
+/**
+ * Dynamic API Base URL resolution:
+ * 1. If explicit REACT_APP_API_URL is set at build time, use it.
+ * 2. In browser environments:
+ *    - If hostname is localhost or 127.0.0.1 (local development), point to local backend (http://localhost:4016).
+ *    - On live domains (e.g. crm.presently.in or custom domains), return '' (empty string / relative path).
+ *      All requests will go to https://<current-domain>/api/..., which the Nginx
+ *      reverse proxy inside the frontend container forwards to the backend container without CORS issues.
+ */
+const getBaseUrl = (): string => {
+  if (process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
+  }
+  if (typeof window !== 'undefined' && window.location) {
+    const hostname = window.location.hostname;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return 'http://localhost:4016';
+    }
+    return '';
+  }
+  return '';
+};
+
 export const API_CONFIG = {
-  BASE_URL: process.env.REACT_APP_API_URL || 'http://localhost:3000',
+  BASE_URL: getBaseUrl(),
   TIMEOUT: parseInt(process.env.REACT_APP_API_TIMEOUT || '10000'),
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
