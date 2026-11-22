@@ -145,6 +145,18 @@ CRITICAL INSTRUCTION:
       3. **Optional API Subdomain**:
          - If the backend API requires a separate public URL, use a dedicated API subdomain (e.g. `https://api.yourdomain.com`) mapped explicitly to the `backend` service. Keep it strictly internal if no external API access is required.
 
+12. 🔄 DYNAMIC CLIENT API BASE URL & SAME-ORIGIN NGINX PROXY RULE:
+    - In production SPAs (React / Vue / Vite) served by an Nginx container:
+      1. **No Hardcoded `localhost:<port>` Fallbacks**:
+         - NEVER write `BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000'` or similar fallbacks in client code.
+         - In production builds without explicit build-time env vars, `localhost:3000` gets compiled directly into the JS bundle. When visitors open the live HTTPS domain, their browser attempts to hit `http://localhost:3000/api/...` on their personal computer, crashing with: `blocked by CORS policy: Permission was denied for this request to access the 'loopback' address space`.
+      2. **Relative Path Resolution (Same-Origin)**:
+         - In client-side code on live domains, the API base URL must evaluate to an empty string (`""` / relative path).
+         - All requests naturally hit `https://<current-domain>/api/...` on the same origin, which the frontend container's Nginx reverse-proxy forwards internally to `${BACKEND_URL}` (`http://backend:4016`).
+         - This completely eliminates CORS issues, mixed-content (HTTP/HTTPS) blocks, and loopback errors.
+      3. **Backend CORS Whitelist**:
+         - Always verify the backend CORS middleware permits the active domain and all subdomains (e.g. `*.presentlytech.in`, `*.presently.in`).
+
 ---
 
 ### 📋 STEP-BY-STEP INSTRUCTIONS
