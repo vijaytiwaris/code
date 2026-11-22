@@ -8,6 +8,12 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:4015',
   'http://localhost:4016',
   'http://localhost:3000',
+  'https://code.presentlytech.in',
+  'http://code.presentlytech.in',
+  'https://presentlytech.in',
+  'http://presentlytech.in',
+  'https://code.presently.in',
+  'http://code.presently.in',
   'https://crm.presently.in',
   'http://crm.presently.in',
   'https://presently.in',
@@ -42,9 +48,10 @@ export const corsOptions = {
       ...(frontendUrl ? [frontendUrl] : []),
     ]));
 
-    // Check exact match OR any presently.in subdomain match (*.presently.in)
+    // Check exact match OR any presentlytech.in or presently.in subdomain match (*.presentlytech.in / *.presently.in)
     const isAllowed =
       allowedOrigins.includes(normalizedOrigin) ||
+      /^https?:\/\/([a-zA-Z0-9-]+\.)?presentlytech\.in$/.test(normalizedOrigin) ||
       /^https?:\/\/([a-zA-Z0-9-]+\.)?presently\.in$/.test(normalizedOrigin);
 
     if (isAllowed) {

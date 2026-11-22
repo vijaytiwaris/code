@@ -2,7 +2,7 @@
 // Following Phase 1 React Integration Guide
 
 import { apiService } from './api';
-import { API_ENDPOINTS } from '@/constants/api';
+import { API_CONFIG, API_ENDPOINTS } from '@/constants/api';
 import { UserProfile, UpdateProfileData } from '@/types/user';
 import { ApiResponse } from '@/types/api';
 
@@ -77,7 +77,7 @@ class UserService {
       };
     }
 
-    const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+    const API_URL = API_CONFIG.BASE_URL;
     const url = `${API_URL}${API_ENDPOINTS.USERS.PROFILE_IMAGE}`;
     
     console.log('[Upload] Sending request to:', url);
