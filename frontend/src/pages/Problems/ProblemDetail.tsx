@@ -60,6 +60,22 @@ const ProblemDetail: React.FC = () => {
   const [rightPanelTab, setRightPanelTab] = useState<'testcase' | 'testresult'>('testcase');
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState<SupportedLanguage>('Python');
+
+  // AI-Era Two Practice Modes State (F2 Explain Mode & Interview Mode)
+  const [practiceMode, setPracticeMode] = useState<'learn' | 'interview'>('learn');
+  const [isExplainUnlocked, setIsExplainUnlocked] = useState<boolean>(false);
+  const [aiAllowedInterview, setAiAllowedInterview] = useState<boolean>(false);
+  const [interviewSeconds, setInterviewSeconds] = useState<number>(0);
+
+  useEffect(() => {
+    let interval: any = null;
+    if (practiceMode === 'interview') {
+      interval = setInterval(() => {
+        setInterviewSeconds((s) => s + 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [practiceMode]);
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
   const [isLoadingDiscussions, setIsLoadingDiscussions] = useState(false);
   const [showDiscussionForm, setShowDiscussionForm] = useState(false);
@@ -606,6 +622,50 @@ const ProblemDetail: React.FC = () => {
                 <span className="acceptance-rate-small">
                   {problem.acceptanceRate.toFixed(1)}% Acceptance
                 </span>
+                {/* AI-Era Practice Mode Switch */}
+                <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div style={{ display: 'inline-flex', background: '#f1f5f9', borderRadius: '6px', padding: '2px', border: '1px solid #cbd5e1' }}>
+                    <button
+                      type="button"
+                      onClick={() => setPracticeMode('learn')}
+                      style={{
+                        padding: '4px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        background: practiceMode === 'learn' ? '#ffffff' : 'transparent',
+                        color: practiceMode === 'learn' ? '#4f46e5' : '#64748b',
+                        boxShadow: practiceMode === 'learn' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                      }}
+                    >
+                      📚 Learn Mode
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPracticeMode('interview');
+                        if (!isExplainUnlocked && !aiAllowedInterview) {
+                          setLeftPanelTab('ai-mentor');
+                        }
+                      }}
+                      style={{
+                        padding: '4px 10px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        background: practiceMode === 'interview' ? '#ffffff' : 'transparent',
+                        color: practiceMode === 'interview' ? '#dc2626' : '#64748b',
+                        boxShadow: practiceMode === 'interview' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                      }}
+                    >
+                      🎙️ Interview Mode {practiceMode === 'interview' && `(${Math.floor(interviewSeconds / 60)}:${(interviewSeconds % 60).toString().padStart(2, '0')})`}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -829,6 +889,7 @@ const ProblemDetail: React.FC = () => {
                     problemId={problem.id}
                     currentCode={code}
                     language={language}
+                    onExplainPassed={() => setIsExplainUnlocked(true)}
                   />
                 </div>
               )}
@@ -902,6 +963,27 @@ const ProblemDetail: React.FC = () => {
                     <Link to={ROUTES.USERS_LOGIN}>
                       <Button variant="primary">Login</Button>
                     </Link>
+                  </div>
+                ) : practiceMode === 'interview' && !isExplainUnlocked && !aiAllowedInterview ? (
+                  <div style={{ padding: '36px 24px', textAlign: 'center', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', margin: '20px' }}>
+                    <h3 style={{ color: '#991b1b', margin: '0 0 10px 0', fontSize: '18px' }}>🎙️ Interview Mode: Explain Approach First</h3>
+                    <p style={{ color: '#7f1d1d', fontSize: '13.5px', maxWidth: '500px', margin: '0 auto 20px auto', lineHeight: 1.5 }}>
+                      In Interview Mode, candidate must articulate their approach, data structure choice, and complexity invariants in Explain Mode before coding.
+                    </p>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => setLeftPanelTab('ai-mentor')}
+                        style={{ padding: '9px 18px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontSize: '13px' }}
+                      >
+                        📝 State Approach in AI Mentor
+                      </button>
+                      <button
+                        onClick={() => setAiAllowedInterview(true)}
+                        style={{ padding: '9px 18px', background: '#ffffff', color: '#374151', border: '1px solid #d1d5db', borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontSize: '13px' }}
+                      >
+                        ⚡ Unlock Editor (AI-Allowed Mode)
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <CodeEditor

@@ -1,0 +1,98 @@
+/**
+ * Bug Hunt Controller
+ * 
+ * HTTP request handlers for F4 Bug Hunt Challenges and Attempts
+ */
+
+import { Response } from 'express';
+import { RequestWithUser, HttpStatus } from '@/types/common';
+import { bugHuntService } from '@/services/bugHuntService';
+import { sendSuccess, sendError } from '@/utils/response';
+import logger from '@/utils/logger';
+
+class BugHuntController {
+  /**
+   * GET /api/bug-hunt/challenges
+   */
+  getChallenges = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const challenges = await bugHuntService.getChallenges();
+      sendSuccess(res, challenges, 'Bug Hunt challenges fetched successfully');
+    } catch (err: any) {
+      logger.error('Get challenges error:', err);
+      sendError(res, err.message, err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/bug-hunt/challenges/:id
+   */
+  getChallengeById = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const { id } = req.params;
+      const challenge = await bugHuntService.getChallengeById(id);
+      sendSuccess(res, challenge, 'Bug Hunt challenge fetched successfully');
+    } catch (err: any) {
+      logger.error('Get challenge by ID error:', err);
+      sendError(res, err.message, err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * POST /api/bug-hunt/challenges/:id/attempts
+   */
+  submitAttempt = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        sendError(res, 'User authentication required to submit Bug Hunt attempts', HttpStatus.UNAUTHORIZED);
+        return;
+      }
+
+      const { id } = req.params;
+      const { adversarialInput, fixedCode, selectedCategory, explanation } = req.body;
+
+      if (!adversarialInput || !fixedCode || !selectedCategory) {
+        sendError(res, 'Missing required fields: adversarialInput, fixedCode, selectedCategory', HttpStatus.BAD_REQUEST);
+        return;
+      }
+
+      const result = await bugHuntService.submitAttempt({
+        challengeId: id,
+        adversarialInput,
+        fixedCode,
+        selectedCategory,
+        explanation: explanation || '',
+        userId,
+      });
+
+      sendSuccess(res, result, 'Bug Hunt attempt submitted successfully');
+    } catch (err: any) {
+      logger.error('Submit Bug Hunt attempt error:', err);
+      sendError(res, err.message, err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
+   * GET /api/bug-hunt/attempts
+   */
+  getUserAttempts = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        sendError(res, 'User authentication required', HttpStatus.UNAUTHORIZED);
+        return;
+      }
+
+      const challengeId = req.query.challengeId as string | undefined;
+      const attempts = await bugHuntService.getUserAttempts(userId, challengeId);
+      sendSuccess(res, attempts, 'User Bug Hunt attempts fetched successfully');
+    } catch (err: any) {
+      logger.error('Get user attempts error:', err);
+      sendError(res, err.message, err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+}
+
+export const bugHuntController = new BugHuntController();
+export default bugHuntController;

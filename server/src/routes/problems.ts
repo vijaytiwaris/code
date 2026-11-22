@@ -6,8 +6,8 @@
 
 import { Router } from 'express';
 import { problemController } from '@/controllers/problemController';
-import { authenticate } from '@/middleware/auth';
-import { authorize } from '@/middleware/auth';
+import { aiCodeReviewController } from '@/controllers/aiCodeReviewController';
+import { authenticate, authorize, optionalAuth } from '@/middleware/auth';
 
 const router = Router();
 
@@ -21,6 +21,7 @@ router.get('/:id/related', problemController.getRelated);
 
 // Protected routes (authenticated users can view test cases)
 router.get('/:id/test-cases', authenticate, problemController.getTestCases);
+router.post('/:id/adversarial-tests', optionalAuth, aiCodeReviewController.submitAdversarialTest);
 
 // Admin only routes
 router.post('/batch', authenticate, authorize('admin'), problemController.createBatch);

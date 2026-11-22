@@ -52,4 +52,6 @@ export { contentReportRepository } from './contentReportRepository';
 export { userWarningRepository } from './userWarningRepository';
 export { codeReviewRepository } from './codeReviewRepository';
 export { videoProgressRepository } from './videoProgressRepository';
+export { learningRepository } from './learningRepository';
+export { bugHuntRepository } from './bugHuntRepository';
 

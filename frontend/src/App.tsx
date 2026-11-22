@@ -48,6 +48,7 @@ import { TopicList, TopicDetail } from '@/pages/Topics';
 import { RecommendedProblems } from '@/pages/Recommendations';
 import { StudyPlan } from '@/pages/StudyPlan';
 import { CompanyList, CompanyDetail } from '@/pages/Companies';
+import { BugHuntPage } from '@/pages/BugHunt';
 import { Resources as InterviewResources } from '@/pages/InterviewResources';
 
 // Components
@@ -86,6 +87,7 @@ const App: React.FC = () => {
                 <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
                 
                 {/* Public information pages */}
+                <Route path={ROUTES.BUG_HUNT} element={<BugHuntPage />} />
                 <Route path={ROUTES.RESOURCES} element={<Resources />} />
                 <Route path={ROUTES.ABOUT_US} element={<AboutUs />} />
                 <Route path={ROUTES.CONTACT} element={<Contact />} />

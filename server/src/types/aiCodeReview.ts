@@ -73,5 +73,65 @@ export interface MentorResponse {
   provider: 'gemini' | 'heuristic-engine';
 }
 
+export interface ExplainApproachRequest {
+  problemId: string;
+  approachText: string;
+  dataStructure?: string;
+  estimatedTime?: string;
+  estimatedSpace?: string;
+  userId?: string;
+}
+
+export interface ExplainApproachResponse {
+  scores: {
+    clarity: number;
+    dataStructure: number;
+    complexity: number;
+    edgeCases: number;
+    overall: number;
+  };
+  passed: boolean;
+  feedback: string;
+  followUpQuestions: string[];
+}
+
+export interface MeasureComplexityRequest {
+  problemId?: string;
+  code: string;
+  language: string;
+  statedClass?: string;
+  submissionId?: string;
+  userId?: string;
+}
+
+export interface MeasureComplexityResponse {
+  measuredClass: string;
+  statedClass?: string;
+  sampleSizes: Array<{ size: number; timeMs: number }>;
+  verdict: 'matches' | 'suboptimal' | 'worst-case-risk';
+  explanation: string;
+}
+
+export interface InterviewSimulationRequest {
+  problemId: string;
+  style: 'friendly' | 'strict' | 'rapid-fire';
+  approach?: string;
+  code?: string;
+  userId?: string;
+}
+
+export interface InterviewSimulationResponse {
+  style: string;
+  interviewerFeedback: string;
+  followUps: string[];
+  rubric: {
+    clarity: number;
+    correctness: number;
+    complexity: number;
+    timeManagement: number;
+    overall: number;
+  };
+}
+
 
 

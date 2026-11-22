@@ -86,7 +86,16 @@ export const API_ENDPOINTS = {
     GENERATE_HINTS: '/api/ai/generate-hints',
     EXPLAIN_CODE: '/api/ai/explain-code',
     ANALYZE_COMPLEXITY: '/api/ai/analyze-complexity',
+    EXPLAIN_APPROACH: '/api/ai/explain-approach',
+    MEASURE_COMPLEXITY: '/api/ai/measure-complexity',
   },
+  BUG_HUNT: {
+    CHALLENGES: '/api/bug-hunt/challenges',
+    BY_ID: (id: string) => `/api/bug-hunt/challenges/${id}`,
+    SUBMIT_ATTEMPT: (id: string) => `/api/bug-hunt/challenges/${id}/attempts`,
+    USER_ATTEMPTS: '/api/bug-hunt/attempts',
+  },
+  PRACTICE_ANALYTICS: '/api/users/me/practice-analytics',
   HEALTH: {
     CHECK: '/health',
     READY: '/health/ready',

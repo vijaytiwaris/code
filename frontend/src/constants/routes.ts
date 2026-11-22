@@ -58,6 +58,8 @@ export const ROUTES = {
   TOPIC_DETAIL: '/topics', // Use with :categoryId
   RECOMMENDATIONS: '/recommendations',
   STUDY_PLAN: '/study-plan',
+  BUG_HUNT: '/bug-hunt',
+  PRACTICE_ANALYTICS: '/practice-analytics',
   COMPANIES: '/companies',
   COMPANY_DETAIL: '/companies', // Use with :id
   INTERVIEW_RESOURCES: '/interview-resources',

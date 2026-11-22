@@ -13,6 +13,12 @@ const router = Router();
 // POST /api/ai/ask-mentor - Socratic AI Mentor & Code Tutor (public/optional auth)
 router.post('/ask-mentor', optionalAuth, aiCodeReviewController.askMentor);
 
+// POST /api/ai/explain-approach - F2 Explain Mode (evaluate approach before coding)
+router.post('/explain-approach', optionalAuth, aiCodeReviewController.explainApproach);
+
+// POST /api/ai/measure-complexity - F6 Empirical Complexity Measurement
+router.post('/measure-complexity', optionalAuth, aiCodeReviewController.measureComplexity);
+
 // POST /api/ai/review-code - Review submitted code (protected)
 router.post('/review-code', authenticate, aiCodeReviewController.reviewCode);
 
