@@ -11,7 +11,7 @@ import { submissionRepository } from '@/repositories/submissionRepository';
 import { problemRepository } from '@/repositories/problemRepository';
 import { userProblemStatusRepository } from '@/repositories/userProblemStatusRepository';
 import { CodeReview } from '@/types/submissions';
-import { CodeSuggestion, CodeExplanation, ComplexityAnalysis, Hint, CreateCodeReviewData } from '@/types/aiCodeReview';
+import { CodeSuggestion, CodeExplanation, ComplexityAnalysis, Hint, CreateCodeReviewData, MentorRequest, MentorResponse, MentorMode } from '@/types/aiCodeReview';
 import { SupportedLanguage } from '@/types/submissions';
 
 class AICodeReviewService {
@@ -388,6 +388,236 @@ class AICodeReviewService {
   /**
    * Explain a single line of code
    */
+  /**
+   * Call Google Gemini API if configured
+   */
+  async callGemini(systemPrompt: string, userPrompt: string): Promise<string | null> {
+    const apiKey = process.env.GEMINI_API_KEY || process.env.AI_API_KEY;
+    if (!apiKey) {
+      return null;
+    }
+
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { text: `${systemPrompt}\n\n${userPrompt}` }
+                ]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 2048,
+            }
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.warn('Gemini API call failed:', errorText);
+        return null;
+      }
+
+      const data: any = await response.json();
+      const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return candidateText || null;
+    } catch (err) {
+      logger.error('Gemini API request error:', err);
+      return null;
+    }
+  }
+
+  /**
+   * Socratic AI Mentor Interface
+   * Supports: hint, review, explain, complexity, edge-cases, chat
+   */
+  async askMentor(req: MentorRequest): Promise<MentorResponse> {
+    const mode = req.mode || 'hint';
+    let problemTitle = req.problemTitle || 'Coding Problem';
+    let problemStatement = req.problemStatement || '';
+
+    // If problemId is provided, get context from DB
+    if (req.problemId) {
+      try {
+        const problem = await problemRepository.getById(req.problemId);
+        if (problem) {
+          problemTitle = problem.problemTitle || problemTitle;
+          problemStatement = problem.problemStatement || problemStatement;
+        }
+      } catch (e) {
+        // Continue with provided metadata
+      }
+    }
+
+    const code = req.userCode || '';
+    const lang = req.language || 'Code';
+
+    const systemPrompt = `You are an elite Socratic AI Coding Mentor and Computer Science Professor for a competitive programming and coding interview platform.
+Your pedagogical rules:
+1. NEVER output the full final code solution when asked for hints or approaches. Instead, guide the student with leading questions, mathematical invariants, and intuitive analogies.
+2. In 'review' mode, point out concrete edge cases, code smells, readability issues, and Big-O bottlenecks.
+3. In 'complexity' mode, provide exact Big-O Time & Space analysis with formal mathematical reasoning.
+4. In 'edge-cases' mode, give concrete adversarial inputs (e.g., negative numbers, empty arrays, duplicates, boundary overflows).
+5. Format your output clearly in GitHub-flavored Markdown with bold headings, bullet points, and KaTeX math notation where appropriate. Keep explanations crisp, engaging, and instructive.`;
+
+    let userPrompt = `Problem Title: "${problemTitle}"\n`;
+    if (problemStatement) {
+      userPrompt += `Problem Description:\n${problemStatement.substring(0, 800)}\n\n`;
+    }
+    if (code) {
+      userPrompt += `Student's Current Solution (${lang}):\n\`\`\`${lang.toLowerCase()}\n${code}\n\`\`\`\n\n`;
+    }
+
+    switch (mode) {
+      case 'hint':
+        userPrompt += `Task: Give me a progressive Socratic hint. Guide me toward the optimal data structure and pattern without revealing the full implementation.`;
+        break;
+      case 'review':
+        userPrompt += `Task: Perform a deep code review of my solution. Evaluate time complexity, space complexity, edge-case safety, and code readability. Suggest actionable improvements.`;
+        break;
+      case 'explain':
+        userPrompt += `Task: Explain the core intuition and step-by-step logic behind solving this problem efficiently.`;
+        break;
+      case 'complexity':
+        userPrompt += `Task: Analyze the exact Time Complexity and Space Complexity of my code. Is there an asymptotically faster approach?`;
+        break;
+      case 'edge-cases':
+        userPrompt += `Task: What adversarial and boundary test cases could break this code or problem? Give 3-5 concrete examples.`;
+        break;
+      case 'chat':
+      default:
+        userPrompt += `User Question: ${req.prompt || 'How should I approach this problem?'}`;
+        break;
+    }
+
+    // Attempt Gemini call
+    const aiOutput = await this.callGemini(systemPrompt, userPrompt);
+    if (aiOutput) {
+      return {
+        mode,
+        title: this.getMentorTitle(mode, problemTitle),
+        content: aiOutput,
+        complexity: {
+          time: this.estimateTimeComplexity(code),
+          space: this.estimateSpaceComplexity(code),
+        },
+        provider: 'gemini',
+      };
+    }
+
+    // Heuristic Engine Fallback (Zero-external dependency, guaranteed instant response)
+    return this.generateHeuristicMentorResponse(mode, problemTitle, problemStatement, code, lang, req.attemptCount || 1);
+  }
+
+  private getMentorTitle(mode: MentorMode, problemTitle: string): string {
+    switch (mode) {
+      case 'hint':
+        return `💡 Socratic Hint: ${problemTitle}`;
+      case 'review':
+        return `🔍 Code Review & Optimization: ${problemTitle}`;
+      case 'explain':
+        return `📖 Conceptual Guide: ${problemTitle}`;
+      case 'complexity':
+        return `⚡ Big-O Complexity Analysis: ${problemTitle}`;
+      case 'edge-cases':
+        return `🐞 Adversarial Edge Cases: ${problemTitle}`;
+      default:
+        return `🤖 AI Mentor Response: ${problemTitle}`;
+    }
+  }
+
+  private generateHeuristicMentorResponse(
+    mode: MentorMode,
+    problemTitle: string,
+    problemStatement: string,
+    code: string,
+    language: string,
+    attemptCount: number
+  ): MentorResponse {
+    const timeComplexity = this.estimateTimeComplexity(code);
+    const spaceComplexity = this.estimateSpaceComplexity(code);
+    const optimizations = this.suggestOptimizations(code);
+
+    let content = '';
+
+    if (mode === 'hint') {
+      content = `### 💡 Socratic Hint (Level ${Math.min(attemptCount, 3)})
+
+**Think about the Core Invariant:**
+- What information from previous elements do you need to remember as you iterate?
+- If you are doing a nested search ($O(N^2)$), can you trade **$O(N)$ space** (using a Hash Map or Set) to achieve **$O(1)$ lookup time**?
+
+**Probing Questions to Ask Yourself:**
+1. *Is the input sorted?* If yes, can you apply **Two Pointers** or **Binary Search**?
+2. *Are there duplicate values?* How does your current data structure handle collision?
+3. *What is the bottleneck in your current code?* Look for repeated lookups or nested iterations.`;
+    } else if (mode === 'review') {
+      content = `### 🔍 AI Code Review & Feedback
+
+**1. Algorithmic Complexity:**
+- **Estimated Time Complexity:** \`${timeComplexity}\`
+- **Estimated Space Complexity:** \`${spaceComplexity}\`
+
+**2. Key Observations:**
+- ${code.includes('for') || code.includes('while') ? '✅ Iterative control flow detected.' : '⚠️ No standard loops found; check recursion base cases.'}
+- ${code.includes('//') || code.includes('#') ? '✅ Code contains explanatory comments.' : '💡 Tip: Add brief comments explaining key invariant decisions.'}
+${optimizations.length > 0 ? `\n**3. Optimization Opportunities:**\n- ` + optimizations.join('\n- ') : ''}
+
+**4. Production Recommendation:**
+Ensure function parameter types and null checks are explicit before executing logic on collection indices.`;
+    } else if (mode === 'complexity') {
+      content = `### ⚡ Big-O Time & Space Analysis
+
+- **Time Complexity:** \`${timeComplexity}\`
+  - Analysis: ${this.performBasicComplexityAnalysis(code)}
+- **Auxiliary Space Complexity:** \`${spaceComplexity}\`
+  - Memory footprint depends on data structures allocated during runtime.
+
+**Scaling Impact:**
+- When $N = 10^3$: ~${timeComplexity.includes('n²') ? '1,000,000 ops (Borderline)' : '1,000 ops (Optimal)'}
+- When $N = 10^5$: ${timeComplexity.includes('n²') ? '❌ Will exceed 1000ms time limit (TLE risk)!' : '✅ Well within standard 1000ms time limit.'}`;
+    } else if (mode === 'edge-cases') {
+      content = `### 🐞 Adversarial Edge Cases to Test
+
+Before submitting, verify that your code handles these boundary conditions:
+1. **Empty / Null Input:** Does your code throw an exception or return safely?
+2. **Single Element:** Collections with exactly 1 element or string length 1.
+3. **All Duplicates:** Inputs where every single element is identical (e.g. \`[5, 5, 5, 5]\`).
+4. **Extreme Values:** Minimum possible value, maximum possible value, or negative numbers.
+5. **No Solution Case:** When no valid pair/subsequence exists, does it return the required sentinel value (e.g., \`null\`, \`-1\`, or \`[]\`)?`;
+    } else {
+      content = `### 🤖 AI Mentor Guide: ${problemTitle}
+
+**Problem Intuition:**
+Break down the problem into three phases:
+1. **Understand Input Bounds:** Check constraints ($N \\le 10^4$ vs $N \\le 10^9$) to determine if an $O(N)$ or $O(N \\log N)$ algorithm is required.
+2. **Identify State Transitions:** What changes at each step of the algorithm?
+3. **Verify Boundary Conditions:** Test your logic against empty inputs and single-element inputs.`;
+    }
+
+    return {
+      mode,
+      title: this.getMentorTitle(mode, problemTitle),
+      content,
+      suggestions: optimizations,
+      complexity: {
+        time: timeComplexity,
+        space: spaceComplexity,
+      },
+      provider: 'heuristic-engine',
+    };
+  }
+
   private explainLine(line: string, language: SupportedLanguage): string {
     const trimmed = line.trim();
     if (trimmed.length === 0 || trimmed.startsWith('//') || trimmed.startsWith('#')) {

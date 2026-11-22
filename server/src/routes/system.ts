@@ -18,16 +18,18 @@ router.post('/video-solutions/:id/view', systemController.incrementVideoViews);
 router.get('/video-solutions/:id/qualities', systemController.getAvailableQualities);
 
 // Protected routes
-router.use(authenticate);
+router.use('/saved-searches', authenticate);
+router.use('/api-keys', authenticate);
+router.use('/audit-logs', authenticate);
 
-// Video Solutions (protected)
-router.post('/video-solutions', systemController.createVideoSolution);
-router.put('/video-solutions/:id', systemController.updateVideoSolution);
-router.delete('/video-solutions/:id', systemController.deleteVideoSolution);
-router.post('/video-solutions/:id/transcript', systemController.generateTranscript);
-router.post('/video-solutions/:id/chapters', systemController.generateChapters);
-router.get('/video-solutions/:id/progress', systemController.getVideoProgress);
-router.put('/video-solutions/:id/progress', systemController.updateVideoProgress);
+// Video Solutions (protected mutations)
+router.post('/video-solutions', authenticate, systemController.createVideoSolution);
+router.put('/video-solutions/:id', authenticate, systemController.updateVideoSolution);
+router.delete('/video-solutions/:id', authenticate, systemController.deleteVideoSolution);
+router.post('/video-solutions/:id/transcript', authenticate, systemController.generateTranscript);
+router.post('/video-solutions/:id/chapters', authenticate, systemController.generateChapters);
+router.get('/video-solutions/:id/progress', authenticate, systemController.getVideoProgress);
+router.put('/video-solutions/:id/progress', authenticate, systemController.updateVideoProgress);
 
 // Saved Searches (protected)
 router.get('/saved-searches', systemController.getSavedSearches);
@@ -44,7 +46,7 @@ router.get('/audit-logs/user/:userId', systemController.getAuditLogsByUser);
 router.get('/audit-logs/action/:actionType', systemController.getAuditLogsByAction);
 
 // Performance stats (protected)
-router.get('/performance', getPerformanceStats);
+router.get('/performance', authenticate, getPerformanceStats);
 
 export default router;
 

@@ -47,5 +47,31 @@ export interface CreateCodeReviewData {
   spaceComplexity: string;
 }
 
+export type MentorMode = 'hint' | 'review' | 'explain' | 'complexity' | 'edge-cases' | 'chat';
+
+export interface MentorRequest {
+  prompt?: string;
+  userCode?: string;
+  language?: string;
+  problemId?: string;
+  problemTitle?: string;
+  problemStatement?: string;
+  mode?: MentorMode;
+  attemptCount?: number;
+  userId?: string;
+}
+
+export interface MentorResponse {
+  mode: MentorMode;
+  title: string;
+  content: string;
+  suggestions?: string[];
+  complexity?: {
+    time: string;
+    space: string;
+  };
+  provider: 'gemini' | 'heuristic-engine';
+}
+
 
 

@@ -10,8 +10,9 @@ import { authenticate } from '@/middleware/auth';
 
 const router = Router();
 
-// All routes require authentication
-router.use(authenticate);
+// Protect specific social routes
+router.use('/friends', authenticate);
+router.use('/teams', authenticate);
 
 // Friends routes
 router.get('/friends', socialController.getFriends);

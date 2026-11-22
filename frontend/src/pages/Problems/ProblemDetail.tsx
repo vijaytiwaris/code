@@ -29,6 +29,7 @@ import { VideoSolution } from '@/types/system';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { ExecutionTracer, DataStructureViewer } from '@/components/CodeVisualization';
+import { AITutor } from '@/components/AIAssistant';
 import toast from 'react-hot-toast';
 import './ProblemDetail.css';
 
@@ -55,7 +56,7 @@ const ProblemDetail: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [showHints, setShowHints] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState<'problem' | 'editor' | 'discussion' | 'videos' | 'visualization'>('problem');
-  const [leftPanelTab, setLeftPanelTab] = useState<'description' | 'note' | 'editorial' | 'solutions' | 'submissions'>('description');
+  const [leftPanelTab, setLeftPanelTab] = useState<'description' | 'note' | 'editorial' | 'solutions' | 'submissions' | 'ai-mentor'>('description');
   const [rightPanelTab, setRightPanelTab] = useState<'testcase' | 'testresult'>('testcase');
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState<SupportedLanguage>('Python');
@@ -640,6 +641,19 @@ const ProblemDetail: React.FC = () => {
               >
                 Submissions
               </button>
+              <button
+                className={`left-tab-button ${leftPanelTab === 'ai-mentor' ? 'active' : ''}`}
+                onClick={() => setLeftPanelTab('ai-mentor')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  color: leftPanelTab === 'ai-mentor' ? '#4f46e5' : '#6366f1',
+                  fontWeight: 600,
+                }}
+              >
+                <span>🤖</span> AI Mentor
+              </button>
             </div>
 
             {/* Left Panel Content */}
@@ -805,6 +819,19 @@ const ProblemDetail: React.FC = () => {
                   )}
                 </div>
               )}
+
+              {/* AI Mentor Tab Content */}
+              {leftPanelTab === 'ai-mentor' && (
+                <div className="problem-section" style={{ padding: 0 }}>
+                  <AITutor
+                    problemTitle={problem.problemTitle}
+                    problemStatement={problem.problemStatement}
+                    problemId={problem.id}
+                    currentCode={code}
+                    language={language}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -828,6 +855,27 @@ const ProblemDetail: React.FC = () => {
                 </select>
               </div>
               <div className="code-editor-actions">
+                <button
+                  className="ai-assist-button"
+                  onClick={() => setLeftPanelTab('ai-mentor')}
+                  title="Ask AI Mentor to review your code or give a Socratic hint"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '4px',
+                    padding: '6px 12px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    marginRight: '8px',
+                  }}
+                >
+                  <span>✨</span> AI Assist
+                </button>
                 <button
                   className="run-button"
                   onClick={() => handleRun(code, language, customInput)}

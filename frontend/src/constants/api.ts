@@ -80,6 +80,13 @@ export const API_ENDPOINTS = {
     SUSPEND_USER: '/api/admin/users', // Use with :userId/suspend
     BAN_USER: '/api/admin/users', // Use with :userId/ban
   },
+  AI: {
+    ASK_MENTOR: '/api/ai/ask-mentor',
+    REVIEW_CODE: '/api/ai/review-code',
+    GENERATE_HINTS: '/api/ai/generate-hints',
+    EXPLAIN_CODE: '/api/ai/explain-code',
+    ANALYZE_COMPLEXITY: '/api/ai/analyze-complexity',
+  },
   HEALTH: {
     CHECK: '/health',
     READY: '/health/ready',

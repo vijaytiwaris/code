@@ -108,6 +108,41 @@ class AICodeReviewController {
       sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
     }
   };
+
+  /**
+   * POST /api/ai/ask-mentor - Socratic AI Mentor & Code Tutor
+   */
+  askMentor = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const {
+        prompt,
+        userCode,
+        language,
+        problemId,
+        problemTitle,
+        problemStatement,
+        mode,
+        attemptCount,
+      } = req.body;
+
+      const response = await aiCodeReviewService.askMentor({
+        prompt,
+        userCode,
+        language,
+        problemId,
+        problemTitle,
+        problemStatement,
+        mode,
+        attemptCount: attemptCount || 1,
+        userId: req.user?.id,
+      });
+
+      sendSuccess(res, response, 'AI Mentor response generated successfully');
+    } catch (error: any) {
+      logger.error('Ask mentor error:', error);
+      sendError(res, error.message || 'Failed to communicate with AI Mentor', error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
 }
 
 export const aiCodeReviewController = new AICodeReviewController();

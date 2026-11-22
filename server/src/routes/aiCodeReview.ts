@@ -6,9 +6,12 @@
 
 import { Router } from 'express';
 import { aiCodeReviewController } from '@/controllers/aiCodeReviewController';
-import { authenticate } from '@/middleware/auth';
+import { authenticate, optionalAuth } from '@/middleware/auth';
 
 const router = Router();
+
+// POST /api/ai/ask-mentor - Socratic AI Mentor & Code Tutor (public/optional auth)
+router.post('/ask-mentor', optionalAuth, aiCodeReviewController.askMentor);
 
 // POST /api/ai/review-code - Review submitted code (protected)
 router.post('/review-code', authenticate, aiCodeReviewController.reviewCode);
