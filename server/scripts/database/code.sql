@@ -1211,7 +1211,14 @@ CREATE TABLE IF NOT EXISTS problems.problems (
     problem_rating DECIMAL(3, 2), -- Community rating 1-5 stars
     discussion_count INTEGER DEFAULT 0,
     author_id UUID, -- Foreign key to users.users_credentials.id
-    status VARCHAR(50) DEFAULT 'draft', -- draft, published, archived
+    status VARCHAR(50) DEFAULT 'draft', -- draft, published, archived, needs_review
+    generated_by VARCHAR(20) DEFAULT 'human', -- human, ai
+    generation_run_id UUID, -- FK to problems.content_generation_runs.id
+    validation_report JSONB,
+    suggested_difficulty VARCHAR(20),
+    review_status VARCHAR(20) DEFAULT 'pending', -- pending, approved, rejected
+    reviewed_by UUID, -- FK to users.users_credentials.id
+    reviewed_at TIMESTAMP,
     is_featured BOOLEAN DEFAULT false,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -1228,7 +1235,7 @@ CREATE TABLE IF NOT EXISTS problems.problems (
     
     -- Constraints
     CONSTRAINT chk_difficulty CHECK (difficulty_level IN ('Easy', 'Medium', 'Hard', 'Expert')),
-    CONSTRAINT chk_status CHECK (status IN ('draft', 'published', 'archived')),
+    CONSTRAINT chk_status CHECK (status IN ('draft', 'published', 'archived', 'needs_review')),
     CONSTRAINT chk_rating CHECK (problem_rating IS NULL OR (problem_rating >= 1.0 AND problem_rating <= 5.0)),
     CONSTRAINT chk_time_limit CHECK (time_limit > 0),
     CONSTRAINT chk_space_limit CHECK (space_limit > 0)
@@ -3252,3 +3259,51 @@ CREATE TABLE IF NOT EXISTS submissions.complexity_measurements (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_complexity_measurements_user ON submissions.complexity_measurements(user_id);
+
+
+-- ============================================================================
+-- AI CONTENT PIPELINE SCHEMA ADDITIONS
+-- Section 7 of docs/ai-content-pipeline.md
+-- ============================================================================
+
+-- 1. problems.content_generation_runs
+CREATE TABLE IF NOT EXISTS problems.content_generation_runs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    category_id UUID REFERENCES problems.problem_categories(id) ON DELETE SET NULL,
+    difficulty_level VARCHAR(20) NOT NULL,
+    template VARCHAR(50) DEFAULT 'classic',
+    status VARCHAR(20) NOT NULL DEFAULT 'queued',
+    provider VARCHAR(50) DEFAULT 'gemini',
+    model VARCHAR(100),
+    input_tokens INTEGER DEFAULT 0,
+    output_tokens INTEGER DEFAULT 0,
+    estimated_cost_usd DECIMAL(10,4) DEFAULT 0.0000,
+    error_message TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP WITH TIME ZONE
+);
+CREATE INDEX IF NOT EXISTS idx_gen_runs_status ON problems.content_generation_runs(status);
+CREATE INDEX IF NOT EXISTS idx_gen_runs_category ON problems.content_generation_runs(category_id);
+
+-- 2. problems.content_reference_solutions
+CREATE TABLE IF NOT EXISTS problems.content_reference_solutions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    problem_id UUID NOT NULL REFERENCES problems.problems(id) ON DELETE CASCADE,
+    kind VARCHAR(20) NOT NULL,
+    language VARCHAR(20) NOT NULL,
+    source_code TEXT NOT NULL,
+    verified BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ref_solutions_problem ON problems.content_reference_solutions(problem_id);
+
+-- 3. problems.content_review_actions
+CREATE TABLE IF NOT EXISTS problems.content_review_actions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    problem_id UUID NOT NULL REFERENCES problems.problems(id) ON DELETE CASCADE,
+    reviewer_id UUID REFERENCES users.users_credentials(id) ON DELETE SET NULL,
+    action VARCHAR(20) NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_review_actions_problem ON problems.content_review_actions(problem_id);

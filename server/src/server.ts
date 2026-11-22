@@ -27,9 +27,14 @@ const startServer = async (): Promise<void> => {
       logger.info(`API Documentation: http://${appConfig.host}:${appConfig.port}/docs`);
     });
 
+    // Start Content Pipeline Scheduler (Section 8 of docs/ai-content-pipeline.md)
+    const { startContentPipelineScheduler, stopContentPipelineScheduler } = await import('./jobs');
+    startContentPipelineScheduler();
+
     // Graceful shutdown
     const gracefulShutdown = (signal: string) => {
       logger.info(`Received ${signal}. Starting graceful shutdown...`);
+      stopContentPipelineScheduler();
       
       server.close(() => {
         logger.info('HTTP server closed');

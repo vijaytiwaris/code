@@ -1,7 +1,8 @@
 /**
  * Problem Review Page
  * 
- * Problem review queue, approve/reject problems, edit problem content
+ * Problem review queue, approve/reject problems, edit problem content,
+ * and AI Content Pipeline management (Section 5 & 10 of docs/ai-content-pipeline.md)
  */
 
 import React, { useState, useEffect } from 'react';
@@ -10,6 +11,7 @@ import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
 import Button from '@/components/common/Button';
 import { problemService } from '@/services/problemService';
+import { contentPipelineService, ContentHealthData } from '@/services/contentPipelineService';
 import { Problem } from '@/types/problems';
 import { ROUTES } from '@/constants/routes';
 import toast from 'react-hot-toast';
@@ -19,13 +21,27 @@ const ProblemReview: React.FC = () => {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [selectedProblem, setSelectedProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'published' | 'archived'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'needs_review' | 'draft' | 'published' | 'archived'>('all');
   const [showStatusModal, setShowStatusModal] = useState<boolean>(false);
-  const [newStatus, setNewStatus] = useState<'draft' | 'published' | 'archived'>('published');
+  const [newStatus, setNewStatus] = useState<'draft' | 'published' | 'archived' | 'needs_review'>('published');
+  const [healthData, setHealthData] = useState<ContentHealthData | null>(null);
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
   useEffect(() => {
     loadProblems();
+    loadPipelineHealth();
   }, [statusFilter]);
+
+  const loadPipelineHealth = async () => {
+    try {
+      const res = await contentPipelineService.getHealth();
+      if (res.success && res.data) {
+        setHealthData(res.data);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch pipeline health:', err);
+    }
+  };
 
   const loadProblems = async () => {
     try {
@@ -52,7 +68,7 @@ const ProblemReview: React.FC = () => {
     if (!selectedProblem) return;
 
     try {
-      const response = await problemService.updateProblem(selectedProblem.id, { status: newStatus });
+      const response = await problemService.updateProblem(selectedProblem.id, { status: newStatus as any });
       if (response.success && response.data) {
         toast.success(`Problem status updated to ${newStatus}`);
         setShowStatusModal(false);
@@ -66,6 +82,68 @@ const ProblemReview: React.FC = () => {
     }
   };
 
+  const handleReviewAction = async (action: 'approve' | 'reject' | 'regenerate') => {
+    if (!selectedProblem) return;
+    try {
+      const res = await contentPipelineService.reviewProblem(
+        selectedProblem.id,
+        action,
+        `Admin review action: ${action}`
+      );
+      if (res.success) {
+        toast.success(`Problem marked as ${action}d successfully`);
+        loadProblems();
+        loadPipelineHealth();
+        setSelectedProblem(null);
+      } else {
+        toast.error(res.message || 'Review action failed');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to record review action');
+    }
+  };
+
+  const handleTriggerPlanner = async () => {
+    try {
+      setIsGenerating(true);
+      toast.loading('Running Planner gap analysis...', { id: 'planner-toast' });
+      const res = await contentPipelineService.triggerPlan(true);
+      if (res.success) {
+        toast.success(res.message || 'Planner cycle executed', { id: 'planner-toast' });
+        loadProblems();
+        loadPipelineHealth();
+      } else {
+        toast.error(res.message || 'Planner failed', { id: 'planner-toast' });
+      }
+    } catch (err: any) {
+      toast.error('Planner trigger error', { id: 'planner-toast' });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleGenerateProblem = async () => {
+    try {
+      setIsGenerating(true);
+      toast.loading('Generating & validating new AI problem...', { id: 'gen-toast' });
+      const res = await contentPipelineService.generateProblem({
+        difficultyLevel: 'Medium',
+        template: 'classic',
+      });
+      if (res.success) {
+        toast.success('Generated and validated successfully!', { id: 'gen-toast' });
+        loadProblems();
+        loadPipelineHealth();
+      } else {
+        toast.error(res.message || 'Generation failed', { id: 'gen-toast' });
+      }
+    } catch (err: any) {
+      toast.error('Generation error', { id: 'gen-toast' });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'draft':
@@ -74,6 +152,8 @@ const ProblemReview: React.FC = () => {
         return 'status-published';
       case 'archived':
         return 'status-archived';
+      case 'needs_review':
+        return 'status-needs-review';
       default:
         return '';
     }
@@ -87,6 +167,47 @@ const ProblemReview: React.FC = () => {
       </Helmet>
 
       <div className="admin-problem-review">
+        {/* Pipeline Health & Observability Banner (Section 11) */}
+        {healthData && (
+          <div className="admin-pipeline-health-banner">
+            <div className="pipeline-health-info">
+              <span className={`pipeline-health-pill ${healthData.status}`}>
+                Pipeline {healthData.status}
+              </span>
+              <span className="pipeline-health-metric">
+                Published: <strong>{healthData.totalPublished}</strong>
+              </span>
+              <span className="pipeline-health-metric">
+                Needs Review: <strong>{healthData.totalNeedsReview}</strong>
+              </span>
+              <span className="pipeline-health-metric">
+                Today: <strong>{healthData.dailyGeneratedCount}/{healthData.dailyCap}</strong>
+              </span>
+              <span className="pipeline-health-metric">
+                Budget: <strong>{healthData.budgetUtilizationPct}%</strong> (${healthData.estimatedMonthlyCostUsd.toFixed(2)} / ${healthData.monthlyBudgetCapUsd})
+              </span>
+            </div>
+            <div className="admin-review-header-actions">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleTriggerPlanner}
+                disabled={isGenerating}
+              >
+                ⚡ Run Planner
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleGenerateProblem}
+                disabled={isGenerating}
+              >
+                🤖 Generate Problem
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="admin-problem-review-header">
           <h1>Problem Review Queue</h1>
           <div className="admin-review-header-actions">
@@ -100,6 +221,12 @@ const ProblemReview: React.FC = () => {
               onClick={() => setStatusFilter('all')}
             >
               All
+            </button>
+            <button
+              className={`admin-review-filter-btn ${statusFilter === 'needs_review' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('needs_review')}
+            >
+              Needs Review
             </button>
             <button
               className={`admin-review-filter-btn ${statusFilter === 'draft' ? 'active' : ''}`}
@@ -145,6 +272,11 @@ const ProblemReview: React.FC = () => {
                       >
                         {problem.problemTitle}
                       </Link>
+                      {problem.generatedBy === 'ai' && (
+                        <span className="ai-generated-badge" title="Generated by AI Content Pipeline">
+                          🤖 AI
+                        </span>
+                      )}
                     </div>
                     <span className={`admin-review-status ${getStatusColor(problem.status)}`}>
                       {problem.status}
@@ -154,6 +286,11 @@ const ProblemReview: React.FC = () => {
                     <span>Difficulty: {problem.difficultyLevel}</span>
                     <span>Created: {new Date(problem.createdAt).toLocaleDateString()}</span>
                     {problem.isPremium && <span className="premium-badge">Premium</span>}
+                    {problem.validationReport?.passed && (
+                      <span style={{ color: '#16a34a', marginLeft: '8px', fontSize: '12px' }}>
+                        ✓ Validated
+                      </span>
+                    )}
                   </div>
                 </div>
               ))
@@ -177,54 +314,68 @@ const ProblemReview: React.FC = () => {
                   </span>
                 </div>
                 <div className="admin-review-detail-item">
+                  <label>Source:</label>
+                  <span>{selectedProblem.generatedBy === 'ai' ? '🤖 AI Content Pipeline' : '👤 Human Author'}</span>
+                </div>
+                <div className="admin-review-detail-item">
                   <label>Difficulty:</label>
                   <span>{selectedProblem.difficultyLevel}</span>
                 </div>
-                <div className="admin-review-detail-item">
-                  <label>Created:</label>
-                  <span>{new Date(selectedProblem.createdAt).toLocaleString()}</span>
-                </div>
-                <div className="admin-review-detail-item">
-                  <label>Updated:</label>
-                  <span>{new Date(selectedProblem.updatedAt).toLocaleString()}</span>
-                </div>
-                {selectedProblem.isPremium && (
+
+                {/* Validation Report Details (Section 4.3 & 5.1) */}
+                {selectedProblem.validationReport && (
                   <div className="admin-review-detail-item">
-                    <label>Premium:</label>
-                    <span>Yes</span>
+                    <label>Validation Report:</label>
+                    <div className="validation-report-container">
+                      <div className="validation-report-header">
+                        <span>Overall: {selectedProblem.validationReport.passed ? '✅ Passed' : '⚠️ Failed'}</span>
+                        <span>{selectedProblem.validationReport.runtime_ms}ms</span>
+                      </div>
+                      {Array.isArray(selectedProblem.validationReport.checks) && (
+                        selectedProblem.validationReport.checks.map((chk: any, idx: number) => (
+                          <div key={idx} className="validation-check-item">
+                            <span className="validation-check-name">{chk.check}</span>
+                            <span className={`validation-check-status ${chk.passed ? 'pass' : 'fail'}`}>
+                              {chk.passed ? '✓ Pass' : '✗ Fail'}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </div>
                 )}
+
                 <div className="admin-review-actions">
                   <Button
                     variant="primary"
-                    onClick={() => {
-                      setNewStatus('published');
-                      setShowStatusModal(true);
-                    }}
+                    onClick={() => handleReviewAction('approve')}
                     disabled={selectedProblem.status === 'published'}
                   >
-                    Publish
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setNewStatus('draft');
-                      setShowStatusModal(true);
-                    }}
-                    disabled={selectedProblem.status === 'draft'}
-                  >
-                    Set to Draft
+                    ✅ Approve & Publish
                   </Button>
                   <Button
                     variant="outline"
                     className="danger"
-                    onClick={() => {
-                      setNewStatus('archived');
-                      setShowStatusModal(true);
-                    }}
+                    onClick={() => handleReviewAction('reject')}
                     disabled={selectedProblem.status === 'archived'}
                   >
-                    Archive
+                    ❌ Reject / Archive
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="regenerate-btn"
+                    onClick={() => handleReviewAction('regenerate')}
+                  >
+                    🔄 Regenerate Problem
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setNewStatus(selectedProblem.status);
+                      setShowStatusModal(true);
+                    }}
+                  >
+                    Change Status Manually
                   </Button>
                 </div>
               </div>
@@ -243,9 +394,10 @@ const ProblemReview: React.FC = () => {
                 <label>New Status:</label>
                 <select
                   value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value as 'draft' | 'published' | 'archived')}
+                  onChange={(e) => setNewStatus(e.target.value as any)}
                   className="admin-status-select"
                 >
+                  <option value="needs_review">Needs Review</option>
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
                   <option value="archived">Archived</option>
@@ -271,6 +423,3 @@ const ProblemReview: React.FC = () => {
 };
 
 export default ProblemReview;
-
-
-

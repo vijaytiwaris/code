@@ -46,6 +46,7 @@ import companyRoutes from '@/routes/companies';
 import interviewResourceRoutes from '@/routes/interviewResources';
 import aiCodeReviewRoutes from '@/routes/aiCodeReview';
 import bugHuntRoutes from '@/routes/bugHunt';
+import contentPipelineRoutes from '@/routes/contentPipeline';
 import codeVisualizationRoutes from '@/routes/codeVisualization';
 import searchRoutes from '@/routes/search';
 
@@ -125,6 +126,7 @@ app.use('/api/companies', companyRoutes); // Company routes
 app.use('/api/interview-resources', interviewResourceRoutes); // Interview resources routes
 app.use('/api/ai', aiCodeReviewRoutes); // AI code review routes
 app.use('/api/bug-hunt', bugHuntRoutes); // Bug hunt challenge routes
+app.use('/api/content-pipeline', contentPipelineRoutes); // AI content pipeline routes
 app.use('/api/visualization', codeVisualizationRoutes); // Code visualization routes
 app.use('/api/search', searchRoutes); // Search routes
 app.use('/api/discovery', searchRoutes); // Discovery routes (same controller)

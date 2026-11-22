@@ -280,3 +280,124 @@
 
 
 
+
+/* AI Content Pipeline & Validation styles */
+.admin-pipeline-health-banner {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pipeline-health-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pipeline-health-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+}
+.pipeline-health-pill.healthy {
+  background: #dcfce7;
+  color: #15803d;
+}
+.pipeline-health-pill.warning {
+  background: #fef9c3;
+  color: #a16207;
+}
+.pipeline-health-pill.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pipeline-health-metric {
+  font-size: 13px;
+  color: #475569;
+}
+
+.pipeline-health-metric strong {
+  color: #0f172a;
+}
+
+.status-needs-review {
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.ai-generated-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+
+.validation-report-container {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+.validation-report-header {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.validation-check-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.validation-check-item:last-child {
+  border-bottom: none;
+}
+
+.validation-check-name {
+  color: #475569;
+}
+
+.validation-check-status.pass {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.validation-check-status.fail {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.regenerate-btn {
+  border-color: #8b5cf6 !important;
+  color: #6d28d9 !important;
+}
+
+.regenerate-btn:hover {
+  background: #f5f3ff !important;
+}

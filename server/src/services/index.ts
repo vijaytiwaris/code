@@ -35,3 +35,5 @@ export { codeVisualizationService } from './codeVisualizationService';
 export { searchService } from './searchService';
 export { discoveryService } from './discoveryService';
 export { videoEnhancementService } from './videoEnhancementService';
+export { bugHuntService } from './bugHuntService';
+export { contentPipelineService } from './contentPipelineService';

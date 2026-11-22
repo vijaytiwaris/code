@@ -96,6 +96,16 @@ export const API_ENDPOINTS = {
     USER_ATTEMPTS: '/api/bug-hunt/attempts',
   },
   PRACTICE_ANALYTICS: '/api/users/me/practice-analytics',
+  CONTENT_PIPELINE: {
+    HEALTH: '/api/content-pipeline/health',
+    INVENTORY: '/api/content-pipeline/inventory',
+    RUNS: '/api/content-pipeline/runs',
+    RUN_BY_ID: (id: string) => `/api/content-pipeline/runs/${id}`,
+    REVIEW_QUEUE: '/api/content-pipeline/review-queue',
+    GENERATE: '/api/content-pipeline/generate',
+    PLAN: '/api/content-pipeline/plan',
+    REVIEW: (id: string) => `/api/content-pipeline/review/${id}`,
+  },
   HEALTH: {
     CHECK: '/health',
     READY: '/health/ready',

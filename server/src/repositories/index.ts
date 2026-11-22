@@ -54,4 +54,5 @@ export { codeReviewRepository } from './codeReviewRepository';
 export { videoProgressRepository } from './videoProgressRepository';
 export { learningRepository } from './learningRepository';
 export { bugHuntRepository } from './bugHuntRepository';
+export { contentPipelineRepository } from './contentPipelineRepository';
 

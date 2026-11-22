@@ -79,7 +79,14 @@ export interface Problem {
   problemRating?: number;
   discussionCount: number;
   authorId?: string;
-  status: 'draft' | 'published' | 'archived';
+  status: 'draft' | 'published' | 'archived' | 'needs_review';
+  generatedBy?: string;
+  generationRunId?: string;
+  validationReport?: any;
+  suggestedDifficulty?: string;
+  reviewStatus?: string;
+  reviewedBy?: string;
+  reviewedAt?: Date;
   isFeatured: boolean;
   createdAt: Date;
   updatedAt: Date;
