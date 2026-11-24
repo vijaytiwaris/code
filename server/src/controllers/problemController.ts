@@ -24,7 +24,7 @@ class ProblemController {
         companyId: req.query.companyId as string | undefined,
         search: req.query.search as string | undefined,
         isPremium: req.query.isPremium === 'true' ? true : req.query.isPremium === 'false' ? false : undefined,
-        status: req.query.status as 'draft' | 'published' | 'archived' | undefined,
+        status: req.query.status as 'draft' | 'published' | 'archived' | 'needs_review' | undefined,
         page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
         limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
       };

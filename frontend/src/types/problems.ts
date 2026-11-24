@@ -99,7 +99,7 @@ export interface ProblemFilters {
   companyId?: string;
   search?: string;
   isPremium?: boolean;
-  status?: 'draft' | 'published' | 'archived';
+  status?: 'draft' | 'published' | 'archived' | 'needs_review';
   page?: number;
   limit?: number;
 }

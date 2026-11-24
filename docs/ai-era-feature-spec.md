@@ -1,7 +1,7 @@
 # AI-Era Feature Specification
 
-Status: Draft v1
-Companion docs: `ai_era_project.md` (vision and MVP scope), `project.md` (phase roadmap), `LECTCODE_CURSOR_PROMPTS.md` (build prompts)
+Status: Approved v1.1
+Companion docs: `ai_era_project.md` (vision and MVP scope), `docs/ai-content-pipeline.md` (automated content pipeline), `AI_ERA_LEETCODE_ARCHITECTURE_AND_STUDENT_ROADMAP.md` (architecture)
 
 ---
 
@@ -255,67 +255,93 @@ These rules apply to every AI prompt in the system.
 
 ---
 
-## 6. API Summary
+## 6. API Contracts & Summary
 
-| Feature | Endpoint | Status |
-|---|---|---|
-| Hint ladder | `POST /api/ai/generate-hints` | Exists, add `level` parameter |
-| Socratic chat, Explain Mode | `POST /api/ai/ask-mentor` | Exists, add `explain` mode |
-| Post-accept review | `POST /api/ai/review-code` | Exists, add acceptance check |
-| Complexity analysis | `POST /api/ai/analyze-complexity` | Exists |
-| Complexity measurement | `POST /api/ai/measure-complexity` | New |
-| Bug Hunt challenges | `GET /api/bug-hunt/challenges`, `GET /api/bug-hunt/challenges/:id` | New |
-| Bug Hunt submission | `POST /api/bug-hunt/challenges/:id/attempts` | New |
-| Adversarial tests | `POST /api/problems/:id/adversarial-tests` | New |
-| Interview simulation | `POST /api/interviews/simulate/:problemId` | New (extends existing mock interview) |
-| Progress analytics | `GET /api/users/me/practice-analytics` | New |
+| Feature | Endpoint | Auth | Status |
+|---|---|---|---|
+| Hint ladder | `POST /api/ai/generate-hints` | Protected (`authenticate`) | Implemented (`level` 1–4) |
+| Socratic chat / Tutor | `POST /api/ai/ask-mentor` | Optional (`optionalAuth`) | Implemented |
+| Explain Mode | `POST /api/ai/explain-approach` | Optional (`optionalAuth`) | Implemented |
+| Post-accept review | `POST /api/ai/review-code` | Protected (`authenticate`) | Implemented (Accepted gate enforced) |
+| Complexity analysis | `POST /api/ai/analyze-complexity` | Public | Implemented |
+| Complexity measurement | `POST /api/ai/measure-complexity` | Optional (`optionalAuth`) | Implemented |
+| Bug Hunt challenges | `GET /api/bug-hunt/challenges`, `GET /api/bug-hunt/challenges/:id` | Optional (`optionalAuth`) | Implemented |
+| Bug Hunt submission | `POST /api/bug-hunt/challenges/:id/attempts`, `GET /api/bug-hunt/attempts` | Protected (`authenticate`) | Implemented |
+| Adversarial tests | `POST /api/problems/:id/adversarial-tests` | Optional (`optionalAuth`) | Implemented |
+| Interview simulation | `POST /api/interviews/simulate/:problemId` | Protected (`authenticate`) | Implemented |
+| Progress analytics | `GET /api/users/me/practice-analytics` | Protected (`authenticate`) | Implemented |
+
+### 6.1 Key Request / Response Contracts
+
+- **`POST /api/ai/generate-hints`**
+  - Request: `{ "problemId": "uuid", "userCode": "string", "level": 1..4, "attemptCount": 1 }`
+  - Response: `{ "success": true, "data": [{ "id": "hint-1", "level": 1, "hint": "string", "category": "approach|algorithm|edge-case" }] }`
+- **`POST /api/ai/explain-approach`**
+  - Request: `{ "problemId": "uuid", "approachText": "string", "dataStructure": "string", "estimatedTime": "O(N)", "estimatedSpace": "O(N)" }`
+  - Response: `{ "success": true, "data": { "scores": { "clarity": 0..4, "dataStructure": 0..4, "complexity": 0..4, "edgeCases": 0..4, "overall": 0..4 }, "passed": boolean, "feedback": "string", "followUpQuestions": ["string"] } }`
+- **`POST /api/ai/review-code`** (Requires `submissionStatus === 'accepted'` or an accepted submission by the user for `problemId`; returns `403` otherwise)
+  - Request: `{ "problemId": "uuid", "submissionId": "uuid", "code": "string", "language": "JavaScript|Python|..." }`
+  - Response: `{ "success": true, "data": { "codeQualityScore": 0..100, "performanceScore": 0..100, "readabilityScore": 0..100, "bestPracticesScore": 0..100, "suggestions": [{ "type": "string", "severity": "low|medium|high", "message": "string", "suggestion": "question-formatted hint" }], "timeComplexity": "string", "spaceComplexity": "string" } }`
+- **`POST /api/bug-hunt/challenges/:id/attempts`**
+  - Request: `{ "adversarialInput": "string", "fixedCode": "string", "selectedCategory": "off-by-one|overflow|empty-input|wrong-data-structure|stale-state", "explanation": "string" }`
+  - Response: `{ "success": true, "data": { "score": 0..100, "bugFoundScore": 0|20|40, "fixScore": 0|25|40, "categoryScore": 0|20, "isSuccessful": boolean, "actualCategory": "string", "feedback": "string", "attemptId": "uuid" } }`
+- **`POST /api/problems/:id/adversarial-tests`**
+  - Request: `{ "testInput": "string" }`
+  - Response: `{ "success": true, "data": { "success": boolean, "isValuable": boolean, "passedCorrectSolution": boolean, "message": "string" } }`
+- **`POST /api/ai/measure-complexity`**
+  - Request: `{ "problemId": "uuid", "code": "string", "language": "string", "statedClass": "O(N)" }`
+  - Response: `{ "success": true, "data": { "measuredClass": "string", "statedClass": "string", "sampleSizes": [{ "size": number, "timeMs": number }], "verdict": "matches|suboptimal|worst-case-risk", "explanation": "string" } }`
+- **`POST /api/interviews/simulate/:problemId`**
+  - Request: `{ "style": "friendly|strict|rapid-fire", "approach": "string", "code": "string" }`
+  - Response: `{ "success": true, "data": { "style": "string", "interviewerFeedback": "string", "followUps": ["string"], "rubric": { "clarity": number, "correctness": number, "complexity": number, "timeManagement": number, "overall": number } } }`
 
 ---
 
-## 7. Data Changes
+## 7. Data Model & Frontend State Flows
 
-New tables (add to `server/scripts/database/code.sql` following existing naming):
-- `learning.hint_requests`: id, user_id, problem_id, level, requested_at, solved_after
-- `learning.explain_attempts`: id, user_id, problem_id, approach_text, scores (JSONB), created_at
-- `learning.bug_hunt_challenges`, `learning.bug_hunt_attempts` (see F4)
-- `learning.adversarial_tests`: id, user_id, problem_id, test_input, failed_references (JSONB), is_valid, created_at
-- `submissions.complexity_measurements`: id, submission_id, measured_class, stated_class, sample_sizes (JSONB), created_at
+### 7.1 Implemented Database Tables (`server/scripts/database/code.sql`)
+- `learning.hint_requests`: `id UUID PK`, `user_id UUID`, `problem_id UUID NOT NULL`, `level INT CHECK (1..4)`, `hint_text TEXT`, `requested_at TIMESTAMPTZ`, `solved_after BOOLEAN`
+- `learning.explain_attempts`: `id UUID PK`, `user_id UUID`, `problem_id UUID NOT NULL`, `approach_text TEXT`, `data_structure VARCHAR(100)`, `estimated_time VARCHAR(50)`, `estimated_space VARCHAR(50)`, `scores JSONB`, `feedback TEXT`, `follow_up_questions JSONB`, `follow_up_answers JSONB`, `passed BOOLEAN`, `created_at TIMESTAMPTZ`
+- `learning.bug_hunt_challenges`: `id UUID PK`, `problem_id UUID`, `title VARCHAR(255)`, `description TEXT`, `buggy_code TEXT`, `language VARCHAR(50)`, `bug_category VARCHAR(100)`, `reference_failing_input TEXT`, `sample_tests JSONB`, `hidden_tests JSONB`, `reference_solution TEXT`, `difficulty VARCHAR(20)`, `created_at TIMESTAMPTZ`
+- `learning.bug_hunt_attempts`: `id UUID PK`, `user_id UUID NOT NULL`, `challenge_id UUID FK`, `adversarial_input TEXT`, `fixed_code TEXT`, `selected_category VARCHAR(100)`, `explanation TEXT`, `score INT`, `is_successful BOOLEAN`, `test_results JSONB`, `submitted_at TIMESTAMPTZ`
+- `learning.adversarial_tests`: `id UUID PK`, `user_id UUID`, `problem_id UUID NOT NULL`, `test_input TEXT`, `failed_references JSONB`, `passed_correct_solution BOOLEAN`, `is_valuable BOOLEAN`, `created_at TIMESTAMPTZ`
+- `submissions.complexity_measurements`: `id UUID PK`, `submission_id UUID`, `user_id UUID`, `problem_id UUID`, `measured_class VARCHAR(50)`, `stated_class VARCHAR(50)`, `sample_sizes JSONB`, `verdict VARCHAR(50)`, `explanation TEXT`, `created_at TIMESTAMPTZ`
 
-Before creating these, confirm the exact schema names in `code.sql`. Names above are proposals.
+### 7.2 Frontend Routes & Editor Gate Flow
+- `/problems/:id` (`ProblemDetail.tsx` + `AITutor.tsx`): Learn Mode vs Interview Mode toggle. In Interview Mode, editor starts locked (`isExplainUnlocked === false`) until `POST /api/ai/explain-approach` returns `passed: true` or the user toggles AI-allowed bypass.
+- `/bug-hunt` (`BugHuntPage.tsx`): Challenge selector, read-only buggy code viewer, adversarial input box, fix editor, category dropdown, and 40/40/20 scorecard.
 
 ---
 
 ## 8. Non-Functional Requirements
 
-- Hint and review responses: under 5 seconds p95, or streamed.
-- Code execution (including complexity runs): sandboxed, with time and memory limits from the problem definition.
-- Accessibility: all features keyboard-operable; hints readable by screen readers.
-- Language support for MVP: Python, JavaScript, Java, C++. Bug Hunt snippets must exist in each language, or be limited to supported languages.
-- Privacy: AI prompts contain only the problem and the student's code, not profile data.
+- Hint and review responses: under 5 seconds p95, with loading state and explicit heuristic mock fallback label when no AI key is configured.
+- Code execution (sandbox & validation): isolated execution with time and memory limits (`5000ms` max validation, `500ms` VM timeout for Bug Hunt JS).
+- Accessibility: all tabs and forms keyboard-operable.
+- Language support for MVP: **JavaScript & Python active in simplified runtime sandbox**; Java & C++ require Docker compiler integration before live sandbox execution.
+- Privacy & Rate Limiting: AI prompts contain only problem + user code (no profile PII). Production `/api/ai` endpoints enforce `aiLimiter` (20 req/hour/user).
 
 ---
 
 ## 9. Milestones
 
-| Milestone | Scope | Features |
-|---|---|---|
-| M1 | Learn mode core | F1 hint ladder, F3 post-accept review (fix key handling first) |
-| M2 | Explain and Interview | F2 Explain Mode, F7 interview simulation, no-AI mode |
-| M3 | Bug Hunt and tests | F4 Bug Hunt (10 challenges), F5 adversarial tests |
-| M4 | Verification and real-world | F6 complexity measurement, F8 real-world set (8 problems) |
-| M5 | Analytics | F9 progress and practice plan |
-
-Each milestone ends with: tests for acceptance criteria, a short manual test script, and an update to this document.
+| Milestone | Scope | Features | Status |
+|---|---|---|---|
+| M1 | Learn mode core | F1 hint ladder, F3 post-accept review (header API key) | Completed |
+| M2 | Explain and Interview | F2 Explain Mode, F7 interview simulation, no-AI mode | Completed |
+| M3 | Bug Hunt and tests | F4 Bug Hunt, F5 adversarial tests | Completed |
+| M4 | Verification and real-world | F6 complexity measurement, F8 real-world set (8 problems) | Completed |
+| M5 | Analytics | F9 progress and practice plan | Completed |
 
 ---
 
-## 10. Open Questions
+## 10. Resolved Decisions (v1.1)
 
-1. Which languages must be supported at launch?
-2. Who writes and approves Bug Hunt challenges and reference solutions (educators, or AI-drafted with review)?
-3. Which AI provider is final (Gemini, or a provider-agnostic interface)?
-4. Should AI-allowed interview mode be shown to students by default, or only for specific company profiles?
-5. Is there a budget per user for AI calls, and what happens when it is exceeded?
+1. **MVP Languages:** JavaScript and Python are active at launch; Java/C++ are queued behind Docker runner provisioning.
+2. **Challenge Authoring:** Seeded educator-verified challenges plus AI-pipeline generated problems gated behind human review (`needs_review` status).
+3. **AI Provider:** Gemini (`GEMINI_MODEL`, default `gemini-1.5-flash`) with header auth (`x-goog-api-key`) and deterministic heuristic offline fallback.
+4. **AI-Allowed Interview Mode:** Off by default (Strict No-AI gate active until approach is explained).
+5. **Quota & Rate Limit:** 20 AI requests/user/hour in production via `aiLimiter`; monthly pipeline budget capped via `CONTENT_MONTHLY_BUDGET_USD`.
 
 ---
 

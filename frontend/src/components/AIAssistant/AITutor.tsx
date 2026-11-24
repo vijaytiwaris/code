@@ -327,7 +327,7 @@ export const AITutor: React.FC<AITutorProps> = ({
                   <span className="ai-message-author">{msg.sender === 'user' ? '👤 You' : '🤖 AI Mentor'}</span>
                   {msg.provider && (
                     <span className={`ai-provider-badge ${msg.provider === 'gemini' ? 'gemini' : 'heuristic'}`}>
-                      {msg.provider === 'gemini' ? '✨ Gemini AI' : '⚡ Smart Engine'}
+                      {msg.provider === 'gemini' ? '✨ Gemini AI' : '🧪 Heuristic Mock (Offline Fallback)'}
                     </span>
                   )}
                   {msg.sender === 'ai' && (

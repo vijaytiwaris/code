@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { Request, Response, NextFunction } from 'express';
 import { appConfig } from '@/config/app';
 
-const isDevelopment = appConfig.nodeEnv === 'development';
+const isDevelopment = appConfig.nodeEnv === 'development' || appConfig.nodeEnv === 'test';
 
 // No-op middleware for development (skip rate limiting)
 const skipRateLimit = (req: Request, res: Response, next: NextFunction) => {
@@ -51,5 +51,18 @@ export const authLimiter = createRateLimiter({
 export const apiLimiter = createRateLimiter({
   max: 100,
   windowMs: 15 * 60 * 1000, // 15 minutes
+});
+
+// AI rate limiter (Section 5 of docs/ai-era-feature-spec.md)
+// In development/test: DISABLED (no limits)
+// In production: 20 AI requests per user per hour
+export const aiLimiter = createRateLimiter({
+  max: 20,
+  windowMs: 60 * 60 * 1000, // 1 hour
+  keyGenerator: (req: any) => req.user?.id || req.ip,
+  message: {
+    success: false,
+    message: 'AI hourly quota exceeded (20 requests/hour). Please continue solving independently or try again later.',
+  },
 });
 

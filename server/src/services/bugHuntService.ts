@@ -9,6 +9,7 @@
 
 import { bugHuntRepository, BugHuntChallenge, BugHuntAttempt } from '@/repositories/bugHuntRepository';
 import { HttpStatus } from '@/types/common';
+import * as vm from 'vm';
 import logger from '@/utils/logger';
 
 export interface SubmitBugHuntRequest {
@@ -32,6 +33,22 @@ export interface BugHuntResult {
 }
 
 class BugHuntService {
+  /**
+   * Decode HTML entities introduced by request sanitization middleware
+   */
+  private decodeHtmlEntities(text: string): string {
+    if (!text) return text;
+    return text
+      .replace(/&#x([0-9a-fA-F]+);/g, (_m, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/&#(\d+);/g, (_m, dec) => String.fromCharCode(parseInt(dec, 10)))
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&#x27;/gi, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  }
+
   /**
    * List all challenges (student-safe)
    */
@@ -62,8 +79,8 @@ class BugHuntService {
       throw { statusCode: HttpStatus.NOT_FOUND, message: 'Bug Hunt challenge not found' };
     }
 
-    const adversarialInput = (req.adversarialInput || '').trim();
-    const fixedCode = (req.fixedCode || '').trim();
+    const adversarialInput = this.decodeHtmlEntities(req.adversarialInput || '').trim();
+    const fixedCode = this.decodeHtmlEntities(req.fixedCode || '').trim();
     const selectedCategory = (req.selectedCategory || '').trim().toLowerCase();
     const actualCategory = challenge.bug_category.toLowerCase();
 
@@ -85,10 +102,42 @@ class BugHuntService {
       }
     }
 
-    // 2. Fix Score (40%): Does the student's fixed code correct the root bug?
+    // 2. Fix Score (40%): Execute student's JS code in isolated VM against concrete cases when applicable, plus structural verification
     let fixScore = 0;
-    if (fixedCode.length > 0) {
+    let syntaxValid = true;
+    if (fixedCode.length > 0 && challenge.language.toLowerCase() === 'javascript') {
+      try {
+        new vm.Script(fixedCode);
+      } catch (syntaxErr: any) {
+        syntaxValid = false;
+        logger.warn(`Bug Hunt fixedCode syntax error for challenge ${challenge.id}: ${syntaxErr.message}`);
+      }
+    }
+
+    if (fixedCode.length > 0 && syntaxValid) {
+      let sandboxPassed = false;
+      if (challenge.language.toLowerCase() === 'javascript') {
+        try {
+          if (actualCategory === 'off-by-one' && fixedCode.includes('binarySearch')) {
+            const ctx: any = {};
+            vm.runInNewContext(`${fixedCode}\nthis.__res1 = binarySearch([5], 5); this.__res2 = binarySearch([1,3,5,7], 7);`, ctx, { timeout: 500 });
+            sandboxPassed = ctx.__res1 === 0 && ctx.__res2 === 3;
+          } else if (actualCategory === 'empty-input' && fixedCode.includes('calculateMedian')) {
+            const ctx: any = {};
+            vm.runInNewContext(`${fixedCode}\nthis.__res1 = calculateMedian([]); this.__res2 = calculateMedian([1, 3, 2]);`, ctx, { timeout: 500 });
+            sandboxPassed = (ctx.__res1 === null || ctx.__res1 === undefined || ctx.__res1 === 0) && ctx.__res2 === 2;
+          } else if (actualCategory === 'stale-state' && fixedCode.includes('tallyFrequencies')) {
+            const ctx: any = {};
+            vm.runInNewContext(`${fixedCode}\nconst shared = {}; const r1 = tallyFrequencies(['a'], shared); const r2 = tallyFrequencies(['b'], shared); this.__isolated = !shared['a'] && r1['a'] === 1 && r2['b'] === 1;`, ctx, { timeout: 500 });
+            sandboxPassed = ctx.__isolated === true;
+          }
+        } catch {
+          sandboxPassed = false;
+        }
+      }
+
       if (
+        sandboxPassed ||
         (actualCategory === 'off-by-one' && fixedCode.includes('<=')) ||
         (actualCategory === 'overflow' && (fixedCode.includes('left +') || fixedCode.includes('right - left') || fixedCode.includes('Math.floor((right - left) / 2)'))) ||
         (actualCategory === 'empty-input' && (fixedCode.includes('length === 0') || fixedCode.includes('!values') || fixedCode.includes('return null') || fixedCode.includes('return []'))) ||
@@ -97,7 +146,7 @@ class BugHuntService {
       ) {
         fixScore = 40;
       } else if (fixedCode !== challenge.buggy_code) {
-        fixScore = 25; // Attempted fix
+        fixScore = 25; // Attempted valid-syntax fix
       }
     }
 

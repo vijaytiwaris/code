@@ -234,7 +234,7 @@ export interface CreateProblemData {
   codeVisualizationUrl?: string;
   isPremium?: boolean;
   authorId?: string;
-  status?: 'draft' | 'published' | 'archived';
+  status?: 'draft' | 'published' | 'archived' | 'needs_review';
   isFeatured?: boolean;
 }
 
@@ -254,7 +254,7 @@ export interface UpdateProblemData {
   videoSolutionUrl?: string;
   codeVisualizationUrl?: string;
   isPremium?: boolean;
-  status?: 'draft' | 'published' | 'archived';
+  status?: 'draft' | 'published' | 'archived' | 'needs_review';
   isFeatured?: boolean;
   totalSubmissions?: number;
   totalAcceptances?: number;
@@ -268,7 +268,7 @@ export interface ProblemFilters {
   companyId?: string;
   search?: string;
   isPremium?: boolean;
-  status?: 'draft' | 'published' | 'archived';
+  status?: 'draft' | 'published' | 'archived' | 'needs_review';
   page?: number;
   limit?: number;
 }

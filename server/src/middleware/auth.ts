@@ -94,11 +94,31 @@ export const optionalAuth = async (
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.substring(7);
       const decoded = verifyToken(token);
-      
+
+      // Check new users schema first (users.users_credentials)
+      try {
+        const { usersSchemaRepository } = await import('@/repositories/usersSchemaRepository');
+        const credentials = await usersSchemaRepository.findCredentialsById(decoded.userId);
+        if (credentials) {
+          const accountInfo = await usersSchemaRepository.findAccountInfoByUserId(decoded.userId);
+          if (accountInfo && accountInfo.account_status === 'active') {
+            req.user = {
+              id: credentials.id,
+              email: credentials.email,
+              role: accountInfo.account_type,
+            };
+            next();
+            return;
+          }
+        }
+      } catch {
+        // Fallback to legacy user repository below
+      }
+
       try {
         const user = await userRepository.findById(decoded.userId);
         if (user && user.isActive) {
@@ -108,7 +128,7 @@ export const optionalAuth = async (
             role: user.role,
           };
         }
-      } catch (error) {
+      } catch {
         // User not found or invalid token, continue without authentication
       }
     }

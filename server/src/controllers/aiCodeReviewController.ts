@@ -30,7 +30,7 @@ class AICodeReviewController {
         return;
       }
 
-      const review = await aiCodeReviewService.reviewCode(code, language, problemId, submissionId);
+      const review = await aiCodeReviewService.reviewCode(code, language, problemId, submissionId, userId);
       sendSuccess(res, review, 'Code review generated successfully');
     } catch (error: any) {
       logger.error('Review code error:', error);
@@ -49,18 +49,19 @@ class AICodeReviewController {
         return;
       }
 
-      const { problemId, userCode, attemptCount } = req.body;
+      const { problemId, userCode, attemptCount, level } = req.body;
 
-      if (!problemId || !userCode) {
-        sendError(res, 'Missing required fields: problemId, userCode', HttpStatus.BAD_REQUEST);
+      if (!problemId) {
+        sendError(res, 'Missing required field: problemId', HttpStatus.BAD_REQUEST);
         return;
       }
 
       const hints = await aiCodeReviewService.generateHints(
         problemId,
-        userCode,
+        userCode || '',
         attemptCount || 1,
-        userId
+        userId,
+        level ? Number(level) : undefined
       );
       sendSuccess(res, hints, 'Hints generated successfully');
     } catch (error: any) {

@@ -7,8 +7,10 @@
 import { Router } from 'express';
 import { aiCodeReviewController } from '@/controllers/aiCodeReviewController';
 import { authenticate, optionalAuth } from '@/middleware/auth';
+import { aiLimiter } from '@/middleware/rateLimiter';
 
 const router = Router();
+router.use(aiLimiter);
 
 // POST /api/ai/ask-mentor - Socratic AI Mentor & Code Tutor (public/optional auth)
 router.post('/ask-mentor', optionalAuth, aiCodeReviewController.askMentor);
