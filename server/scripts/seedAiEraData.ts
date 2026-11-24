@@ -322,6 +322,143 @@ const BUG_HUNT_CHALLENGES = [
   return result;
 }`,
     difficulty: 'Medium',
+  },
+  {
+    title: 'Sliding Window Off-By-One Shrink Boundary',
+    description: 'Calculates longest subarray with sum <= limit, but drops an element late due to strictly greater vs >= comparison.',
+    buggy_code: `function maxWindowLength(nums, limit) {
+  let left = 0, sum = 0, best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    sum += nums[right];
+    // BUG: Uses '>' on length check and skips exact equality edge
+    while (sum > limit && left < right) {
+      sum -= nums[left++];
+    }
+    if (sum <= limit) best = Math.max(best, right - left + 1);
+  }
+  return best;
+}`,
+    language: 'JavaScript',
+    bug_category: 'off-by-one',
+    reference_failing_input: 'nums = [10], limit = 5 (single element exceeds limit, left < right stops shrinking)',
+    sample_tests: [{ input: 'nums = [1, 2, 3], limit = 3', expected: '2' }],
+    hidden_tests: [{ input: 'nums = [10], limit = 5', expected: '0' }],
+    reference_solution: `function maxWindowLength(nums, limit) {
+  let left = 0, sum = 0, best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    sum += nums[right];
+    while (sum > limit && left <= right) {
+      sum -= nums[left++];
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}`,
+    difficulty: 'Medium',
+  },
+  {
+    title: 'Queue Simulation Using Array.shift() Causing O(N^2) TLE',
+    description: 'Breadth-first level processor uses Array.shift() in every iteration causing quadratic slowdown at scale.',
+    buggy_code: `function processQueue(items) {
+  const queue = [...items];
+  let processed = 0;
+  // BUG: Array.shift() re-indexes all remaining elements in O(N) time per pop
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (cur > 0) processed++;
+  }
+  return processed;
+}`,
+    language: 'JavaScript',
+    bug_category: 'wrong-data-structure',
+    reference_failing_input: 'items = array of 100,000 positive integers',
+    sample_tests: [{ input: 'items = [1, -2, 3]', expected: '2' }],
+    hidden_tests: [{ input: 'items of length 100,000', expected: 'Completes in O(N)' }],
+    reference_solution: `function processQueue(items) {
+  let head = 0, processed = 0;
+  while (head < items.length) {
+    if (items[head++] > 0) processed++;
+  }
+  return processed;
+}`,
+    difficulty: 'Easy',
+  },
+  {
+    title: 'Prefix Sum Empty Array / Undefined Index Bug',
+    description: 'Range query helper returns NaN when given empty range or zero-length input array.',
+    buggy_code: `function rangeAverage(nums, start, end) {
+  // BUG: Missing empty-input check and invalid range guard
+  let total = 0;
+  for (let i = start; i <= end; i++) {
+    total += nums[i];
+  }
+  return total / (end - start + 1);
+}`,
+    language: 'JavaScript',
+    bug_category: 'empty-input',
+    reference_failing_input: 'nums = [], start = 0, end = 0 (produces NaN)',
+    sample_tests: [{ input: 'nums = [2, 4, 6], start = 0, end = 2', expected: '4' }],
+    hidden_tests: [{ input: 'nums = [], start = 0, end = 0', expected: 'null' }],
+    reference_solution: `function rangeAverage(nums, start, end) {
+  if (!nums || nums.length === 0 || start > end) return null;
+  let total = 0;
+  for (let i = Math.max(0, start); i <= Math.min(nums.length - 1, end); i++) {
+    total += nums[i];
+  }
+  return total / (end - start + 1);
+}`,
+    difficulty: 'Easy',
+  },
+  {
+    title: 'Factorial Accumulator 32-Bit / Precision Overflow',
+    description: 'Computes modular factorial but multiplies first before taking modulo, causing precision loss.',
+    buggy_code: `function modFactorial(n, mod = 1000000007) {
+  let res = 1;
+  for (let i = 2; i <= n; i++) {
+    // BUG: Multiplies without intermediate modulo -> overflows safe integer precision
+    res = res * i;
+  }
+  return res % mod;
+}`,
+    language: 'JavaScript',
+    bug_category: 'overflow',
+    reference_failing_input: 'n = 25 (25! exceeds Number.MAX_SAFE_INTEGER before modulo)',
+    sample_tests: [{ input: 'n = 5', expected: '120' }],
+    hidden_tests: [{ input: 'n = 25', expected: '528791446' }],
+    reference_solution: `function modFactorial(n, mod = 1000000007) {
+  let res = 1;
+  for (let i = 2; i <= n; i++) {
+    res = (res * i) % mod;
+  }
+  return res;
+}`,
+    difficulty: 'Medium',
+  },
+  {
+    title: 'Shared Mutable Cache Leaking Across Calls',
+    description: 'Memoized Fibonacci helper defines its cache outside reset scope with stale hits when modulus changes.',
+    buggy_code: `const sharedCache = {};
+function fibWithMod(n, mod) {
+  // BUG: Shared cache keys only by n, ignoring mod changes across calls (stale state)
+  if (n <= 1) return n;
+  if (sharedCache[n] !== undefined) return sharedCache[n];
+  sharedCache[n] = (fibWithMod(n - 1, mod) + fibWithMod(n - 2, mod)) % mod;
+  return sharedCache[n];
+}`,
+    language: 'JavaScript',
+    bug_category: 'stale-state',
+    reference_failing_input: 'fibWithMod(10, 100) followed by fibWithMod(10, 7) returns stale 55 instead of 6',
+    sample_tests: [{ input: 'n = 10, mod = 100', expected: '55' }],
+    hidden_tests: [{ input: 'fibWithMod(10, 7) after mod 100', expected: '6' }],
+    reference_solution: `function fibWithMod(n, mod, cache = {}) {
+  const result = { ...cache };
+  if (n <= 1) return n % mod;
+  const key = n + ':' + mod;
+  if (result[key] !== undefined) return result[key];
+  result[key] = (fibWithMod(n - 1, mod, result) + fibWithMod(n - 2, mod, result)) % mod;
+  return result[key];
+}`,
+    difficulty: 'Hard',
   }
 ];
 

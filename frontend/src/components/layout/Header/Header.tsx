@@ -128,6 +128,7 @@ const Header: React.FC = () => {
                 <Link to={getDashboardRoute()} className="header-link">Dashboard</Link>
                 <Link to={ROUTES.PROBLEMS} className="header-link">Problems</Link>
                 <Link to={ROUTES.BUG_HUNT} className="header-link" style={{ color: '#6366f1', fontWeight: 600 }}>🎯 Bug Hunt</Link>
+                <Link to={ROUTES.PRACTICE_ANALYTICS} className="header-link">📊 Analytics</Link>
                 <Link to={ROUTES.DISCOVERY} className="header-link">Discover</Link>
                 <Link to={ROUTES.CONTESTS} className="header-link">Contests</Link>
                 <Link to={ROUTES.SUBMISSIONS} className="header-link">Submissions</Link>
@@ -183,6 +184,9 @@ const Header: React.FC = () => {
                 </Link>
                 <Link to={ROUTES.BUG_HUNT} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">🎯</span> Bug Hunt
+                </Link>
+                <Link to={ROUTES.PRACTICE_ANALYTICS} className="mobile-link" onClick={handleLinkClick}>
+                  <span className="mobile-link-icon">📊</span> Process Analytics
                 </Link>
                 <Link to={ROUTES.DISCOVERY} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">🔍</span> Discover

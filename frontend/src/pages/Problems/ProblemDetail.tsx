@@ -907,6 +907,13 @@ const ProblemDetail: React.FC = () => {
                     problemId={problem.id}
                     currentCode={code}
                     language={language}
+                    acceptedSubmissionId={
+                      submissions.find((s) => s.submissionStatus === 'accepted')?.id ||
+                      (currentSubmission?.submissionStatus === 'accepted' ? currentSubmission.id : undefined)
+                    }
+                    failedAttemptsCount={
+                      submissions.filter((s) => s.submissionStatus !== 'accepted').length
+                    }
                     onExplainPassed={() => setIsExplainUnlocked(true)}
                   />
                 </div>

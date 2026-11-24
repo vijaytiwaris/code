@@ -25,6 +25,8 @@ interface AITutorProps {
   problemId?: string;
   currentCode: string;
   language: string;
+  acceptedSubmissionId?: string;
+  failedAttemptsCount?: number;
   onExplainPassed?: () => void;
 }
 
@@ -48,9 +50,11 @@ export const AITutor: React.FC<AITutorProps> = ({
   problemId,
   currentCode,
   language,
+  acceptedSubmissionId,
+  failedAttemptsCount = 0,
   onExplainPassed,
 }) => {
-  const [activeTab, setActiveTab] = useState<'mentor' | 'ladder' | 'explain' | 'complexity' | 'interview'>('mentor');
+  const [activeTab, setActiveTab] = useState<'mentor' | 'ladder' | 'explain' | 'complexity' | 'adversarial' | 'interview'>('mentor');
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
@@ -83,6 +87,116 @@ export const AITutor: React.FC<AITutorProps> = ({
   // F7: Interview Simulation State
   const [interviewStyle, setInterviewStyle] = useState<'friendly' | 'strict' | 'rapid-fire'>('friendly');
   const [interviewResult, setInterviewResult] = useState<any>(null);
+
+  // F5: Adversarial Tests State
+  const [advInput, setAdvInput] = useState('');
+  const [advResults, setAdvResults] = useState<Array<{ input: string; isValuable: boolean; passedCorrectSolution: boolean; message: string }>>([]);
+
+  // F3: Gated Post-Accept Review handler
+  const handlePostAcceptReview = async () => {
+    if (!problemId || isLoading) return;
+    if (!acceptedSubmissionId) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          sender: 'ai',
+          title: '🔒 Post-Accept Review Locked (F3)',
+          content:
+            'Post-accept 5-dimension AI code review only unlocks after you achieve an **Accepted** submission for this problem. Submit a passing solution first!',
+          provider: 'heuristic-engine',
+          timestamp: new Date(),
+        },
+      ]);
+      return;
+    }
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        sender: 'user',
+        content: 'Run 5-Dimension Post-Accept AI Code Review',
+        mode: 'review',
+        timestamp: new Date(),
+      },
+    ]);
+    setIsLoading(true);
+    try {
+      const res = await aiService.reviewCode(currentCode, language, problemId, acceptedSubmissionId);
+      if (res.success && res.data) {
+        const rev = res.data;
+        const suggestionsMd = (rev.suggestions || [])
+          .map((s: any, idx: number) => `${idx + 1}. **${s.message}:** ${s.suggestion}`)
+          .join('\n');
+        const content = `**5-Dimension Scores:**\n- Quality: \`${rev.codeQualityScore}/100\` | Performance: \`${rev.performanceScore}/100\` | Readability: \`${rev.readabilityScore}/100\` | Best Practices: \`${rev.bestPracticesScore}/100\`\n\n**Socratic Improvements (No Code Rewrites):**\n${suggestionsMd || 'Great job — clean and idiomatic!'}`;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            sender: 'ai',
+            title: `✅ Post-Accept Code Review: ${problemTitle}`,
+            content,
+            mode: 'review',
+            provider: 'heuristic-engine',
+            complexity: {
+              time: rev.timeComplexity || 'O(N)',
+              space: rev.spaceComplexity || 'O(N)',
+            },
+            timestamp: new Date(),
+          },
+        ]);
+      }
+    } catch (err: any) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          sender: 'ai',
+          title: '🔒 Review Blocked',
+          content: err?.message || 'Submission must be Accepted before post-accept review unlocks.',
+          provider: 'heuristic-engine',
+          timestamp: new Date(),
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // F5: Submit Adversarial Test
+  const handleAdversarialSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!problemId || !advInput.trim() || isLoading || advResults.length >= 20) return;
+    setIsLoading(true);
+    try {
+      const res = await aiService.submitAdversarialTest(problemId, advInput.trim());
+      if (res.data) {
+        setAdvResults((prev) => [
+          {
+            input: advInput.trim(),
+            isValuable: Boolean(res.data.isValuable),
+            passedCorrectSolution: Boolean(res.data.passedCorrectSolution),
+            message: res.data.message || 'Evaluated',
+          },
+          ...prev,
+        ]);
+        setAdvInput('');
+      }
+    } catch (err: any) {
+      setAdvResults((prev) => [
+        {
+          input: advInput.trim(),
+          isValuable: false,
+          passedCorrectSolution: false,
+          message: err?.message || 'Evaluation error',
+        },
+        ...prev,
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   // Ask Mentor handler
   const handleAsk = async (mode: MentorMode, customPrompt?: string) => {
@@ -292,12 +406,51 @@ export const AITutor: React.FC<AITutorProps> = ({
           ⚡ Empirical Big-O
         </button>
         <button
+          className={`ai-sub-tab ${activeTab === 'adversarial' ? 'active' : ''}`}
+          onClick={() => setActiveTab('adversarial')}
+        >
+          🛡️ Adversarial Tests
+        </button>
+        <button
           className={`ai-sub-tab ${activeTab === 'interview' ? 'active' : ''}`}
           onClick={() => setActiveTab('interview')}
         >
           🎙️ Mock Interview
         </button>
       </div>
+
+      {failedAttemptsCount >= 3 && (
+        <div
+          style={{
+            background: '#fffbeb',
+            borderBottom: '1px solid #fde68a',
+            padding: '8px 14px',
+            fontSize: '12px',
+            color: '#92400e',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <span>💡 Stuck after {failedAttemptsCount} failed attempts? Try the next Socratic Hint tier!</span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ladder')}
+            style={{
+              border: '1px solid #f59e0b',
+              background: '#ffffff',
+              color: '#b45309',
+              borderRadius: '4px',
+              padding: '2px 8px',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Open Hint Ladder
+          </button>
+        </div>
+      )}
 
       {/* VIEW 1: Socratic Mentor (Chat & Quick Pills) */}
       {activeTab === 'mentor' && (
@@ -306,8 +459,13 @@ export const AITutor: React.FC<AITutorProps> = ({
             <button className="ai-pill-btn hint-pill" onClick={() => handleAsk('hint')} disabled={isLoading}>
               💡 Socratic Hint
             </button>
-            <button className="ai-pill-btn review-pill" onClick={() => handleAsk('review')} disabled={isLoading}>
-              🔍 Post-Accept Review
+            <button
+              className="ai-pill-btn review-pill"
+              onClick={handlePostAcceptReview}
+              disabled={isLoading}
+              title={acceptedSubmissionId ? 'Run F3 5-dimension review on Accepted submission' : 'Unlocks after an Accepted submission'}
+            >
+              {acceptedSubmissionId ? '🔍 Post-Accept Review' : '🔒 Post-Accept Review'}
             </button>
             <button className="ai-pill-btn complexity-pill" onClick={() => handleAsk('complexity')} disabled={isLoading}>
               ⚡ Complexity
@@ -591,7 +749,61 @@ export const AITutor: React.FC<AITutorProps> = ({
         </div>
       )}
 
-      {/* VIEW 5: F7 Interview Simulation */}
+      {/* VIEW 5: F5 Adversarial Test Writing */}
+      {activeTab === 'adversarial' && (
+        <div className="explain-mode-view">
+          <div className="explain-header">
+            <h3>🛡️ Adversarial Test Writing (F5)</h3>
+            <p>
+              Craft boundary inputs (up to 20 per problem) that pass valid reference solutions while breaking faulty naive code.
+            </p>
+          </div>
+
+          <form onSubmit={handleAdversarialSubmit} className="explain-form">
+            <div className="form-group">
+              <label>Adversarial Test Input ({advResults.length}/20 submitted):</label>
+              <textarea
+                className="explain-textarea"
+                rows={3}
+                placeholder="e.g. Empty array, duplicate values, or max integer overflow boundary..."
+                value={advInput}
+                onChange={(e) => setAdvInput(e.target.value)}
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              className="explain-submit-btn"
+              disabled={isLoading || !advInput.trim() || advResults.length >= 20}
+            >
+              {isLoading ? 'Running Reference Suite...' : '🧪 Validate Adversarial Test'}
+            </button>
+          </form>
+
+          {advResults.length > 0 && (
+            <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {advResults.map((item, idx) => (
+                <div
+                  key={idx}
+                  className={`explain-result-card ${item.passedCorrectSolution ? 'passed' : 'needs-work'}`}
+                  style={{ marginTop: 0 }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', fontWeight: 700 }}>
+                    <span>{item.isValuable ? '✅ Valuable Adversarial Test' : '⚠️ Rejected Invalid Test'}</span>
+                    <span>{item.passedCorrectSolution ? 'Passes Optimal' : 'Fails Reference'}</span>
+                  </div>
+                  <div style={{ fontSize: '12px', fontFamily: 'monospace', margin: '6px 0', color: '#334155' }}>
+                    Input: {item.input}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#475569' }}>{item.message}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* VIEW 6: F7 Interview Simulation */}
       {activeTab === 'interview' && (
         <div className="interview-sim-view">
           <div className="interview-header">

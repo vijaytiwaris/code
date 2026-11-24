@@ -49,6 +49,7 @@ import { RecommendedProblems } from '@/pages/Recommendations';
 import { StudyPlan } from '@/pages/StudyPlan';
 import { CompanyList, CompanyDetail } from '@/pages/Companies';
 import { BugHuntPage } from '@/pages/BugHunt';
+import { PracticeAnalyticsPage } from '@/pages/PracticeAnalytics';
 import { Resources as InterviewResources } from '@/pages/InterviewResources';
 
 // Components
@@ -88,6 +89,14 @@ const App: React.FC = () => {
                 
                 {/* Public information pages */}
                 <Route path={ROUTES.BUG_HUNT} element={<BugHuntPage />} />
+                <Route
+                  path={ROUTES.PRACTICE_ANALYTICS}
+                  element={
+                    <ProtectedRoute>
+                      <PracticeAnalyticsPage />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path={ROUTES.RESOURCES} element={<Resources />} />
                 <Route path={ROUTES.ABOUT_US} element={<AboutUs />} />
                 <Route path={ROUTES.CONTACT} element={<Contact />} />
