@@ -1,4 +1,4 @@
-# AI Content Pipeline
+ # AI Content Pipeline
 
 Status: Draft v1
 Companion docs: `docs/ai-era-feature-spec.md` (features), `ai_era_project.md` (vision), `project.md` (roadmap)

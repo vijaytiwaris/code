@@ -2,25 +2,42 @@
 
 /**
  * Dynamic API Base URL resolution:
- * 1. If explicit REACT_APP_API_URL is set at build time, use it.
- * 2. In browser environments:
- *    - If hostname is localhost or 127.0.0.1 (local development), point to local backend (http://localhost:4016).
- *    - On live domains (e.g. crm.presently.in or custom domains), return '' (empty string / relative path).
+ * 1. In browser environments:
+ *    - If hostname is localhost or 127.0.0.1 (local development), point to local backend (http://localhost:4016 or REACT_APP_API_URL).
+ *    - On live domains (e.g. code.presentlytech.in, crm.presently.in, or any custom domain):
+ *      NEVER use a localhost URL under any circumstances (prevents Chrome loopback/PNA CORS blocks).
+ *      Only use REACT_APP_API_URL if it is an explicit remote URL and does not contain localhost or 127.0.0.1.
+ *      Otherwise, return '' (empty string / relative path).
  *      All requests will go to https://<current-domain>/api/..., which the Nginx
  *      reverse proxy inside the frontend container forwards to the backend container without CORS issues.
+ * 2. In non-browser / build environments:
+ *    - If REACT_APP_API_URL contains localhost, return '' to prevent baking loopback into production bundles.
+ *    - Otherwise return REACT_APP_API_URL || ''.
  */
 const getBaseUrl = (): string => {
-  if (process.env.REACT_APP_API_URL) {
-    return process.env.REACT_APP_API_URL;
-  }
   if (typeof window !== 'undefined' && window.location) {
     const hostname = window.location.hostname;
+    // Local development in browser
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      return 'http://localhost:4016';
+      return process.env.REACT_APP_API_URL || 'http://localhost:4016';
     }
+
+    // Live domain (production / staging)
+    const envUrl = process.env.REACT_APP_API_URL;
+    if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+      return envUrl.replace(/\/$/, '');
+    }
+
+    // On any remote domain, default to same-origin relative URLs (/api/...)
     return '';
   }
-  return '';
+
+  // Non-browser / SSR fallback
+  const fallback = process.env.REACT_APP_API_URL || '';
+  if (fallback.includes('localhost') || fallback.includes('127.0.0.1')) {
+    return '';
+  }
+  return fallback.replace(/\/$/, '');
 };
 
 export const API_CONFIG = {

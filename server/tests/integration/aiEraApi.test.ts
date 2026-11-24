@@ -68,7 +68,7 @@ describe('AI-Era & Content Pipeline Integration API Tests', () => {
   });
 
   it('F8: GET /api/problems includes seeded real-world engineering problems & mapped AI fields', async () => {
-    const res = await request(app).get('/api/problems?limit=50');
+    const res = await request(app).get('/api/problems?limit=100');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.data)).toBe(true);
