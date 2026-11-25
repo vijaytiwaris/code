@@ -16,8 +16,8 @@ FROM node:22-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
-# Install curl for container healthcheck
-RUN apk add --no-cache curl
+# Install curl for container healthcheck and python3 for runtime fallback
+RUN apk add --no-cache curl python3
 
 COPY package*.json ./
 COPY --from=builder /app/node_modules ./node_modules

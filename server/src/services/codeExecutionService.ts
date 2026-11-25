@@ -1,27 +1,31 @@
 /**
  * Code Execution Service
  * 
- * Handles code execution in sandboxed environments
- * Uses Docker containers for isolation and security
- * 
- * NOTE: Full Docker integration requires Docker daemon running
- * For development, a simplified execution can be used
+ * Handles code execution in isolated sandboxed environments:
+ * 1. Dedicated Sandbox Microservice Container (`SANDBOX_URL`, e.g. http://sandbox:4017)
+ * 2. Ephemeral Per-Run Docker Container (`EXECUTION_MODE=docker`)
+ * 3. Local hardened child_process fallback (development only, stripped env)
  */
 
 import { ExecutionResult, TestExecutionResult, TestCase, SupportedLanguage } from '@/types/submissions';
 import logger from '@/utils/logger';
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { spawn } from 'child_process';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import * as os from 'os';
-
-const execAsync = promisify(exec);
 
 interface ExecutionConfig {
   timeLimit: number; // milliseconds
   memoryLimit: number; // KB
   cpuLimit?: number; // percentage
+}
+
+interface RawExecutionResult {
+  success: boolean;
+  output?: string;
+  error?: string;
+  executionTime?: number;
+  memoryUsed?: number;
 }
 
 class CodeExecutionService {
@@ -34,9 +38,11 @@ class CodeExecutionService {
    */
   async initialize(): Promise<void> {
     try {
-      // Create temp directory if it doesn't exist
       await fs.mkdir(this.TEMP_DIR, { recursive: true });
-      logger.info('Code execution service initialized');
+      logger.info('Code execution service initialized', {
+        executionMode: process.env.EXECUTION_MODE || (process.env.SANDBOX_URL ? 'sandbox' : 'local'),
+        sandboxUrl: process.env.SANDBOX_URL || 'not-set',
+      });
     } catch (error: any) {
       logger.error('Failed to initialize code execution service:', error);
       throw new Error('Failed to initialize code execution service');
@@ -48,18 +54,15 @@ class CodeExecutionService {
    */
   private decodeHtmlEntities(text: string): string {
     if (!text) return text;
-    
-    // Use a more comprehensive approach
-    // First, decode numeric entities (hex and decimal)
-    let decoded = text.replace(/&#x([0-9a-fA-F]+);/g, (match, hex) => {
+
+    let decoded = text.replace(/&#x([0-9a-fA-F]+);/g, (_match, hex) => {
       return String.fromCharCode(parseInt(hex, 16));
     });
-    
-    decoded = decoded.replace(/&#(\d+);/g, (match, dec) => {
+
+    decoded = decoded.replace(/&#(\d+);/g, (_match, dec) => {
       return String.fromCharCode(parseInt(dec, 10));
     });
-    
-    // Then decode named entities
+
     const namedEntities: Record<string, string> = {
       '&quot;': '"',
       '&apos;': "'",
@@ -68,25 +71,20 @@ class CodeExecutionService {
       '&amp;': '&',
       '&nbsp;': ' ',
     };
-    
+
     for (const [entity, char] of Object.entries(namedEntities)) {
       decoded = decoded.replace(new RegExp(entity.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), char);
     }
-    
+
     return decoded;
   }
 
   /**
-   * Execute code with input
-   * 
-   * @param code - Source code to execute
-   * @param language - Programming language
-   * @param input - Input data
-   * @param config - Execution configuration
+   * Execute code with input using the configured isolation mode
    */
   async executeCode(
     code: string,
-    language: SupportedLanguage,
+    language: SupportedLanguage | string,
     input: string = '',
     config?: ExecutionConfig
   ): Promise<ExecutionResult> {
@@ -94,13 +92,23 @@ class CodeExecutionService {
     const memoryLimit = config?.memoryLimit || this.DEFAULT_MEMORY_LIMIT;
 
     try {
-      // Decode HTML entities in code and input
       const decodedCode = this.decodeHtmlEntities(code);
       const decodedInput = this.decodeHtmlEntities(input);
+      const mode = (process.env.EXECUTION_MODE || '').toLowerCase();
+      const sandboxUrl = process.env.SANDBOX_URL;
 
-      // For now, use simplified execution
-      // In production, this should use Docker containers
-      const result = await this.executeCodeSimplified(decodedCode, language, decodedInput, timeLimit);
+      let result: RawExecutionResult;
+
+      if (mode === 'docker') {
+        return await this.executeCodeInDocker(decodedCode, language as SupportedLanguage, decodedInput, {
+          timeLimit,
+          memoryLimit,
+        });
+      } else if (sandboxUrl && mode !== 'local') {
+        result = await this.executeCodeInSandbox(sandboxUrl, decodedCode, language, decodedInput, timeLimit);
+      } else {
+        result = await this.executeCodeSimplified(decodedCode, language, decodedInput, timeLimit);
+      }
 
       return {
         success: result.success,
@@ -141,7 +149,7 @@ class CodeExecutionService {
           memoryLimit,
         });
 
-        const passed = result.success && 
+        const passed = result.success &&
           result.output?.trim() === testCase.expectedOutput.trim();
 
         results.push({
@@ -168,136 +176,196 @@ class CodeExecutionService {
   }
 
   /**
-   * Simplified code execution (for development)
-   * In production, this should use Docker containers
+   * Execute code inside the isolated `sandbox` microservice container
+   */
+  private async executeCodeInSandbox(
+    sandboxUrl: string,
+    code: string,
+    language: string,
+    input: string,
+    timeLimit: number
+  ): Promise<RawExecutionResult> {
+    const controller = new AbortController();
+    const requestTimeout = setTimeout(() => controller.abort(), Math.min(timeLimit + 5000, 15000));
+
+    try {
+      const endpoint = `${sandboxUrl.replace(/\/$/, '')}/execute`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, language, input, timeLimit }),
+        signal: controller.signal,
+      });
+
+      const data = await response.json() as RawExecutionResult;
+      return {
+        success: Boolean(data.success),
+        output: data.output,
+        error: data.error,
+        executionTime: data.executionTime || 0,
+        memoryUsed: data.memoryUsed || 0,
+      };
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        return { success: false, error: 'Time limit exceeded', executionTime: timeLimit };
+      }
+      logger.warn('Sandbox service unreachable, falling back to local execution:', error.message);
+      return await this.executeCodeSimplified(code, language, input, timeLimit);
+    } finally {
+      clearTimeout(requestTimeout);
+    }
+  }
+
+  /**
+   * Run a command with stripped environment variables and strict timeout
+   */
+  private spawnSandboxed(
+    command: string,
+    args: string[],
+    input: string,
+    timeLimit: number,
+    cwd: string
+  ): Promise<RawExecutionResult> {
+    return new Promise((resolve) => {
+      const startTime = Date.now();
+      let stdout = '';
+      let stderr = '';
+      let timedOut = false;
+      let settled = false;
+      const maxOutput = 1024 * 1024;
+
+      const child = spawn(command, args, {
+        cwd,
+        env: {
+          PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin',
+          PYTHONDONTWRITEBYTECODE: '1',
+        },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill('SIGKILL');
+      }, timeLimit);
+
+      if (input) {
+        child.stdin.write(input);
+      }
+      child.stdin.end();
+
+      child.stdout.on('data', (chunk) => {
+        if (stdout.length + chunk.length <= maxOutput) {
+          stdout += chunk.toString('utf8');
+        }
+      });
+
+      child.stderr.on('data', (chunk) => {
+        if (stderr.length + chunk.length <= maxOutput) {
+          stderr += chunk.toString('utf8');
+        }
+      });
+
+      child.on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({
+          success: false,
+          error: err.message || 'Execution failed',
+          executionTime: Date.now() - startTime,
+        });
+      });
+
+      child.on('close', (exitCode) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        const executionTime = Date.now() - startTime;
+
+        if (timedOut) {
+          return resolve({
+            success: false,
+            output: stdout.trim(),
+            error: 'Time limit exceeded',
+            executionTime,
+          });
+        }
+
+        if (exitCode !== 0) {
+          return resolve({
+            success: false,
+            output: stdout.trim(),
+            error: stderr.trim() || `Process exited with code ${exitCode}`,
+            executionTime,
+          });
+        }
+
+        resolve({
+          success: true,
+          output: stdout.trim(),
+          error: stderr.trim() || undefined,
+          executionTime,
+        });
+      });
+    });
+  }
+
+  /**
+   * Local hardened execution (used for development or when Docker sandbox is not running)
    */
   private async executeCodeSimplified(
     code: string,
-    language: SupportedLanguage,
+    language: string,
     input: string,
     timeLimit: number
-  ): Promise<{
-    success: boolean;
-    output?: string;
-    error?: string;
-    executionTime?: number;
-    memoryUsed?: number;
-  }> {
-    const startTime = Date.now();
-    const tempFile = path.join(this.TEMP_DIR, `exec_${Date.now()}_${Math.random().toString(36).substring(7)}`);
+  ): Promise<RawExecutionResult> {
+    const runDir = path.join(this.TEMP_DIR, `exec_${Date.now()}_${Math.random().toString(36).substring(7)}`);
+    await fs.mkdir(runDir, { recursive: true });
 
     try {
-      let command: string;
-      let fileExtension: string;
+      const lang = language.trim().toLowerCase();
 
-      switch (language) {
-        case 'Python':
-          fileExtension = '.py';
-          command = `python3 ${tempFile}${fileExtension}`;
-          break;
-        case 'JavaScript':
-          fileExtension = '.js';
-          command = `node ${tempFile}${fileExtension}`;
-          break;
-        case 'Java':
-          fileExtension = '.java';
-          // Java execution is more complex, would need compilation
-          throw new Error('Java execution not yet implemented');
-        case 'C++':
-          fileExtension = '.cpp';
-          // C++ execution requires compilation
-          throw new Error('C++ execution not yet implemented');
-        case 'Go':
-          fileExtension = '.go';
-          throw new Error('Go execution not yet implemented');
-        case 'Rust':
-          fileExtension = '.rs';
-          throw new Error('Rust execution not yet implemented');
-        case 'C#':
-          fileExtension = '.cs';
-          throw new Error('C# execution not yet implemented');
-        default:
-          throw new Error(`Unsupported language: ${language}`);
+      if (lang === 'python' || lang === 'python3' || lang === 'py') {
+        const filePath = path.join(runDir, 'main.py');
+        await fs.writeFile(filePath, code, 'utf8');
+        const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
+        return await this.spawnSandboxed(pythonCmd, [filePath], input, timeLimit, runDir);
       }
 
-      // Write code to temp file
-      await fs.writeFile(`${tempFile}${fileExtension}`, code, 'utf8');
+      if (lang === 'javascript' || lang === 'js' || lang === 'node') {
+        const filePath = path.join(runDir, 'main.js');
+        await fs.writeFile(filePath, code, 'utf8');
+        return await this.spawnSandboxed('node', ['--max-old-space-size=128', filePath], input, timeLimit, runDir);
+      }
 
-      // Write input to temp file
-      const inputFile = `${tempFile}.input`;
-      await fs.writeFile(inputFile, input, 'utf8');
-
-      // Execute with timeout
-      const { stdout, stderr } = await execAsync(
-        `${command} < ${inputFile}`,
-        {
-          timeout: timeLimit,
-          maxBuffer: 1024 * 1024, // 1MB
+      if (lang === 'c++' || lang === 'cpp') {
+        const srcPath = path.join(runDir, 'main.cpp');
+        const binPath = path.join(runDir, process.platform === 'win32' ? 'main.exe' : 'main');
+        await fs.writeFile(srcPath, code, 'utf8');
+        const compileRes = await this.spawnSandboxed('g++', ['-O2', '-std=c++17', srcPath, '-o', binPath], '', 8000, runDir);
+        if (!compileRes.success) {
+          return {
+            success: false,
+            error: `Compilation Error: ${compileRes.error || 'Failed to compile C++'}`,
+            executionTime: compileRes.executionTime,
+          };
         }
-      );
-
-      const executionTime = Date.now() - startTime;
-
-      // Clean up temp files
-      await this.cleanupTempFiles(tempFile, fileExtension, inputFile);
-
-      return {
-        success: !stderr,
-        output: stdout.trim(),
-        error: stderr || undefined,
-        executionTime,
-        memoryUsed: 0, // Would need proper memory tracking
-      };
-    } catch (error: any) {
-      // Clean up temp files
-      await this.cleanupTempFiles(tempFile, '', '').catch(() => {});
-
-      const executionTime = Date.now() - startTime;
-
-      if (error.code === 'ETIMEDOUT' || error.signal === 'SIGTERM') {
-        return {
-          success: false,
-          error: 'Time limit exceeded',
-          executionTime,
-        };
+        return await this.spawnSandboxed(binPath, [], input, timeLimit, runDir);
       }
 
       return {
         success: false,
-        error: error.message || 'Execution failed',
-        executionTime,
+        error: `Unsupported language: ${language}`,
+        executionTime: 0,
       };
+    } finally {
+      await fs.rm(runDir, { recursive: true, force: true }).catch(() => {});
     }
   }
 
   /**
-   * Clean up temporary files
-   */
-  private async cleanupTempFiles(baseFile: string, extension: string, inputFile: string): Promise<void> {
-    try {
-      const files = [
-        `${baseFile}${extension}`,
-        inputFile,
-        `${baseFile}.class`, // Java
-        `${baseFile}.exe`, // Compiled executables
-      ];
-
-      for (const file of files) {
-        try {
-          await fs.unlink(file);
-        } catch {
-          // File might not exist, ignore
-        }
-      }
-    } catch (error) {
-      logger.warn('Failed to cleanup temp files:', error);
-    }
-  }
-
-  /**
-   * Execute code in Docker container (for production)
-   * 
-   * NOTE: This requires Docker daemon and proper setup
+   * Execute code inside an ephemeral per-run Docker container (`EXECUTION_MODE=docker`)
+   * Requires Docker CLI + `/var/run/docker.sock` mounted.
    */
   private async executeCodeInDocker(
     code: string,
@@ -305,15 +373,49 @@ class CodeExecutionService {
     input: string,
     config: ExecutionConfig
   ): Promise<ExecutionResult> {
-    // TODO: Implement Docker-based execution
-    // This would involve:
-    // 1. Creating a Docker container with the language runtime
-    // 2. Copying code into the container
-    // 3. Executing with resource limits
-    // 4. Capturing output and errors
-    // 5. Cleaning up the container
+    const lang = String(language).trim().toLowerCase();
+    const memoryMb = Math.max(64, Math.floor((config.memoryLimit || this.DEFAULT_MEMORY_LIMIT) / 1024));
+    const timeLimit = config.timeLimit || this.DEFAULT_TIME_LIMIT;
 
-    throw new Error('Docker execution not yet implemented');
+    let image: string;
+    let cmd: string[];
+
+    if (lang === 'python' || lang === 'python3' || lang === 'py') {
+      image = 'python:3.11-alpine';
+      cmd = ['python3', '-c', code];
+    } else if (lang === 'javascript' || lang === 'js' || lang === 'node') {
+      image = 'node:22-alpine';
+      cmd = ['node', '-e', code];
+    } else {
+      return {
+        success: false,
+        error: `Docker ephemeral mode currently supports Python and JavaScript (got: ${language})`,
+        status: 'error',
+      };
+    }
+
+    const dockerArgs = [
+      'run', '--rm', '-i',
+      '--network', 'none',
+      '--memory', `${memoryMb}m`,
+      '--cpus', '0.5',
+      '--pids-limit', '64',
+      '--read-only',
+      '--cap-drop', 'ALL',
+      '--security-opt', 'no-new-privileges',
+      image,
+      ...cmd,
+    ];
+
+    const res = await this.spawnSandboxed('docker', dockerArgs, input, timeLimit + 2000, this.TEMP_DIR);
+    return {
+      success: res.success,
+      output: res.output,
+      error: res.error,
+      executionTime: res.executionTime,
+      memoryUsed: 0,
+      status: res.success ? 'passed' : (res.error ? 'error' : 'failed'),
+    };
   }
 }
 
@@ -323,6 +425,3 @@ export const codeExecutionService = new CodeExecutionService();
 codeExecutionService.initialize().catch((error) => {
   logger.error('Failed to initialize code execution service:', error);
 });
-
-
-
