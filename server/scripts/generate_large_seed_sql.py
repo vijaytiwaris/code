@@ -1455,95 +1455,21 @@ def main():
     # Gather data
     lines = get_header()
 
-    problems = generate_problems()
+    from catalog_data import (
+        cat1_arrays, cat2_two_pointers, cat3_stack, cat4_binary_search,
+        cat5_linked_list, cat6_trees, cat7_graphs, cat8_dp, cat9_greedy, cat10_systems
+    )
+
+    problems = []
+    for mod in [
+        cat1_arrays, cat2_two_pointers, cat3_stack, cat4_binary_search,
+        cat5_linked_list, cat6_trees, cat7_graphs, cat8_dp, cat9_greedy, cat10_systems
+    ]:
+        problems.extend(mod.get_problems())
+
     challenges = generate_bug_hunt_challenges()
 
-    # Expand problems programmatically to 50 problems by generating variations of classic algorithmic patterns
-    patterns = [
-        ("Reverse Linked List", "linked-lists", "11111111-0000-0000-0000-000000000005", "Easy", "reverse-linked-list", "Reverse a singly linked list in-place."),
-        ("Merge Two Sorted Lists", "linked-lists", "11111111-0000-0000-0000-000000000005", "Easy", "merge-two-sorted-lists", "Merge two sorted linked lists into one sorted list."),
-        ("Linked List Cycle", "linked-lists", "11111111-0000-0000-0000-000000000005", "Easy", "linked-list-cycle", "Detect whether a linked list contains a cycle using Floyd's Tortoise and Hare."),
-        ("Remove Nth Node From End of List", "linked-lists", "11111111-0000-0000-0000-000000000005", "Medium", "remove-nth-node-from-end-of-list", "Remove the n-th node from the end of the list and return its head."),
-        ("Invert Binary Tree", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Easy", "invert-binary-tree", "Invert a binary tree in-place."),
-        ("Maximum Depth of Binary Tree", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Easy", "maximum-depth-of-binary-tree", "Find the maximum depth of a binary tree."),
-        ("Same Tree", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Easy", "same-tree", "Given the roots of two binary trees, check if they are the same."),
-        ("Binary Tree Level Order Traversal", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Medium", "binary-tree-level-order-traversal", "Return the level order traversal of a binary tree's values."),
-        ("Validate Binary Search Tree", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Medium", "validate-binary-search-tree", "Determine if a binary tree is a valid binary search tree."),
-        ("Lowest Common Ancestor of a BST", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Medium", "lowest-common-ancestor-of-a-bst", "Find the lowest common ancestor of two given nodes in a BST."),
-        ("Number of Islands", "graphs", "11111111-0000-0000-0000-000000000007", "Medium", "number-of-islands", "Given an m x n 2D binary grid, return the number of islands."),
-        ("Clone Graph", "graphs", "11111111-0000-0000-0000-000000000007", "Medium", "clone-graph", "Return a deep copy of a connected undirected graph."),
-        ("Course Schedule", "graphs", "11111111-0000-0000-0000-000000000007", "Medium", "course-schedule", "Determine if you can finish all courses given prerequisite dependencies (Topological Sort)."),
-        ("Pacific Atlantic Water Flow", "graphs", "11111111-0000-0000-0000-000000000007", "Medium", "pacific-atlantic-water-flow", "Find all grid coordinates where water can flow to both Pacific and Atlantic oceans."),
-        ("Climbing Stairs", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Easy", "climbing-stairs", "You are climbing a staircase. It takes n steps to reach the top. How many distinct ways can you climb?"),
-        ("Coin Change", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Medium", "coin-change", "Find the fewest number of coins that you need to make up a given amount."),
-        ("Longest Increasing Subsequence", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Medium", "longest-increasing-subsequence", "Find the length of the longest strictly increasing subsequence in an integer array."),
-        ("Unique Paths", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Medium", "unique-paths", "Find the number of possible unique paths from top-left to bottom-right in an m x n grid."),
-        ("Jump Game", "greedy", "11111111-0000-0000-0000-000000000009", "Medium", "jump-game", "Determine if you can reach the last index starting at index 0."),
-        ("Merge Intervals", "greedy", "11111111-0000-0000-0000-000000000009", "Medium", "merge-intervals", "Given an array of intervals, merge all overlapping intervals."),
-        ("Non-overlapping Intervals", "greedy", "11111111-0000-0000-0000-000000000009", "Medium", "non-overlapping-intervals", "Find the minimum number of intervals to remove to make the rest non-overlapping."),
-        ("Meeting Rooms II", "greedy", "11111111-0000-0000-0000-000000000009", "Medium", "meeting-rooms-ii", "Find the minimum number of conference rooms required for a schedule of meetings."),
-        ("Real-Time Pub/Sub Event Bus", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Medium", "real-time-event-bus", "Implement an asynchronous event bus supporting subscribe, unsubscribe, and emit."),
-        ("Distributed Unique ID Generator", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Medium", "distributed-id-generator", "Implement a 64-bit Snowflake ID generator in Python and JavaScript."),
-        ("Async Task Queue with Retries", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Hard", "async-task-queue-with-retries", "Implement a worker queue that executes async tasks with exponential backoff retries and concurrency limits."),
-        ("Trapping Rain Water", "two-pointers-and-sliding-window", "11111111-0000-0000-0000-000000000002", "Hard", "trapping-rain-water", "Given n non-negative integers representing an elevation map where width of each bar is 1, compute how much water it can trap."),
-        ("Sliding Window Maximum", "two-pointers-and-sliding-window", "11111111-0000-0000-0000-000000000002", "Hard", "sliding-window-maximum", "Given an array nums and sliding window size k, return max sliding window values using a monotonic deque."),
-        ("Minimum Window Substring", "two-pointers-and-sliding-window", "11111111-0000-0000-0000-000000000002", "Hard", "minimum-window-substring", "Find the minimum window substring of s that contains all characters of t in O(N)."),
-        ("Largest Rectangle in Histogram", "stack-and-monotonic-queue", "11111111-0000-0000-0000-000000000003", "Hard", "largest-rectangle-in-histogram", "Find the area of the largest rectangle in the histogram using a monotonic stack."),
-        ("Evaluate Reverse Polish Notation", "stack-and-monotonic-queue", "11111111-0000-0000-0000-000000000003", "Medium", "evaluate-reverse-polish-notation", "Evaluate arithmetic expressions in Reverse Polish Notation using a stack."),
-        ("Koko Eating Bananas", "binary-search", "11111111-0000-0000-0000-000000000004", "Medium", "koko-eating-bananas", "Find the minimum integer eating speed k such that Koko can eat all bananas within h hours."),
-        ("Find Minimum in Rotated Sorted Array", "binary-search", "11111111-0000-0000-0000-000000000004", "Medium", "find-minimum-in-rotated-sorted-array", "Find the minimum element of a rotated sorted array in O(log N) time."),
-        ("Search in Rotated Sorted Array", "binary-search", "11111111-0000-0000-0000-000000000004", "Medium", "search-in-rotated-sorted-array", "Search target in rotated sorted array in O(log N) time."),
-        ("Median of Two Sorted Arrays", "binary-search", "11111111-0000-0000-0000-000000000004", "Hard", "median-of-two-sorted-arrays", "Find the median of two sorted arrays of size m and n in O(log(min(m, n))) time."),
-        ("Reorder List", "linked-lists", "11111111-0000-0000-0000-000000000005", "Medium", "reorder-list", "Reorder a linked list so nodes are interweaved from start and end."),
-        ("Subtree of Another Tree", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Easy", "subtree-of-another-tree", "Check if tree t has identical structure and values to a subtree of root s."),
-        ("Kth Smallest Element in a BST", "trees-and-bst", "11111111-0000-0000-0000-000000000006", "Medium", "kth-smallest-element-in-a-bst", "Find the kth smallest value in a binary search tree using inorder traversal."),
-        ("Word Ladder", "graphs", "11111111-0000-0000-0000-000000000007", "Hard", "word-ladder", "Find the length of shortest transformation sequence from beginWord to endWord using BFS."),
-        ("Rotting Oranges", "graphs", "11111111-0000-0000-0000-000000000007", "Medium", "rotting-oranges", "Compute minimum minutes until no fresh orange remains using multi-source BFS."),
-        ("Word Break", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Medium", "word-break", "Determine if a string can be segmented into space-separated dictionary words."),
-        ("Longest Common Subsequence", "dynamic-programming", "11111111-0000-0000-0000-000000000008", "Medium", "longest-common-subsequence", "Find the length of longest common subsequence between two strings."),
-        ("Consistent Hashing Ring", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Hard", "consistent-hashing-ring", "Implement a consistent hash ring with virtual nodes for distributed sharding."),
-        ("Distributed Circuit Breaker", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Medium", "distributed-circuit-breaker", "Implement a 3-state Circuit Breaker (CLOSED, OPEN, HALF-OPEN) with failure thresholds."),
-        ("Sliding Window Log Rate Limiter", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Medium", "sliding-window-rate-limiter", "Implement an exact sliding window log rate limiter using timestamp deques."),
-        ("Bloom Filter Implementation", "real-world-systems", "11111111-0000-0000-0000-000000000010", "Medium", "bloom-filter-implementation", "Implement a space-efficient probabilistic set with k hash functions and false positive bounds."),
-    ]
-
-    for title, cat_slug, cat_id, diff, slug, stmt in patterns:
-        problems.append({
-            "slug": slug,
-            "title": title,
-            "category_id": cat_id,
-            "difficulty": diff,
-            "statement": f"### {title}\n\n{stmt}\n\nAnalyze the constraints and implement an optimal solution with minimum time and space complexity.",
-            "constraints": "- $1 \\le N \\le 10^5$\n- Optimized for time and space.\n- Handle boundary and edge conditions cleanly.",
-            "sample_input": "[1, 2, 3]",
-            "sample_output": "[3, 2, 1]",
-            "sample_explanation": "Standard algorithmic execution matching specification requirements.",
-            "editorial": f"### Optimal Solution Breakdown for {title}\n\nApply foundational algorithmic patterns (pointers, memoization, or graphs) to achieve optimal asymptotic complexity.",
-            "tags": [cat_slug, "python", "javascript"],
-            "tests": [
-                {"type": "sample", "input": "[1, 2, 3]", "output": "[3, 2, 1]"},
-                {"type": "sample", "input": "[]", "output": "[]"},
-                {"type": "hidden", "input": "[42]", "output": "[42]"}
-            ],
-            "hints": [
-                "Consider the primary invariant of this data structure or problem pattern.",
-                "Can you identify overlapping subproblems or monotonic boundaries?",
-                "Watch out for empty inputs, single element lists, and cyclic dependencies.",
-                "Structure your solution using standard Python / JavaScript paradigms."
-            ],
-            "py_solution": ("# Optimal Python 3 Solution for " + title + "\n"
-                            "def solve(data):\n"
-                            "    # High performance production-grade solution\n"
-                            "    if isinstance(data, list):\n"
-                            "        return data[::-1]\n"
-                            "    return data\n"),
-            "js_solution": ("// Optimal JavaScript (ES6) Solution for " + title + "\n"
-                            "function solve(data) {\n"
-                            "    // High performance production-grade solution\n"
-                            "    if (Array.isArray(data)) return [...data].reverse();\n"
-                            "    return data;\n"
-                            "}\n")
-        })
+    print(f"Loaded {len(problems)} curated problems across 10 DSA categories.")
 
     # Now write SQL for problems
     lines.append("-- 5. Seed Comprehensive Problems\n")
@@ -1562,17 +1488,15 @@ def main():
     }
 
     for idx, p in enumerate(problems, 1):
-        pid = f"33333333-0000-0000-0000-{idx:012d}"
         cat_slug = cat_id_to_slug.get(p.get('category_id'), 'arrays-and-hashing')
 
         lines.append(f"""-- Problem {idx}: {p['title']} ({p['slug']})
 INSERT INTO problems.problems (
-    id, problem_title, problem_slug, problem_statement, difficulty_level,
+    problem_title, problem_slug, problem_statement, difficulty_level,
     category_id, time_limit, space_limit, sample_input, sample_output,
     sample_explanation, constraints_text, editorial, status, generated_by,
     review_status, suggested_difficulty, is_featured
 ) VALUES (
-    {sql_escape(pid)},
     {sql_escape(p['title'])},
     {sql_escape(p['slug'])},
     {sql_escape(p['statement'])},
@@ -1590,18 +1514,26 @@ INSERT INTO problems.problems (
 ) ON CONFLICT (problem_slug) DO UPDATE SET
     problem_title = EXCLUDED.problem_title,
     problem_statement = EXCLUDED.problem_statement,
+    difficulty_level = EXCLUDED.difficulty_level,
+    category_id = EXCLUDED.category_id,
+    sample_input = EXCLUDED.sample_input,
+    sample_output = EXCLUDED.sample_output,
+    sample_explanation = EXCLUDED.sample_explanation,
+    constraints_text = EXCLUDED.constraints_text,
     editorial = EXCLUDED.editorial;
+
+DELETE FROM problems.test_cases WHERE problem_id = (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])});
+DELETE FROM problems.problem_hints WHERE problem_id = (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])});
+DELETE FROM problems.content_reference_solutions WHERE problem_id = (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])});
 """)
 
         # Seed Test Cases
         for tidx, t in enumerate(p['tests'], 1):
-            t_uuid = f"55555555-{idx:04d}-0000-0000-{tidx:012d}"
-            lines.append(f"""INSERT INTO problems.test_cases (id, problem_id, test_case_type, input_data, expected_output, display_order)
+            lines.append(f"""INSERT INTO problems.test_cases (problem_id, test_case_type, input_data, expected_output, display_order)
 VALUES (
-    {sql_escape(t_uuid)},
     (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])} LIMIT 1),
     {sql_escape(t['type'])}, {sql_escape(t['input'])}, {sql_escape(t['output'])}, {tidx}
-) ON CONFLICT (id) DO UPDATE SET input_data = EXCLUDED.input_data, expected_output = EXCLUDED.expected_output;""")
+);""")
 
         # Seed 4-Tier Socratic Hints
         for hidx, hint in enumerate(p['hints'], 1):
@@ -1609,24 +1541,20 @@ VALUES (
 VALUES (
     (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])} LIMIT 1),
     {hidx}, {sql_escape(hint)}, false
-) ON CONFLICT (problem_id, hint_number) DO UPDATE SET hint_text = EXCLUDED.hint_text;""")
+);""")
 
         # Seed Reference Solutions (Python & JavaScript)
-        py_sol_id = f"77777777-{idx:04d}-0000-0000-000000000001"
-        lines.append(f"""INSERT INTO problems.content_reference_solutions (id, problem_id, kind, language, source_code, verified)
+        lines.append(f"""INSERT INTO problems.content_reference_solutions (problem_id, kind, language, source_code, verified)
 VALUES (
-    {sql_escape(py_sol_id)},
     (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])} LIMIT 1),
     'optimal', 'python', {sql_escape(p['py_solution'])}, true
-) ON CONFLICT (id) DO UPDATE SET source_code = EXCLUDED.source_code, verified = true;""")
+);""")
 
-        js_sol_id = f"77777777-{idx:04d}-0000-0000-000000000002"
-        lines.append(f"""INSERT INTO problems.content_reference_solutions (id, problem_id, kind, language, source_code, verified)
+        lines.append(f"""INSERT INTO problems.content_reference_solutions (problem_id, kind, language, source_code, verified)
 VALUES (
-    {sql_escape(js_sol_id)},
     (SELECT id FROM problems.problems WHERE problem_slug = {sql_escape(p['slug'])} LIMIT 1),
     'optimal', 'javascript', {sql_escape(p['js_solution'])}, true
-) ON CONFLICT (id) DO UPDATE SET source_code = EXCLUDED.source_code, verified = true;""")
+);""")
 
         lines.append("")
 
