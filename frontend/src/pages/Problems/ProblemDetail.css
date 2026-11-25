@@ -1,8 +1,9 @@
 /* Problem Detail Page Styles */
 
 .problem-detail-container {
-  min-height: calc(100vh - 80px);
-  background: #ffffff;
+  min-height: calc(100vh - 64px);
+  background: #0f0f1a;
+  color: #eff1f6;
   padding: 0;
   display: flex;
   flex-direction: column;

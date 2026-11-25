@@ -1,0 +1,20 @@
+/* Global Design Tokens - Unified AI-Era Dark Theme */
+:root {
+  --lc-dark-bg: #1a1a2e;
+  --lc-darker-bg: #0f0f1a;
+  --lc-card-bg: #282a36;
+  --lc-card-hover: #323544;
+  --lc-accent-orange: #ffa116;
+  --lc-accent-yellow: #ffc01e;
+  --lc-accent-green: #2cbb5d;
+  --lc-accent-blue: #3c5ede;
+  --lc-text-primary: #eff1f6;
+  --lc-text-secondary: #b3b3b3;
+  --lc-text-muted: #8a8a8a;
+  --lc-border: rgba(255, 255, 255, 0.1);
+}
+
+body {
+  background-color: #0f0f1a;
+  color: #eff1f6;
+}

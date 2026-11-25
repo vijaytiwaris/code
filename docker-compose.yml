@@ -88,6 +88,8 @@ services:
       - ENABLE_COMPRESSION
       - EXECUTION_MODE=${EXECUTION_MODE:-sandbox}
       - SANDBOX_URL=${SANDBOX_URL:-http://sandbox:4017}
+      - JUDGE0_URL
+      - JUDGE0_API_KEY
     depends_on:
       redis:
         condition: service_started
@@ -105,6 +107,7 @@ services:
       - backend_logs:/app/logs
     networks:
       - app-network
+      - sandbox-network
 
   redis:
     image: redis:7-alpine
@@ -145,7 +148,7 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - app-network
+      - sandbox-network
 
 volumes:
   redis_data:
@@ -156,3 +159,6 @@ volumes:
 networks:
   app-network:
     driver: bridge
+  sandbox-network:
+    driver: bridge
+    internal: true

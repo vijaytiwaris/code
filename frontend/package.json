@@ -4,6 +4,7 @@
   "description": "Industry-standard React + TypeScript prototype project",
   "private": true,
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
     "@reduxjs/toolkit": "^1.9.3",
     "axios": "^1.3.4",
     "clsx": "^1.2.1",

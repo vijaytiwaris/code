@@ -1,65 +1,64 @@
 /**
- * Code Editor Component
- * 
- * Code editor with language selection, syntax highlighting, and submission
- * 
- * NOTE: For full Monaco Editor integration, install @monaco-editor/react
- * For now, using a textarea-based editor with basic features
+ * Code Editor Component (Monaco Editor IDE)
+ *
+ * Full VS Code Monaco Editor with language selection, dark/light themes,
+ * font-size controls, formatting, and Run/Submit actions.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import Editor, { OnMount } from '@monaco-editor/react';
 import { SupportedLanguage } from '@/types/submissions';
 import Button from '@/components/common/Button';
 import './CodeEditor.css';
 
 interface CodeEditorProps {
-  // Controlled mode props
   code?: string;
   language?: SupportedLanguage;
   onChange?: (code: string) => void;
   onLanguageChange?: (language: SupportedLanguage) => void;
-  // Uncontrolled mode props
   initialCode?: string;
   initialLanguage?: SupportedLanguage;
-  // Action callbacks
   onSubmit?: (code: string, language: SupportedLanguage) => void;
   onRun?: (code: string, language: SupportedLanguage, input: string) => void;
   isSubmitting?: boolean;
   readOnly?: boolean;
 }
 
+const MONACO_LANGUAGE_MAP: Record<SupportedLanguage, string> = {
+  Python: 'python',
+  JavaScript: 'javascript',
+  'C++': 'cpp',
+  Java: 'java',
+  Go: 'go',
+  Rust: 'rust',
+  'C#': 'csharp',
+};
+
 const CodeEditor: React.FC<CodeEditorProps> = ({
-  // Controlled mode
   code: controlledCode,
   language: controlledLanguage,
   onChange,
   onLanguageChange,
-  // Uncontrolled mode
   initialCode = '',
   initialLanguage = 'Python',
-  // Actions
   onSubmit,
   onRun,
   isSubmitting = false,
   readOnly = false,
 }) => {
-  // Determine if we're in controlled or uncontrolled mode
   const isControlled = controlledCode !== undefined;
-  
-  // Internal state for uncontrolled mode
+
   const [internalCode, setInternalCode] = useState(initialCode);
   const [internalLanguage, setInternalLanguage] = useState<SupportedLanguage>(initialLanguage);
-  
-  // Use controlled values if provided, otherwise use internal state
+
   const code = isControlled ? controlledCode : internalCode;
   const language = isControlled ? (controlledLanguage || 'Python') : internalLanguage;
-  
+
   const [customInput, setCustomInput] = useState('');
   const [fontSize, setFontSize] = useState(14);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const editorRef = useRef<any>(null);
 
-  // Update internal state when initial values change (uncontrolled mode only)
   useEffect(() => {
     if (!isControlled) {
       setInternalCode(initialCode);
@@ -72,37 +71,41 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
     }
   }, [initialLanguage, isControlled]);
 
-  const languages: SupportedLanguage[] = ['Python', 'Java', 'C++', 'JavaScript', 'Go', 'Rust', 'C#'];
+  const languages: SupportedLanguage[] = ['Python', 'JavaScript', 'C++', 'Java', 'Go', 'Rust', 'C#'];
 
   const codeSnippets: Record<SupportedLanguage, string> = {
-    Python: `def solution():
-    # Write your code here
+    Python: `def solve(nums, target=None):
+    # Write your Python solution here
     pass`,
-    Java: `class Solution {
-    public void solution() {
-        // Write your code here
-    }
+    JavaScript: `function solve(nums, target) {
+    // Write your JavaScript solution here
 }`,
     'C++': `class Solution {
 public:
-    void solution() {
-        // Write your code here
+    void solve() {
+        // Write your C++ solution here
     }
 };`,
-    JavaScript: `function solution() {
-    // Write your code here
-}`,
-    Go: `func solution() {
-    // Write your code here
-}`,
-    Rust: `fn solution() {
-    // Write your code here
-}`,
-    'C#': `public class Solution {
-    public void solution() {
-        // Write your code here
+    Java: `class Solution {
+    public void solve() {
+        // Write your Java solution here
     }
 }`,
+    Go: `func solve() {
+    // Write your Go solution here
+}`,
+    Rust: `fn solve() {
+    // Write your Rust solution here
+}`,
+    'C#': `public class Solution {
+    public void Solve() {
+        // Write your C# solution here
+    }
+}`,
+  };
+
+  const handleEditorDidMount: OnMount = (editor) => {
+    editorRef.current = editor;
   };
 
   const handleLanguageChange = (newLanguage: SupportedLanguage) => {
@@ -110,7 +113,6 @@ public:
       onLanguageChange?.(newLanguage);
     } else {
       setInternalLanguage(newLanguage);
-      // Optionally load template for new language
       if (!code.trim()) {
         if (onChange) {
           onChange(codeSnippets[newLanguage]);
@@ -120,7 +122,7 @@ public:
       }
     }
   };
-  
+
   const handleCodeChange = (newCode: string) => {
     if (isControlled) {
       onChange?.(newCode);
@@ -142,10 +144,12 @@ public:
   };
 
   const handleFormat = () => {
-    // Basic formatting - in production, use proper formatters
+    if (editorRef.current) {
+      editorRef.current.getAction('editor.action.formatDocument')?.run();
+    }
     const formatted = code
       .split('\n')
-      .map(line => line.trimEnd())
+      .map((line) => line.trimEnd())
       .join('\n');
     handleCodeChange(formatted);
   };
@@ -174,10 +178,10 @@ public:
           </select>
 
           <div className="font-size-control">
-            <label>Font Size:</label>
+            <label>Font:</label>
             <input
               type="range"
-              min="10"
+              min="12"
               max="20"
               value={fontSize}
               onChange={(e) => setFontSize(Number(e.target.value))}
@@ -191,8 +195,8 @@ public:
             onChange={(e) => setTheme(e.target.value as 'light' | 'dark')}
             className="theme-select"
           >
-            <option value="light">Light</option>
             <option value="dark">Dark</option>
+            <option value="light">Light</option>
           </select>
         </div>
 
@@ -241,28 +245,31 @@ public:
         </div>
       </div>
 
-      {/* Editor */}
-      <div className="code-editor-container">
-        <textarea
-          ref={textareaRef}
+      {/* Monaco IDE Container */}
+      <div className="code-editor-container" style={{ minHeight: '420px', height: '100%' }}>
+        <Editor
+          height="100%"
+          min-height="420px"
+          language={MONACO_LANGUAGE_MAP[language] || 'python'}
           value={code}
-          onChange={(e) => handleCodeChange(e.target.value)}
-          className="code-editor-textarea"
-          style={{
-            fontSize: `${fontSize}px`,
-            fontFamily: 'Monaco, Menlo, "Ubuntu Mono", Consolas, "source-code-pro", monospace',
+          theme={theme === 'dark' ? 'vs-dark' : 'light'}
+          onChange={(val) => handleCodeChange(val ?? '')}
+          onMount={handleEditorDidMount}
+          options={{
+            fontSize,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+            tabSize: 4,
+            insertSpaces: true,
+            wordWrap: 'on',
+            readOnly,
+            padding: { top: 12, bottom: 12 },
+            smoothScrolling: true,
+            cursorBlinking: 'smooth',
+            renderLineHighlight: 'all',
           }}
-          placeholder={`Enter your ${language} code here...`}
-          readOnly={readOnly}
-          spellCheck={false}
         />
-        <div className="line-numbers">
-          {code.split('\n').map((_, index) => (
-            <div key={index} className="line-number">
-              {index + 1}
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* Custom Input (for testing) */}
@@ -290,4 +297,3 @@ public:
 };
 
 export default CodeEditor;
-

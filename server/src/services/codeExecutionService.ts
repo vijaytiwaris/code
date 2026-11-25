@@ -9,6 +9,7 @@
 
 import { ExecutionResult, TestExecutionResult, TestCase, SupportedLanguage } from '@/types/submissions';
 import logger from '@/utils/logger';
+import { wrapWithDriver, outputsMatch } from './driverHarness';
 import { spawn } from 'child_process';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -93,21 +94,28 @@ class CodeExecutionService {
 
     try {
       const decodedCode = this.decodeHtmlEntities(code);
+      const runnableCode = wrapWithDriver(decodedCode, language);
       const decodedInput = this.decodeHtmlEntities(input);
       const mode = (process.env.EXECUTION_MODE || '').toLowerCase();
       const sandboxUrl = process.env.SANDBOX_URL;
+      const judge0Url = process.env.JUDGE0_URL;
 
       let result: RawExecutionResult;
 
-      if (mode === 'docker') {
-        return await this.executeCodeInDocker(decodedCode, language as SupportedLanguage, decodedInput, {
+      if (mode === 'judge0' && judge0Url) {
+        result = await this.executeCodeInJudge0(judge0Url, runnableCode, language, decodedInput, {
+          timeLimit,
+          memoryLimit,
+        });
+      } else if (mode === 'docker') {
+        return await this.executeCodeInDocker(runnableCode, language as SupportedLanguage, decodedInput, {
           timeLimit,
           memoryLimit,
         });
       } else if (sandboxUrl && mode !== 'local') {
-        result = await this.executeCodeInSandbox(sandboxUrl, decodedCode, language, decodedInput, timeLimit);
+        result = await this.executeCodeInSandbox(sandboxUrl, runnableCode, language, decodedInput, timeLimit);
       } else {
-        result = await this.executeCodeSimplified(decodedCode, language, decodedInput, timeLimit);
+        result = await this.executeCodeSimplified(runnableCode, language, decodedInput, timeLimit);
       }
 
       return {
@@ -149,8 +157,7 @@ class CodeExecutionService {
           memoryLimit,
         });
 
-        const passed = result.success &&
-          result.output?.trim() === testCase.expectedOutput.trim();
+        const passed = result.success && outputsMatch(result.output, testCase.expectedOutput);
 
         results.push({
           testCaseId: testCase.id,
@@ -416,6 +423,93 @@ class CodeExecutionService {
       memoryUsed: 0,
       status: res.success ? 'passed' : (res.error ? 'error' : 'failed'),
     };
+  }
+
+  /**
+   * Execute code via self-hosted or managed Judge0 API (`EXECUTION_MODE=judge0`)
+   */
+  private async executeCodeInJudge0(
+    judge0Url: string,
+    code: string,
+    language: string,
+    input: string,
+    config: ExecutionConfig
+  ): Promise<RawExecutionResult> {
+    const langMap: Record<string, number> = {
+      python: 71,
+      python3: 71,
+      py: 71,
+      javascript: 93,
+      js: 93,
+      node: 93,
+      'c++': 54,
+      cpp: 54,
+      java: 62,
+      go: 60,
+      rust: 73,
+      'c#': 51,
+    };
+
+    const languageId = langMap[language.trim().toLowerCase()];
+    if (!languageId) {
+      return { success: false, error: `Unsupported Judge0 language: ${language}`, executionTime: 0 };
+    }
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (process.env.JUDGE0_API_KEY) {
+      headers['X-Auth-Token'] = process.env.JUDGE0_API_KEY;
+    }
+
+    const cpuTimeLimit = Math.min(Math.max((config.timeLimit || 5000) / 1000, 1), 15);
+    const memoryLimitKb = Math.min(config.memoryLimit || this.DEFAULT_MEMORY_LIMIT, 512000);
+
+    try {
+      const endpoint = `${judge0Url.replace(/\/$/, '')}/submissions?base64_encoded=false&wait=true`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          source_code: code,
+          language_id: languageId,
+          stdin: input,
+          cpu_time_limit: cpuTimeLimit,
+          memory_limit: memoryLimitKb,
+        }),
+      });
+
+      const data: any = await response.json();
+      const statusId = data?.status?.id;
+      const executionTime = data?.time ? Math.round(parseFloat(data.time) * 1000) : 0;
+      const memoryUsed = data?.memory || 0;
+
+      // Judge0 status 3 = Accepted
+      if (statusId === 3) {
+        return {
+          success: true,
+          output: (data.stdout || '').trim(),
+          executionTime,
+          memoryUsed,
+        };
+      }
+
+      const errText =
+        data.compile_output ||
+        data.stderr ||
+        data.message ||
+        data?.status?.description ||
+        'Judge0 execution failed';
+
+      return {
+        success: false,
+        output: (data.stdout || '').trim(),
+        error: String(errText).trim(),
+        executionTime,
+        memoryUsed,
+      };
+    } catch (error: any) {
+      logger.warn('Judge0 execution failed, falling back to local execution:', error.message);
+      return await this.executeCodeSimplified(code, language, input, config.timeLimit || this.DEFAULT_TIME_LIMIT);
+    }
   }
 }
 
