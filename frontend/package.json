@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Industry-standard React + TypeScript prototype project",
   "private": true,
+  "packageManager": "pnpm@9.15.4",
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@reduxjs/toolkit": "^1.9.3",
@@ -52,7 +53,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
     "type-check": "tsc --noEmit",
     "test:coverage": "react-scripts test --coverage --watchAll=false",
-    "analyze": "npm run build && npx webpack-bundle-analyzer build/static/js/*.js"
+    "analyze": "pnpm run build && pnpm dlx webpack-bundle-analyzer build/static/js/*.js"
   },
   "eslintConfig": {
     "extends": [

@@ -3,13 +3,22 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-# Install dependencies including devDependencies (guaranteed even if NODE_ENV=production is passed)
-COPY package*.json ./
-RUN npm ci --include=dev --ignore-scripts
+# Enable pnpm via Corepack
+RUN corepack enable && corepack prepare pnpm@9 --activate
+
+# Ensure devDependencies (like craco) are installed during build stage
+ENV NODE_ENV=development
+
+# Copy package files (Layer caching)
+COPY package.json pnpm-lock.yaml .npmrc* ./
+RUN pnpm install --frozen-lockfile
 
 # Copy application source and build cleanly
 COPY . .
-RUN npm run build
+
+# Build the application
+ENV NODE_ENV=production
+RUN pnpm run build
 
 # Lean production stage with Nginx
 FROM nginx:alpine
