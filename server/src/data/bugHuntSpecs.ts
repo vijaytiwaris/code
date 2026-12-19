@@ -11,6 +11,7 @@
 
 import { BugHuntSpec } from '@/services/bugHuntRunner';
 import { PHASE2_CATEGORIES } from '@/data/bugHuntPhase2';
+import { PHASE2B_CATEGORIES } from '@/data/bugHuntPhase2b';
 
 export interface BugHuntSpecEntry {
   match: string;
@@ -41,6 +42,7 @@ export const BUG_CATEGORIES: Record<string, string> = {
   'generator-exhaustion': 'Generator / Iterator Exhaustion',
   'sparse-array': 'Sparse Array / delete',
   ...PHASE2_CATEGORIES,
+  ...PHASE2B_CATEGORIES,
 };
 
 export const BUG_HUNT_SPECS: BugHuntSpecEntry[] = [

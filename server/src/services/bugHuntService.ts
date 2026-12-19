@@ -28,6 +28,8 @@ export interface SubmitBugHuntRequest {
   challengeId: string;
   adversarialInput: string;
   fixedCode: string;
+  /** Review challenges: 1-based line numbers the student marked as faulty */
+  selectedLines?: number[];
   selectedCategory: string;
   explanation: string;
   userId: string;
@@ -50,6 +52,14 @@ export interface BugHuntResult {
     error?: string;
   };
   attemptId?: string;
+  /** Review challenges only */
+  review?: {
+    linesFound: number;
+    linesTotal: number;
+    wrongLines: number;
+    /** Answer key; only revealed once the challenge is solved */
+    reasons?: Record<number, string>;
+  };
 }
 
 const MAX_CODE_LENGTH = 20000;
@@ -84,15 +94,74 @@ class BugHuntService {
   /** Challenge for a student: no solution, no hidden tests, no spec, no giveaway hint */
   async getChallengeById(id: string): Promise<Partial<BugHuntChallenge>> {
     const challenge = await bugHuntRepository.getChallengeById(id);
-    if (!challenge || !challenge.test_spec) {
+    if (!challenge || (!challenge.test_spec && !challenge.review_spec)) {
       throw { statusCode: HttpStatus.NOT_FOUND, message: 'Bug Hunt challenge not found' };
     }
-    const { reference_solution, hidden_tests, test_spec, reference_failing_input, bug_category, ...safe } = challenge;
-    return { ...safe, fn_name: (test_spec as BugHuntSpec).fn };
+    const { reference_solution, hidden_tests, test_spec, review_spec, reference_failing_input, bug_category, ...safe } = challenge;
+    if (review_spec) return { ...safe, kind: 'review' };
+    return { ...safe, kind: 'code', fn_name: (test_spec as BugHuntSpec).fn };
+  }
+
+  /** Grade a "review an AI diff" attempt: which faulty lines did the student mark? */
+  private async submitReview(
+    challenge: BugHuntChallenge,
+    req: SubmitBugHuntRequest
+  ): Promise<BugHuntResult> {
+    const faulty: number[] = challenge.review_spec.faulty;
+    const lineCount = challenge.buggy_code.split('\n').length;
+    const selected = Array.from(
+      new Set((req.selectedLines || []).filter((n) => Number.isInteger(n) && n >= 1 && n <= lineCount))
+    );
+    const tp = selected.filter((n) => faulty.includes(n)).length;
+    const fp = selected.length - tp;
+
+    // 70 points for the lines: every missed line and every wrong line costs
+    const lineScore = Math.max(0, Math.round((70 * (tp - 0.5 * fp)) / faulty.length));
+    const categoryScore = (req.selectedCategory || '').trim().toLowerCase() === challenge.bug_category.toLowerCase() ? 30 : 0;
+    const score = Math.min(100, lineScore + categoryScore);
+    const isSuccessful = tp === faulty.length && fp <= 1 && score >= 70;
+
+    const feedback = isSuccessful
+      ? `Solved. You found all ${faulty.length} faulty line(s).`
+      : selected.length === 0
+      ? 'Select the lines you think are faulty.'
+      : `You found ${tp} of ${faulty.length} faulty line(s) and marked ${fp} line(s) that are fine.`;
+
+    const attempt = await bugHuntRepository.recordAttempt({
+      user_id: req.userId,
+      challenge_id: req.challengeId,
+      adversarial_input: JSON.stringify(selected),
+      fixed_code: '',
+      selected_category: req.selectedCategory,
+      explanation: req.explanation,
+      score,
+      is_successful: isSuccessful,
+      test_results: { kind: 'review', lineScore, categoryScore, tp, fp },
+    });
+
+    return {
+      score,
+      bugFoundScore: lineScore,
+      fixScore: 0,
+      categoryScore,
+      isSuccessful,
+      actualCategory: challenge.bug_category,
+      feedback,
+      bugFoundMessage: '',
+      fix: { passed: 0, total: 0, failedSamples: [] },
+      attemptId: attempt.id,
+      review: {
+        linesFound: tp,
+        linesTotal: faulty.length,
+        wrongLines: fp,
+        reasons: isSuccessful ? challenge.review_spec.reasons : undefined,
+      },
+    };
   }
 
   async submitAttempt(req: SubmitBugHuntRequest): Promise<BugHuntResult> {
     const challenge = await bugHuntRepository.getChallengeById(req.challengeId);
+    if (challenge && challenge.review_spec) return this.submitReview(challenge, req);
     if (!challenge || !challenge.test_spec || !challenge.reference_solution) {
       throw { statusCode: HttpStatus.NOT_FOUND, message: 'Bug Hunt challenge not found' };
     }

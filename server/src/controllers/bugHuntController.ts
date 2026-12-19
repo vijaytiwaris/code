@@ -62,17 +62,23 @@ class BugHuntController {
       }
 
       const { id } = req.params;
-      const { adversarialInput, fixedCode, selectedCategory, explanation } = req.body;
+      const { adversarialInput, fixedCode, selectedCategory, explanation, selectedLines } = req.body;
 
-      if (!adversarialInput || !fixedCode || !selectedCategory) {
-        sendError(res, 'Missing required fields: adversarialInput, fixedCode, selectedCategory', HttpStatus.BAD_REQUEST);
+      const isReview = Array.isArray(selectedLines);
+      if (!selectedCategory || (!isReview && (!adversarialInput || !fixedCode))) {
+        sendError(
+          res,
+          'Missing required fields: selectedCategory and either selectedLines (review) or adversarialInput + fixedCode',
+          HttpStatus.BAD_REQUEST
+        );
         return;
       }
 
       const result = await bugHuntService.submitAttempt({
         challengeId: id,
-        adversarialInput,
-        fixedCode,
+        adversarialInput: adversarialInput || '',
+        fixedCode: fixedCode || '',
+        selectedLines: isReview ? selectedLines : undefined,
         selectedCategory,
         explanation: explanation || '',
         userId,

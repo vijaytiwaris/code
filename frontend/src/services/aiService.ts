@@ -87,12 +87,14 @@ export interface BugHuntChallenge {
   bug_category: string;
   sample_tests: any[];
   fn_name?: string;
+  kind?: 'code' | 'review';
   difficulty: string;
 }
 
 export interface SubmitBugHuntRequest {
   adversarialInput: string;
   fixedCode: string;
+  selectedLines?: number[];
   selectedCategory: string;
   explanation: string;
 }
@@ -113,6 +115,12 @@ export interface BugHuntResult {
     error?: string;
   };
   attemptId?: string;
+  review?: {
+    linesFound: number;
+    linesTotal: number;
+    wrongLines: number;
+    reasons?: Record<string, string>;
+  };
 }
 
 class AIService {

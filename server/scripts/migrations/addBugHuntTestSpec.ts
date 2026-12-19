@@ -18,6 +18,8 @@ const pool = new Pool({
 async function run() {
   try {
     await pool.query('ALTER TABLE learning.bug_hunt_challenges ADD COLUMN IF NOT EXISTS test_spec JSONB;');
+    // "Review an AI diff" challenges: line answer key instead of executable tests
+    await pool.query('ALTER TABLE learning.bug_hunt_challenges ADD COLUMN IF NOT EXISTS review_spec JSONB;');
     console.log('Bug Hunt test_spec migration complete.');
   } catch (e) {
     console.error('Migration failed:', e);

@@ -294,3 +294,44 @@
   color: var(--text-secondary, #64748b);
   font-size: 0.8rem;
 }
+
+.review-lines {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.review-line {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 2px 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.review-line:hover {
+  background: var(--bg-hover, rgba(100, 116, 139, 0.12));
+}
+
+.review-line.selected {
+  background: rgba(239, 68, 68, 0.15);
+  border-left-color: #ef4444;
+}
+
+.review-line-no {
+  min-width: 1.6em;
+  text-align: right;
+  opacity: 0.55;
+  user-select: none;
+}
+
+.review-line code {
+  white-space: pre;
+}

@@ -14,6 +14,8 @@ dotenv.config();
 import { BUG_HUNT_SPECS, BUG_CATEGORIES } from '../src/data/bugHuntSpecs';
 import { runCases, caseMatches } from '../src/services/bugHuntRunner';
 import { PHASE2_CHALLENGES } from '../src/data/bugHuntPhase2';
+import { PHASE2B_CHALLENGES } from '../src/data/bugHuntPhase2b';
+import { REVIEW_CHALLENGES } from '../src/data/bugHuntReview';
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
@@ -84,7 +86,7 @@ async function main() {
   }
 
   // Phase 2: brand-new challenges (inserted only when the answer key validates)
-  for (const ch of PHASE2_CHALLENGES) {
+  for (const ch of [...PHASE2_CHALLENGES, ...PHASE2B_CHALLENGES]) {
     if (!BUG_CATEGORIES[ch.category]) throw new Error(`Unknown category ${ch.category}`);
     const refRun = await runCases(ch.reference_solution, ch.language, ch.spec.cases);
     const buggyRun = await runCases(ch.buggy_code, ch.language, ch.spec.cases);
@@ -123,6 +125,40 @@ async function main() {
         values
       );
       console.log(`NEW   ${ch.title}`);
+    }
+    ok++;
+  }
+
+  // Review-an-AI-diff challenges (no execution; answer key = faulty line numbers)
+  for (const r of REVIEW_CHALLENGES) {
+    if (!BUG_CATEGORIES[r.category]) throw new Error(`Unknown category ${r.category}`);
+    const valid =
+      r.faulty.length > 0 &&
+      r.faulty.every((n) => Number.isInteger(n) && n >= 1 && n <= r.lines.length && r.lines[n - 1].trim() !== '') &&
+      r.faulty.every((n) => !!r.reasons[n]);
+    if (!valid) {
+      bad++;
+      console.log(`FAIL  ${r.title}: faulty lines out of range, blank, or missing a reason`);
+      continue;
+    }
+    const code = r.lines.join('\n');
+    const reviewSpec = JSON.stringify({ kind: 'review', faulty: r.faulty, reasons: r.reasons });
+    const exists = await pool.query('SELECT id FROM learning.bug_hunt_challenges WHERE title = $1', [r.title]);
+    if (exists.rows.length) {
+      await pool.query(
+        `UPDATE learning.bug_hunt_challenges SET description=$2, buggy_code=$3, language=$4, bug_category=$5,
+           difficulty=$6, review_spec=$7, test_spec=NULL WHERE id=$1`,
+        [exists.rows[0].id, r.description, code, r.language, r.category, r.difficulty, reviewSpec]
+      );
+      console.log(`UPD   ${r.title}`);
+    } else {
+      await pool.query(
+        `INSERT INTO learning.bug_hunt_challenges (title, description, buggy_code, language, bug_category,
+           reference_failing_input, sample_tests, hidden_tests, difficulty, review_spec)
+         VALUES ($1,$2,$3,$4,$5,'','[]','[]',$6,$7)`,
+        [r.title, r.description, code, r.language, r.category, r.difficulty, reviewSpec]
+      );
+      console.log(`NEW   ${r.title}`);
     }
     ok++;
   }

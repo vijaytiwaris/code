@@ -20,6 +20,8 @@ export interface BugHuntChallenge {
   hidden_tests: any[];
   reference_solution?: string;
   test_spec?: any;
+  review_spec?: any;
+  kind?: 'code' | 'review';
   fn_name?: string;
   difficulty: string;
   created_at: Date;
@@ -47,9 +49,10 @@ class BugHuntRepository {
     try {
       const result = await pool.query(
         `SELECT id, problem_id, title, description, buggy_code, language, sample_tests, difficulty, created_at,
-                test_spec->>'fn' AS fn_name
+                test_spec->>'fn' AS fn_name,
+                CASE WHEN review_spec IS NOT NULL THEN 'review' ELSE 'code' END AS kind
          FROM learning.bug_hunt_challenges
-         WHERE test_spec IS NOT NULL
+         WHERE test_spec IS NOT NULL OR review_spec IS NOT NULL
          ORDER BY created_at ASC`
       );
       return result.rows;

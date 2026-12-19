@@ -41,6 +41,7 @@ export const BugHuntPage: React.FC = () => {
   const [explanation, setExplanation] = useState('');
   const [result, setResult] = useState<BugHuntResult | null>(null);
 
+  const [selectedLines, setSelectedLines] = useState<number[]>([]);
   const [categoryOptions, setCategoryOptions] = useState<[string, string][]>(DEFAULT_CATEGORY_OPTIONS);
 
   useEffect(() => {
@@ -77,10 +78,16 @@ export const BugHuntPage: React.FC = () => {
     setSelectedChallenge(ch);
     setFixedCode(ch.buggy_code);
     setAdversarialInput('');
+    setSelectedLines([]);
     setExplanation('');
     setSelectedCategory('off-by-one');
     setResult(null);
   };
+
+  const isReview = selectedChallenge?.kind === 'review';
+
+  const toggleLine = (n: number) =>
+    setSelectedLines((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n].sort((a, b) => a - b)));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,12 +95,12 @@ export const BugHuntPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const res = await aiService.submitBugHuntAttempt(selectedChallenge.id, {
-        adversarialInput,
-        fixedCode,
-        selectedCategory,
-        explanation,
-      });
+      const res = await aiService.submitBugHuntAttempt(
+        selectedChallenge.id,
+        isReview
+          ? { adversarialInput: '', fixedCode: '', selectedLines, selectedCategory, explanation }
+          : { adversarialInput, fixedCode, selectedCategory, explanation }
+      );
 
       if (res.success && res.data) {
         setResult(res.data);
@@ -166,14 +173,45 @@ export const BugHuntPage: React.FC = () => {
                   <span>🤖 AI-Generated Code (Contains a subtle edge-case flaw)</span>
                   <span className="lang-tag">{selectedChallenge.language}</span>
                 </div>
-                <pre className="code-pre">
-                  <code>{selectedChallenge.buggy_code}</code>
-                </pre>
+                {isReview ? (
+                  <div className="code-pre review-lines" role="group" aria-label="Select the faulty lines">
+                    {selectedChallenge.buggy_code.split('\n').map((line, i) => {
+                      const n = i + 1;
+                      const on = selectedLines.includes(n);
+                      return (
+                        <button
+                          type="button"
+                          key={n}
+                          className={`review-line${on ? ' selected' : ''}`}
+                          aria-pressed={on}
+                          onClick={() => toggleLine(n)}
+                        >
+                          <span className="review-line-no">{n}</span>
+                          <code>{line || ' '}</code>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <pre className="code-pre">
+                    <code>{selectedChallenge.buggy_code}</code>
+                  </pre>
+                )}
               </div>
 
               {/* Submission Form */}
               <form onSubmit={handleSubmit} className="bug-hunt-form">
+                {isReview && (
+                  <div className="form-step">
+                    <label>
+                      <span className="step-num">Step 1 (70%):</span> Click every line that is faulty (
+                      {selectedLines.length} selected)
+                    </label>
+                    <small className="step-hint">Wrong lines cost points, so only mark lines you can justify.</small>
+                  </div>
+                )}
                 {/* Step 1: Adversarial Input */}
+                {!isReview && (
                 <div className="form-step">
                   <label>
                     <span className="step-num">Step 1 (40%):</span> Write a call that breaks this code:
@@ -193,7 +231,10 @@ export const BugHuntPage: React.FC = () => {
                   />
                 </div>
 
+                )}
+
                 {/* Step 2: Fix Code */}
+                {!isReview && (
                 <div className="form-step">
                   <label>
                     <span className="step-num">Step 2 (40%):</span> Refactor & Fix the Code:
@@ -207,11 +248,13 @@ export const BugHuntPage: React.FC = () => {
                   />
                 </div>
 
+                )}
+
                 {/* Step 3 & 4: Category & Explanation */}
                 <div className="form-step-row">
                   <div className="form-step flex-1">
                     <label>
-                      <span className="step-num">Step 3 (20%):</span> Vulnerability Category:
+                      <span className="step-num">Step {isReview ? 2 : 3} ({isReview ? 30 : 20}%):</span> Vulnerability Category:
                     </label>
                     <select
                       className="step-select"
@@ -255,23 +298,37 @@ export const BugHuntPage: React.FC = () => {
 
                   <div className="score-breakdown-grid">
                     <div className="breakdown-card">
-                      <span>Adversarial Input:</span>
-                      <strong>{result.bugFoundScore} / 40</strong>
+                      <span>{isReview ? 'Faulty Lines:' : 'Adversarial Input:'}</span>
+                      <strong>{result.bugFoundScore} / {isReview ? 70 : 40}</strong>
                     </div>
-                    <div className="breakdown-card">
-                      <span>Fixed Code Tests:</span>
-                      <strong>{result.fixScore} / 40</strong>
-                    </div>
+                    {!isReview && (
+                      <div className="breakdown-card">
+                        <span>Fixed Code Tests:</span>
+                        <strong>{result.fixScore} / 40</strong>
+                      </div>
+                    )}
                     <div className="breakdown-card">
                       <span>Category Accuracy:</span>
-                      <strong>{result.categoryScore} / 20</strong>
+                      <strong>{result.categoryScore} / {isReview ? 30 : 20}</strong>
                     </div>
                   </div>
 
                   <p className="result-feedback">{result.feedback}</p>
+                  {result.review && (
+                    <p className="result-feedback">
+                      Faulty lines found: {result.review.linesFound} / {result.review.linesTotal}
+                      {result.review.wrongLines > 0 ? ` (${result.review.wrongLines} wrong)` : ''}
+                    </p>
+                  )}
+                  {result.review?.reasons &&
+                    Object.entries(result.review.reasons).map(([line, why]) => (
+                      <p key={line} className="result-feedback">
+                        Line {line}: {why}
+                      </p>
+                    ))}
                   {result.bugFoundMessage && <p className="result-feedback">Input: {result.bugFoundMessage}</p>}
                   {result.fix?.error && <p className="result-feedback">Fix: {result.fix.error}</p>}
-                  {result.fix && (
+                  {result.fix && !isReview && (
                     <p className="result-feedback">
                       Tests passed: {result.fix.passed} / {result.fix.total}
                     </p>
