@@ -6,7 +6,7 @@
 .admin-dashboard-loading {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: var(--lc-text-secondary);
   font-size: 16px;
 }
 
@@ -21,7 +21,7 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-dashboard-refresh {
@@ -47,8 +47,8 @@
 }
 
 .admin-stat-card {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -77,13 +77,13 @@
 .admin-stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 4px;
 }
 
 .admin-stat-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-dashboard-sections {
@@ -93,8 +93,8 @@
 }
 
 .admin-dashboard-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
 }
@@ -103,7 +103,7 @@
   margin: 0 0 16px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-quick-actions {
@@ -113,19 +113,19 @@
 }
 
 .admin-quick-action-btn {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   padding: 12px 16px;
   cursor: pointer;
   font-size: 14px;
   text-align: left;
   transition: all 0.2s;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-quick-action-btn:hover {
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-color: #3b82f6;
   color: #3b82f6;
 }

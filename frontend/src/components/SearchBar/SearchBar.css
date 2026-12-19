@@ -10,8 +10,8 @@
 .search-input-wrapper {
   display: flex;
   align-items: center;
-  background: white;
-  border: 2px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 2px solid var(--lc-border);
   border-radius: 8px;
   padding: 8px 12px;
   transition: all 0.2s;
@@ -37,7 +37,7 @@
   cursor: pointer;
   padding: 4px 8px;
   font-size: 18px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   transition: color 0.2s;
 }
 
@@ -51,8 +51,8 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   margin-top: 4px;
   max-height: 400px;
@@ -69,7 +69,7 @@
   padding: 8px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -84,11 +84,11 @@
 }
 
 .suggestion-item:hover {
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
 }
 
 .suggestion-item.recent {
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .recent-icon {
@@ -100,8 +100,8 @@
   top: 100%;
   right: 0;
   margin-top: 8px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   width: 300px;
@@ -113,14 +113,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .filters-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .close-filters {
@@ -128,7 +128,7 @@
   border: none;
   cursor: pointer;
   font-size: 20px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   padding: 0;
   width: 24px;
   height: 24px;
@@ -138,7 +138,7 @@
 }
 
 .close-filters:hover {
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .filters-content {
@@ -154,16 +154,16 @@
   margin-bottom: 6px;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .filter-group select {
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
 }
 
 .filter-group input[type="checkbox"] {
@@ -198,8 +198,8 @@
 }
 
 .clear-filters {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--lc-darker-bg);
+  color: var(--lc-text-primary);
 }
 
 .clear-filters:hover {

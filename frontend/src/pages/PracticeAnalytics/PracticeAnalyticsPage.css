@@ -1,6 +1,6 @@
 .practice-analytics-wrapper {
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--lc-card-hover);
 }
 
 .practice-analytics-main {
@@ -59,8 +59,8 @@
 }
 
 .analytics-error-banner {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
   padding: 12px 16px;
   border-radius: 8px;
   margin-bottom: 20px;
@@ -75,8 +75,8 @@
 }
 
 .kpi-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 10px;
   padding: 18px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -85,7 +85,7 @@
 .kpi-label {
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--lc-text-secondary);
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -93,13 +93,13 @@
 .kpi-value {
   font-size: 26px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--lc-text-primary);
   margin-bottom: 4px;
 }
 
 .kpi-sub {
   font-size: 12px;
-  color: #64748b;
+  color: var(--lc-text-secondary);
 }
 
 .analytics-split-grid {
@@ -115,8 +115,8 @@
 }
 
 .analytics-panel {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 10px;
   padding: 20px;
 }
@@ -124,11 +124,11 @@
 .analytics-panel h2 {
   margin: 0 0 16px 0;
   font-size: 17px;
-  color: #1e293b;
+  color: var(--lc-text-primary);
 }
 
 .empty-panel-text {
-  color: #64748b;
+  color: var(--lc-text-secondary);
   font-size: 13.5px;
 }
 
@@ -141,14 +141,14 @@
 .analytics-table th,
 .analytics-table td {
   padding: 10px 8px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--lc-border);
   text-align: left;
 }
 
 .analytics-table th {
-  color: #475569;
+  color: var(--lc-text-secondary);
   font-weight: 600;
-  background: #f8fafc;
+  background: var(--lc-card-hover);
 }
 
 .cat-name {
@@ -167,9 +167,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--lc-card-hover);
 }
 
 .plan-item.done {
@@ -179,13 +179,13 @@
 
 .plan-item strong {
   font-size: 13.5px;
-  color: #0f172a;
+  color: var(--lc-text-primary);
 }
 
 .plan-item p {
   margin: 3px 0 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--lc-text-secondary);
 }
 
 .plan-progress {

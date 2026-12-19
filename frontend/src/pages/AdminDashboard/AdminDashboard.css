@@ -49,7 +49,7 @@
 }
 
 .admin-stat-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 1.5rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -106,13 +106,13 @@
 .admin-stat-value {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 0.25rem;
 }
 
 .admin-stat-label {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 /* Section Styles */
@@ -125,7 +125,7 @@
 .admin-dashboard-section-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 1.5rem;
 }
 
@@ -137,7 +137,7 @@
 }
 
 .admin-action-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -192,19 +192,19 @@
 .admin-action-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .admin-action-description {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.5;
 }
 
 /* Applications Section */
 .admin-dashboard-applications {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 3rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -225,18 +225,18 @@
 .admin-applications-empty-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .admin-applications-empty-text {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 /* Jobs Section */
 .admin-dashboard-jobs {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 3rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -257,13 +257,13 @@
 .admin-jobs-empty-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .admin-jobs-empty-text {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 1.5rem;
 }
 

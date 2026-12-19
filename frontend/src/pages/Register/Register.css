@@ -12,12 +12,12 @@
 
 /* Seeker Background */
 .register-container-seeker {
-  background: linear-gradient(to bottom right, #eff6ff, #eef2ff, #f0f9ff);
+  background: var(--lc-page-bg);
 }
 
 /* Provider Background */
 .register-container-provider {
-  background: linear-gradient(to bottom right, #f5f3ff, #ede9fe, #faf5ff);
+  background: var(--lc-page-bg);
 }
 
 /* Animated Background */
@@ -82,11 +82,11 @@
 
 .register-form-wrapper {
   backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--lc-card-bg);
   border-radius: 1.5rem;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   padding: 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--lc-border);
   animation: fadeInUp 0.6s ease-out;
 }
 
@@ -107,12 +107,12 @@
 }
 
 .register-icon-wrapper-seeker {
-  background: linear-gradient(to bottom right, #dbeafe, #e0e7ff);
+  background: var(--lc-info-soft);
   box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
 }
 
 .register-icon-wrapper-provider {
-  background: linear-gradient(to bottom right, #e9d5ff, #f3e8ff);
+  background: var(--lc-purple-soft);
   box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.2);
 }
 
@@ -132,13 +132,13 @@
 .register-title {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .register-subtitle {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 /* Form Styles */
@@ -161,23 +161,23 @@
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .register-label-required::after {
   content: ' *';
-  color: #dc2626;
+  color: var(--lc-danger-text);
 }
 
 .register-input {
   width: 100%;
   padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--lc-border);
   border-radius: 0.5rem;
-  background-color: white;
-  color: #111827;
+  background-color: var(--lc-card-bg);
+  color: var(--lc-text-primary);
   transition: all 0.2s ease;
 }
 
@@ -193,7 +193,7 @@
 }
 
 .register-input::placeholder {
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 .register-input-error {
@@ -206,7 +206,7 @@
 }
 
 .register-error-message {
-  color: #dc2626;
+  color: var(--lc-danger-text);
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
@@ -253,7 +253,7 @@
   width: 1.125rem;
   height: 1.125rem;
   margin-top: 0.125rem;
-  border: 2px solid #d1d5db;
+  border: 2px solid var(--lc-border-strong);
   border-radius: 0.25rem;
   cursor: pointer;
   accent-color: #2563eb;
@@ -266,7 +266,7 @@
 
 .register-checkbox-label {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.5;
   cursor: pointer;
 }
@@ -336,7 +336,7 @@
   text-align: center;
   margin-top: 1.5rem;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .register-login-link {
@@ -351,7 +351,7 @@
 }
 
 .register-login-link-seeker:hover {
-  color: #1d4ed8;
+  color: var(--lc-info-text);
   text-decoration: underline;
 }
 
@@ -366,9 +366,9 @@
 
 /* Error Message */
 .register-error {
-  background-color: #fef2f2;
+  background-color: var(--lc-danger-soft);
   border: 1px solid #fecaca;
-  color: #dc2626;
+  color: var(--lc-danger-text);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
   font-size: 0.875rem;
@@ -394,13 +394,13 @@
 
 .register-back-home-link {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .register-back-home-link:hover {
-  color: #111827;
+  color: var(--lc-text-primary);
 }
 
 /* Animations */

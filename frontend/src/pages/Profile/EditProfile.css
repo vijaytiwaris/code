@@ -6,7 +6,7 @@
 }
 
 .edit-profile-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -15,7 +15,7 @@
 .edit-profile-card h1 {
   font-size: 2rem;
   margin-bottom: 2rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 /* Profile Image Section */
@@ -25,7 +25,7 @@
   align-items: center;
   margin-bottom: 2rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .profile-image-preview {
@@ -34,7 +34,7 @@
   border-radius: 50%;
   overflow: hidden;
   margin-bottom: 1rem;
-  background: #f0f0f0;
+  background: var(--lc-darker-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -99,7 +99,7 @@
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .form-group input,
@@ -107,7 +107,7 @@
 .form-group select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.2s;
@@ -132,7 +132,7 @@
   justify-content: flex-end;
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--lc-border);
 }
 
 .btn-primary,
@@ -160,8 +160,8 @@
 }
 
 .btn-secondary {
-  background: #f0f0f0;
-  color: #333;
+  background: var(--lc-darker-bg);
+  color: var(--lc-text-primary);
 }
 
 .btn-secondary:hover:not(:disabled) {

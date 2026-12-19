@@ -150,13 +150,13 @@
 .file-upload-label {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  background: #f3f4f6;
-  border: 2px dashed #d1d5db;
+  background: var(--lc-darker-bg);
+  border: 2px dashed var(--lc-border-strong);
   border-radius: 6px;
   cursor: pointer;
   text-align: center;
   transition: all 0.2s;
-  color: #374151;
+  color: var(--lc-text-primary);
   font-weight: 500;
 }
 
@@ -168,7 +168,7 @@
 
 .file-upload-hint {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 

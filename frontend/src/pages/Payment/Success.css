@@ -6,8 +6,8 @@
 
 .success-content {
   text-align: center;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 48px 32px;
 }
@@ -42,19 +42,19 @@
 .success-content h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 16px 0;
 }
 
 .success-message {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0 0 32px 0;
   line-height: 1.6;
 }
 
 .success-details {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 32px;
@@ -65,7 +65,7 @@
   display: flex;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .detail-item:last-child {
@@ -74,13 +74,13 @@
 
 .detail-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .detail-value {
   font-size: 14px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .success-actions {
@@ -97,7 +97,7 @@
 
 .success-note {
   font-size: 14px;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 

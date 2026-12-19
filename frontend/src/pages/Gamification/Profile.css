@@ -10,7 +10,7 @@
   text-align: center;
   padding: 4rem;
   font-size: 1.2rem;
-  color: #666;
+  color: var(--lc-text-secondary);
 }
 
 .profile-header {
@@ -19,7 +19,7 @@
 
 .profile-header h1 {
   font-size: 2.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 /* Stats Grid */
@@ -31,7 +31,7 @@
 }
 
 .stat-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -46,7 +46,7 @@
 
 .stat-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 0.5rem;
   font-weight: 500;
 }
@@ -54,13 +54,13 @@
 .stat-value {
   font-size: 2rem;
   font-weight: bold;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .stat-subtext {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 .level-progress {
@@ -83,13 +83,13 @@
 
 .progress-text {
   font-size: 0.8rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   text-align: center;
 }
 
 /* Sections */
 .section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -99,13 +99,13 @@
 .section h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .empty-state {
   text-align: center;
   padding: 3rem;
-  color: #999;
+  color: var(--lc-text-muted);
   font-style: italic;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .goal-card {
-  background: #f9f9f9;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   padding: 1.5rem;
   border-left: 4px solid #007bff;
@@ -140,7 +140,7 @@
 .goal-header h3 {
   font-size: 1.2rem;
   margin: 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .goal-status {
@@ -152,7 +152,7 @@
 }
 
 .goal-status-active {
-  background: #e3f2fd;
+  background: var(--lc-info-soft);
   color: #1976d2;
 }
 
@@ -162,12 +162,12 @@
 }
 
 .goal-status-paused {
-  background: #fff3e0;
+  background: var(--lc-warning-soft);
   color: #e65100;
 }
 
 .goal-description {
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 1rem;
   line-height: 1.5;
 }
@@ -180,7 +180,7 @@
   display: flex;
   gap: 1rem;
   font-size: 0.8rem;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 /* Responsive */

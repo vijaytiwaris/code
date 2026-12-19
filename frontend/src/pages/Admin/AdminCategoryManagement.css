@@ -78,13 +78,13 @@
 }
 
 .status-badge.active {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .status-badge.inactive {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .category-actions {

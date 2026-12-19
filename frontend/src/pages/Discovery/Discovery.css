@@ -1,6 +1,6 @@
 .discovery-container {
   min-height: calc(100vh - 200px);
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   padding: 24px 0;
 }
 
@@ -15,13 +15,13 @@
   margin: 0 0 8px 0;
   font-size: 32px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .discovery-header p {
   margin: 0;
   font-size: 16px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .discovery-section {
@@ -34,7 +34,7 @@
   margin: 0 0 20px 0;
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .problems-grid {
@@ -46,8 +46,8 @@
 .discovery-problem-card {
   display: block;
   padding: 16px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   text-decoration: none;
   color: inherit;
@@ -72,7 +72,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   flex: 1;
   min-width: 0;
 }
@@ -96,18 +96,18 @@
 }
 
 .difficulty-easy {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .difficulty-medium {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .difficulty-hard {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .difficulty-expert {
@@ -119,13 +119,13 @@
   display: flex;
   gap: 16px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .loading-state {
   padding: 60px 40px;
   text-align: center;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 

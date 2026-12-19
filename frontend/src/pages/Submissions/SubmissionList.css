@@ -2,7 +2,7 @@
 
 .submission-list-container {
   min-height: calc(100vh - 200px);
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   padding: 24px 0;
 }
 
@@ -19,13 +19,13 @@
 .submission-list-header h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 8px 0;
 }
 
 .submission-list-header p {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
@@ -38,10 +38,10 @@
 
 .filter-select {
   padding: 8px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
   cursor: pointer;
   outline: none;
 }
@@ -52,8 +52,8 @@
 }
 
 .submissions-table {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@
 }
 
 .submissions-table thead {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
 }
 
 .submissions-table th {
@@ -72,19 +72,19 @@
   text-align: left;
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 2px solid #e5e7eb;
+  color: var(--lc-text-primary);
+  border-bottom: 2px solid var(--lc-border);
 }
 
 .submissions-table td {
   padding: 12px 16px;
   font-size: 14px;
-  color: #1f2937;
-  border-bottom: 1px solid #e5e7eb;
+  color: var(--lc-text-primary);
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .submissions-table tbody tr:hover {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
 }
 
 .submissions-table tbody tr:last-child td {
@@ -137,38 +137,38 @@
 }
 
 .status-accepted {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .status-wrong-answer {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .status-time-limit {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .status-memory-limit {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .status-error {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .status-pending {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .status-default {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--lc-darker-bg);
+  color: var(--lc-text-primary);
 }
 
 .best-badge {
@@ -188,8 +188,8 @@
 
 .error-message {
   padding: 16px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
   border-radius: 6px;
   margin-bottom: 16px;
 }
@@ -197,10 +197,10 @@
 .no-submissions {
   text-align: center;
   padding: 48px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 /* Mobile Responsive */

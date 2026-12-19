@@ -2,7 +2,7 @@
 
 .about-container {
   min-height: 100vh;
-  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+  background: var(--lc-page-bg);
 }
 
 .about-hero {
@@ -39,7 +39,7 @@
 }
 
 .about-section-alt {
-  background: white;
+  background: var(--lc-card-bg);
   padding: 3rem;
   border-radius: 1rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -53,14 +53,14 @@
 .about-section-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 1.5rem;
   text-align: center;
 }
 
 .about-section-text {
   font-size: 1.125rem;
-  color: #4b5563;
+  color: var(--lc-text-secondary);
   line-height: 1.8;
   margin-bottom: 1.5rem;
 }
@@ -76,7 +76,7 @@
 }
 
 .about-stat-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2rem;
   text-align: center;
@@ -101,7 +101,7 @@
 
 .about-stat-label {
   font-size: 1rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: 500;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .about-value-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2rem;
   text-align: center;
@@ -146,13 +146,13 @@
 .about-value-title {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 1rem;
 }
 
 .about-value-description {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.6;
 }
 

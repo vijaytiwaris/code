@@ -11,7 +11,7 @@
   text-align: center;
   padding: 4rem;
   font-size: 1.2rem;
-  color: #666;
+  color: var(--lc-text-secondary);
 }
 
 .teams-header {
@@ -23,7 +23,7 @@
 
 .teams-header h1 {
   font-size: 2.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .header-actions {
@@ -75,7 +75,7 @@
 }
 
 .modal-content {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   max-width: 500px;
@@ -87,7 +87,7 @@
 .modal-content h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .form-group {
@@ -98,7 +98,7 @@
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .form-group input,
@@ -106,7 +106,7 @@
 .form-group select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 8px;
   font-size: 1rem;
   font-family: inherit;
@@ -137,7 +137,7 @@
 }
 
 .team-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -152,11 +152,11 @@
 .team-info h3 {
   font-size: 1.3rem;
   margin: 0 0 0.5rem 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .team-description {
-  color: #666;
+  color: var(--lc-text-secondary);
   margin: 0 0 1rem 0;
   line-height: 1.5;
 }
@@ -166,7 +166,7 @@
   flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.9rem;
-  color: #999;
+  color: var(--lc-text-muted);
   margin-bottom: 1rem;
 }
 
@@ -225,7 +225,7 @@
   right: 0;
   width: 400px;
   height: 100vh;
-  background: white;
+  background: var(--lc-card-bg);
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
   z-index: 100;
   display: flex;
@@ -237,20 +237,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .sidebar-header h2 {
   font-size: 1.3rem;
   margin: 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .btn-close {
   background: none;
   border: none;
   font-size: 2rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   cursor: pointer;
   line-height: 1;
   padding: 0;
@@ -262,7 +262,7 @@
 }
 
 .btn-close:hover {
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .sidebar-content {
@@ -274,7 +274,7 @@
 .team-stats {
   margin: 1.5rem 0;
   padding: 1rem;
-  background: #f9f9f9;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
@@ -289,19 +289,19 @@
 }
 
 .stat-label {
-  color: #666;
+  color: var(--lc-text-secondary);
   font-weight: 500;
 }
 
 .stat-value {
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
   text-transform: capitalize;
 }
 
 .sidebar-content h3 {
   font-size: 1.1rem;
   margin: 1.5rem 0 1rem 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .members-list {
@@ -315,7 +315,7 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem;
-  background: #f9f9f9;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
@@ -341,18 +341,18 @@
 
 .member-id {
   font-size: 0.9rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .member-role {
   font-size: 0.8rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   text-transform: capitalize;
 }
 
 .empty {
   text-align: center;
-  color: #999;
+  color: var(--lc-text-muted);
   font-style: italic;
   padding: 2rem;
 }

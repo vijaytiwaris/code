@@ -2,7 +2,7 @@
 
 .contact-container {
   min-height: 100vh;
-  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+  background: var(--lc-page-bg);
 }
 
 .contact-hero {
@@ -41,7 +41,7 @@
 }
 
 .contact-info-section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2.5rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -51,13 +51,13 @@
 .contact-section-title {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 1rem;
 }
 
 .contact-section-description {
   font-size: 1rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.6;
   margin-bottom: 2rem;
 }
@@ -98,18 +98,18 @@
 .contact-info-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 0.25rem;
 }
 
 .contact-info-value {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.5;
 }
 
 .contact-form-section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2.5rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -129,12 +129,12 @@
 .contact-label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .contact-required {
-  color: #dc2626;
+  color: var(--lc-danger-text);
 }
 
 .contact-input,
@@ -142,10 +142,10 @@
   width: 100%;
   padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--lc-border);
   border-radius: 0.5rem;
-  background-color: white;
-  color: #111827;
+  background-color: var(--lc-card-bg);
+  color: var(--lc-text-primary);
   transition: all 0.2s ease;
   font-family: inherit;
 }
@@ -172,7 +172,7 @@
 }
 
 .contact-error {
-  color: #dc2626;
+  color: var(--lc-danger-text);
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }

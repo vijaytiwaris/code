@@ -16,7 +16,7 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-monitoring-controls {
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #374151;
+  color: var(--lc-text-primary);
   cursor: pointer;
 }
 
@@ -50,8 +50,8 @@
 }
 
 .admin-system-health {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
@@ -61,7 +61,7 @@
   margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-health-metrics {
@@ -72,8 +72,8 @@
 
 .admin-health-metric {
   padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
 }
 
@@ -87,7 +87,7 @@
 .admin-health-metric-name {
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-health-status {
@@ -98,23 +98,23 @@
 }
 
 .admin-health-status.status-healthy {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .admin-health-status.status-warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .admin-health-status.status-critical {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .admin-health-metric-value {
   font-size: 16px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-monitoring-sections {
@@ -124,8 +124,8 @@
 }
 
 .admin-monitoring-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
 }
@@ -134,7 +134,7 @@
   margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-queue-status {
@@ -151,7 +151,7 @@
 
 .admin-queue-label {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-transform: uppercase;
   font-weight: 600;
 }
@@ -159,11 +159,11 @@
 .admin-queue-value {
   font-size: 24px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-queue-value.error {
-  color: #dc2626;
+  color: var(--lc-danger-text);
 }
 
 .admin-performance-metrics {
@@ -181,7 +181,7 @@
 .admin-performance-label {
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-performance-bar {
@@ -200,7 +200,7 @@
 
 .admin-performance-value {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-align: right;
 }
 
@@ -212,7 +212,7 @@
 .admin-error-empty {
   padding: 40px 20px;
   text-align: center;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 

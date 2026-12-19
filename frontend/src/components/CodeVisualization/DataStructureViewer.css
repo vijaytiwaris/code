@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -12,22 +12,22 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .ds-viewer-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-viewer-info {
   display: flex;
   gap: 16px;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .ds-viewer-content {
@@ -46,7 +46,7 @@
 .ds-array-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-array-items {
@@ -60,15 +60,15 @@
   flex-direction: column;
   align-items: center;
   padding: 12px;
-  background: #f3f4f6;
-  border: 2px solid #d1d5db;
+  background: var(--lc-darker-bg);
+  border: 2px solid var(--lc-border-strong);
   border-radius: 6px;
   min-width: 60px;
 }
 
 .ds-array-index {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 4px;
 }
 
@@ -81,7 +81,7 @@
 
 .ds-array-meta {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 /* Tree Visualization */
@@ -94,12 +94,12 @@
 .ds-tree-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-tree-content {
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
@@ -125,8 +125,8 @@
 
 .ds-tree-node-child {
   padding: 8px 16px;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
   border-radius: 6px;
   font-weight: 500;
 }
@@ -134,7 +134,7 @@
 .ds-tree-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 /* Graph Visualization */
@@ -147,12 +147,12 @@
 .ds-graph-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-graph-content {
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
@@ -174,18 +174,18 @@
 .ds-graph-edges {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
 }
 
 .ds-graph-edges-header {
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 8px;
 }
 
 .ds-graph-edge {
   padding: 6px 12px;
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-radius: 4px;
   font-size: 14px;
   margin-bottom: 4px;
@@ -194,7 +194,7 @@
 .ds-graph-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 /* HashMap Visualization */
@@ -207,7 +207,7 @@
 .ds-hashmap-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-hashmap-items {
@@ -219,7 +219,7 @@
 .ds-hashmap-item {
   display: flex;
   padding: 12px;
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-left: 4px solid #8b5cf6;
   border-radius: 4px;
 }
@@ -246,7 +246,7 @@
 .ds-stack-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-stack-items {
@@ -255,7 +255,7 @@
   align-items: center;
   gap: 4px;
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   min-height: 200px;
   justify-content: flex-end;
@@ -275,7 +275,7 @@
 .ds-stack-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 /* Queue Visualization */
@@ -288,7 +288,7 @@
 .ds-queue-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-queue-items {
@@ -296,7 +296,7 @@
   align-items: center;
   gap: 8px;
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   overflow-x: auto;
 }
@@ -324,7 +324,7 @@
 .ds-queue-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 /* Linked List Visualization */
@@ -337,7 +337,7 @@
 .ds-linkedlist-header {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .ds-linkedlist-items {
@@ -345,7 +345,7 @@
   align-items: center;
   gap: 8px;
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   overflow-x: auto;
   flex-wrap: wrap;
@@ -369,14 +369,14 @@
 
 .ds-linkedlist-arrow {
   font-size: 24px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: bold;
 }
 
 .ds-linkedlist-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 .ds-empty,
@@ -384,7 +384,7 @@
 .ds-unknown {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 

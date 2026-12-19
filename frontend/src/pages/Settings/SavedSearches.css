@@ -15,12 +15,12 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .saved-searches-form {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
@@ -29,7 +29,7 @@
 .saved-searches-form h2 {
   margin: 0 0 20px 0;
   font-size: 20px;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .form-group {
@@ -40,13 +40,13 @@
   display: block;
   margin-bottom: 6px;
   font-weight: 500;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .form-group input {
   width: 100%;
   padding: 10px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
 }
@@ -72,7 +72,7 @@
 .saved-searches-empty {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: var(--lc-text-secondary);
   font-size: 16px;
 }
 
@@ -81,8 +81,8 @@
 }
 
 .saved-search-item {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -111,23 +111,23 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .saved-search-date {
   font-size: 12px;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 .saved-search-query {
   font-size: 14px;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 8px;
 }
 
 .saved-search-filters {
   font-size: 13px;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 .saved-search-actions {

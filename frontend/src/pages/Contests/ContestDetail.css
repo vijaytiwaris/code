@@ -2,7 +2,7 @@
 
 .contest-detail-container {
   min-height: calc(100vh - 200px);
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   padding: 24px 0;
 }
 
@@ -13,8 +13,8 @@
 }
 
 .contest-detail-header {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
@@ -31,7 +31,7 @@
 .contest-detail-title {
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
   flex: 1;
 }
@@ -45,8 +45,8 @@
 }
 
 .contest-type-badge.weekly {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .contest-type-badge.biweekly {
@@ -55,13 +55,13 @@
 }
 
 .contest-type-badge.special {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .contest-type-badge.practice {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .contest-header-meta {
@@ -70,7 +70,7 @@
   gap: 16px;
   flex-wrap: wrap;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .contest-status-badge {
@@ -79,15 +79,15 @@
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .contest-registration-section {
   text-align: center;
   padding: 32px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   margin-bottom: 24px;
 }
@@ -100,7 +100,7 @@
 }
 
 .registration-prompt p {
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
@@ -128,7 +128,7 @@
   display: flex;
   gap: 8px;
   margin-bottom: 24px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--lc-border);
   overflow-x: auto;
 }
 
@@ -139,7 +139,7 @@
   border-bottom: 2px solid transparent;
   font-size: 16px;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   cursor: pointer;
   transition: all 0.2s;
   margin-bottom: -2px;
@@ -156,8 +156,8 @@
 }
 
 .contest-tab-content {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 32px;
 }
@@ -173,10 +173,10 @@
 .contest-section h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 16px 0;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .info-grid {
@@ -193,13 +193,13 @@
 
 .info-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: 500;
 }
 
 .info-value {
   font-size: 16px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   font-weight: 600;
 }
 
@@ -207,7 +207,7 @@
 .prizes-content {
   font-size: 15px;
   line-height: 1.8;
-  color: #374151;
+  color: var(--lc-text-primary);
   white-space: pre-wrap;
 }
 
@@ -226,8 +226,8 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   text-decoration: none;
   color: inherit;
@@ -236,7 +236,7 @@
 
 .contest-problem-item:hover {
   border-color: #3b82f6;
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .problem-order {
@@ -260,7 +260,7 @@
 .problem-info h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 8px 0;
 }
 
@@ -269,7 +269,7 @@
   gap: 12px;
   align-items: center;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .difficulty-badge {
@@ -281,31 +281,31 @@
 }
 
 .difficulty-badge.easy {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .difficulty-badge.medium {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .difficulty-badge.hard {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .difficulty-badge.expert {
-  background: #e9d5ff;
-  color: #6b21a8;
+  background: var(--lc-purple-soft);
+  color: var(--lc-purple-text);
 }
 
 .locked-badge {
   padding: 4px 8px;
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-radius: 4px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .contest-leaderboard-section {
@@ -325,19 +325,19 @@
 
 .announcement-item {
   padding: 20px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
 }
 
 .announcement-item.pinned {
   border-left: 4px solid #3b82f6;
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .announcement-item.important {
   border-left: 4px solid #ef4444;
-  background: #fef2f2;
+  background: var(--lc-danger-soft);
 }
 
 .announcement-header {
@@ -351,7 +351,7 @@
 .announcement-header h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
   flex: 1;
 }
@@ -365,19 +365,19 @@
 }
 
 .pinned-badge {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .important-badge {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .announcement-content {
   font-size: 15px;
   line-height: 1.6;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 12px;
   white-space: pre-wrap;
 }
@@ -386,7 +386,7 @@
   display: flex;
   gap: 16px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .announcement-type {
@@ -397,14 +397,14 @@
 .no-announcements {
   text-align: center;
   padding: 48px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .error-container {
   text-align: center;
   padding: 48px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   max-width: 600px;
   margin: 48px auto;
@@ -412,12 +412,12 @@
 
 .error-container h2 {
   font-size: 24px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 16px;
 }
 
 .error-container p {
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 24px;
 }
 

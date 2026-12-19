@@ -45,8 +45,8 @@
   right: 0;
   width: 360px;
   max-height: 500px;
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 1000;
@@ -60,14 +60,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .notification-bell-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--lc-text-primary);
 }
 
 .notification-bell-view-all {
@@ -93,13 +93,13 @@
 .notification-bell-empty {
   padding: 40px 16px;
   text-align: center;
-  color: #666;
+  color: var(--lc-text-secondary);
 }
 
 .notification-bell-item {
   display: flex;
   padding: 12px 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--lc-border);
   cursor: pointer;
   transition: background-color 0.2s;
   position: relative;
@@ -131,20 +131,20 @@
 .notification-bell-item-title {
   font-weight: 600;
   font-size: 14px;
-  color: #333;
+  color: var(--lc-text-primary);
   margin-bottom: 4px;
 }
 
 .notification-bell-item-message {
   font-size: 13px;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 4px;
   line-height: 1.4;
 }
 
 .notification-bell-item-time {
   font-size: 12px;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 .notification-bell-mark-read {

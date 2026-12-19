@@ -8,7 +8,7 @@
 .topic-detail-error {
   text-align: center;
   padding: 60px 20px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-size: 18px;
 }
 
@@ -19,7 +19,7 @@
 .topic-detail-header h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 16px 0;
 }
 
@@ -40,7 +40,7 @@
 
 .topic-progress-text {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .topic-detail-content {
@@ -54,7 +54,7 @@
 .topic-problems-section h2 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 20px 0;
 }
 
@@ -66,8 +66,8 @@
 }
 
 .topic-stat-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 20px;
   text-align: center;
@@ -75,14 +75,14 @@
 
 .stat-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 8px;
 }
 
 .stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .topic-weak-areas,
@@ -94,7 +94,7 @@
 .topic-strong-areas h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
@@ -107,8 +107,8 @@
 
 .weak-area-badge {
   padding: 6px 12px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
   border-radius: 6px;
   font-size: 14px;
   font-weight: 600;
@@ -116,8 +116,8 @@
 
 .strong-area-badge {
   padding: 6px 12px;
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
   border-radius: 6px;
   font-size: 14px;
   font-weight: 600;

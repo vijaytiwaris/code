@@ -10,7 +10,7 @@
   text-align: center;
   padding: 4rem;
   font-size: 1.2rem;
-  color: #666;
+  color: var(--lc-text-secondary);
 }
 
 .interview-feedback-header {
@@ -22,7 +22,7 @@
 
 .interview-feedback-header h1 {
   font-size: 2.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .btn-download {
@@ -43,7 +43,7 @@
 
 /* Feedback Sections */
 .feedback-section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -53,7 +53,7 @@
 .feedback-section h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 /* Performance Stats Grid */
@@ -65,7 +65,7 @@
 }
 
 .stat-card {
-  background: #f9f9f9;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   padding: 1.5rem;
   text-align: center;
@@ -73,14 +73,14 @@
 
 .stat-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 0.5rem;
 }
 
 .stat-value {
   font-size: 1.8rem;
   font-weight: bold;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .performance-summary-text {
@@ -93,13 +93,13 @@
 
 .performance-summary-text p {
   margin: 0;
-  color: #333;
+  color: var(--lc-text-primary);
   line-height: 1.6;
 }
 
 /* Performance Graph */
 .performance-graph {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -109,7 +109,7 @@
 .performance-graph h3 {
   font-size: 1.3rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .graph-container {
@@ -119,7 +119,7 @@
   height: 300px;
   gap: 1rem;
   padding: 1rem;
-  background: #f9f9f9;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
@@ -158,14 +158,14 @@
 .graph-label {
   margin-top: 0.5rem;
   font-size: 0.8rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   text-align: center;
 }
 
 .no-data {
   text-align: center;
   padding: 2rem;
-  color: #999;
+  color: var(--lc-text-muted);
   font-style: italic;
 }
 
@@ -189,7 +189,7 @@
 }
 
 .improvement-item {
-  background: #fff3e0;
+  background: var(--lc-warning-soft);
   color: #e65100;
 }
 
@@ -222,7 +222,7 @@
 
 .topic-tag {
   padding: 0.5rem 1rem;
-  background: #e3f2fd;
+  background: var(--lc-info-soft);
   color: #1976d2;
   border-radius: 20px;
   font-size: 0.9rem;

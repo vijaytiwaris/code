@@ -1,7 +1,7 @@
 .admin-layout {
   display: flex;
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--lc-darker-bg);
 }
 
 .admin-sidebar {
@@ -113,7 +113,7 @@
 .admin-sidebar-user-email {
   display: block;
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
   margin-top: 4px;
 }
 
@@ -139,8 +139,8 @@
 }
 
 .admin-header {
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border-bottom: 1px solid var(--lc-border);
   padding: 16px 24px;
   position: sticky;
   top: 0;
@@ -157,7 +157,7 @@
   margin: 0;
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-header-actions {
@@ -176,7 +176,7 @@
 }
 
 .admin-header-link:hover {
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .admin-content {

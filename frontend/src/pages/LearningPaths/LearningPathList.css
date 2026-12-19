@@ -2,7 +2,7 @@
 
 .learning-path-list-container {
   min-height: calc(100vh - 200px);
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   padding: 24px 0;
 }
 
@@ -20,13 +20,13 @@
 .learning-path-list-header h1 {
   font-size: 36px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 8px 0;
 }
 
 .subtitle {
   font-size: 18px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
@@ -45,7 +45,7 @@
 .search-input {
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 8px;
   font-size: 14px;
   outline: none;
@@ -66,15 +66,15 @@
 .filter-group label {
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .filter-select {
   padding: 12px 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 8px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
   cursor: pointer;
   outline: none;
   transition: border-color 0.2s;
@@ -95,8 +95,8 @@
   display: block;
   text-decoration: none;
   color: inherit;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 24px;
   transition: all 0.2s;
@@ -120,7 +120,7 @@
 .path-name {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
   flex: 1;
 }
@@ -137,7 +137,7 @@
 
 .path-description {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   line-height: 1.6;
   margin: 0 0 16px 0;
 }
@@ -157,70 +157,70 @@
 }
 
 .difficulty-beginner {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .difficulty-intermediate {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .difficulty-advanced {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .difficulty-expert {
-  background: #e9d5ff;
-  color: #6b21a8;
+  background: var(--lc-purple-soft);
+  color: var(--lc-purple-text);
 }
 
 .difficulty-unknown {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--lc-darker-bg);
+  color: var(--lc-text-muted);
 }
 
 .time-badge {
   padding: 6px 12px;
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-radius: 6px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .path-progress-section {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
 }
 
 .path-enrollment-status {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
 }
 
 .not-enrolled {
   font-size: 13px;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
   font-style: italic;
 }
 
 .no-paths {
   text-align: center;
   padding: 48px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .error-container {
   text-align: center;
   padding: 48px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   max-width: 600px;
   margin: 0 auto;
@@ -228,12 +228,12 @@
 
 .error-container h2 {
   font-size: 24px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 12px;
 }
 
 .error-container p {
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 24px;
 }
 

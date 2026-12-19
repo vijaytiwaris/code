@@ -156,7 +156,7 @@
 
 .video-chapters-sidebar {
   padding: 20px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   margin-top: 16px;
 }
@@ -164,7 +164,7 @@
 .video-chapters-sidebar h4 {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 16px 0;
 }
 
@@ -178,8 +178,8 @@
   display: flex;
   flex-direction: column;
   padding: 12px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
@@ -188,17 +188,17 @@
 
 .video-chapter-item:hover {
   border-color: #3b82f6;
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .video-chapter-item.active {
   border-color: #3b82f6;
-  background: #dbeafe;
+  background: var(--lc-info-soft);
 }
 
 .chapter-time {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -206,13 +206,13 @@
 .chapter-title {
   font-size: 14px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 4px;
 }
 
 .chapter-description {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 

@@ -16,7 +16,7 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-user-filters {
@@ -26,7 +26,7 @@
 
 .admin-user-search {
   padding: 8px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
   min-width: 200px;
@@ -34,10 +34,10 @@
 
 .admin-user-filter {
   padding: 8px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
 }
 
 .admin-user-management-content {
@@ -47,8 +47,8 @@
 }
 
 .admin-user-list {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -58,11 +58,11 @@
   grid-template-columns: 2fr 1.5fr 1fr 1fr 1.5fr;
   gap: 16px;
   padding: 16px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border-bottom: 1px solid var(--lc-border);
   font-weight: 600;
   font-size: 14px;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-user-list-col {
@@ -76,17 +76,17 @@
   grid-template-columns: 2fr 1.5fr 1fr 1fr 1.5fr;
   gap: 16px;
   padding: 16px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--lc-border);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .admin-user-item:hover {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
 }
 
 .admin-user-item.selected {
-  background: #eff6ff;
+  background: var(--lc-info-soft);
   border-left: 3px solid #3b82f6;
 }
 
@@ -99,13 +99,13 @@
 }
 
 .admin-user-status-active {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .admin-user-status-suspended {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .admin-user-status-banned {
@@ -114,8 +114,8 @@
 }
 
 .admin-user-action-btn {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-darker-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 4px;
   padding: 4px 8px;
   cursor: pointer;
@@ -129,8 +129,8 @@
 }
 
 .admin-user-action-btn.danger {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
   border-color: #fecaca;
 }
 
@@ -142,12 +142,12 @@
 .admin-user-empty {
   padding: 60px 20px;
   text-align: center;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-user-details {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   position: sticky;
@@ -160,7 +160,7 @@
   margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-user-details-content {
@@ -178,30 +178,30 @@
 .admin-user-detail-item label {
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-transform: uppercase;
 }
 
 .admin-user-detail-item span {
   font-size: 14px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-user-warnings {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
 }
 
 .admin-user-warnings h3 {
   margin: 0 0 12px 0;
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-user-no-warnings {
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-size: 14px;
   margin: 0;
 }
@@ -214,8 +214,8 @@
 
 .admin-user-warning-item {
   padding: 12px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
 }
 
@@ -235,8 +235,8 @@
 }
 
 .admin-user-warning-type-warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .admin-user-warning-type-strike {
@@ -245,8 +245,8 @@
 }
 
 .admin-user-warning-type-ban {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .admin-user-warning-type-suspension {
@@ -256,25 +256,25 @@
 
 .admin-user-warning-date {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-user-warning-reason {
   font-size: 14px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 4px;
 }
 
 .admin-user-warning-description {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 4px;
 }
 
 .admin-user-warning-expires {
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--lc-text-muted);
 }
 
 .admin-modal-overlay {
@@ -291,7 +291,7 @@
 }
 
 .admin-modal {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 8px;
   padding: 24px;
   max-width: 500px;
@@ -304,12 +304,12 @@
   margin: 0 0 16px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-modal p {
   margin: 0 0 16px 0;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-modal-form {
@@ -320,13 +320,13 @@
   display: block;
   margin-bottom: 8px;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-modal-form textarea {
   width: 100%;
   padding: 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
   font-family: inherit;

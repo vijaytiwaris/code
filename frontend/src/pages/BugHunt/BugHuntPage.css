@@ -2,7 +2,7 @@
 
 .bug-hunt-page-wrapper {
   min-height: 100vh;
-  background-color: #f8fafc;
+  background-color: var(--lc-card-hover);
 }
 
 .bug-hunt-main {
@@ -41,8 +41,8 @@
 
 /* Sidebar */
 .bug-hunt-sidebar {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 10px;
   padding: 16px;
   height: fit-content;
@@ -51,7 +51,7 @@
 .bug-hunt-sidebar h3 {
   margin: 0 0 14px 0;
   font-size: 16px;
-  color: #1e293b;
+  color: var(--lc-text-primary);
 }
 
 .challenge-cards-list {
@@ -61,22 +61,22 @@
 }
 
 .challenge-card-item {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 12px;
-  background: #fafafa;
+  background: var(--lc-card-hover);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .challenge-card-item:hover {
-  background: #ffffff;
+  background: var(--lc-card-bg);
   border-color: #6366f1;
   transform: translateY(-1px);
 }
 
 .challenge-card-item.active {
-  background: #eff6ff;
+  background: var(--lc-info-soft);
   border-color: #3b82f6;
   box-shadow: 0 2px 6px rgba(59, 130, 246, 0.15);
 }
@@ -93,33 +93,33 @@
   padding: 2px 7px;
   border-radius: 4px;
 }
-.diff-pill.easy { background: #dcfce7; color: #15803d; }
-.diff-pill.medium { background: #fef3c7; color: #b45309; }
-.diff-pill.hard { background: #fee2e2; color: #b91c1c; }
+.diff-pill.easy { background: var(--lc-success-soft); color: #15803d; }
+.diff-pill.medium { background: var(--lc-warning-soft); color: var(--lc-warning-text); }
+.diff-pill.hard { background: var(--lc-danger-soft); color: var(--lc-danger-text); }
 
 .lang-pill {
   font-size: 10.5px;
-  color: #64748b;
+  color: var(--lc-text-secondary);
   font-weight: 600;
 }
 
 .challenge-card-item h4 {
   margin: 0 0 4px 0;
   font-size: 13.5px;
-  color: #0f172a;
+  color: var(--lc-text-primary);
 }
 
 .challenge-card-item p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--lc-text-secondary);
   line-height: 1.4;
 }
 
 /* Workspace */
 .bug-hunt-workspace {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 10px;
   padding: 24px;
 }
@@ -127,12 +127,12 @@
 .workspace-header h2 {
   margin: 0 0 6px 0;
   font-size: 22px;
-  color: #0f172a;
+  color: var(--lc-text-primary);
 }
 
 .challenge-desc {
   font-size: 14px;
-  color: #475569;
+  color: var(--lc-text-secondary);
   margin: 0 0 20px 0;
 }
 
@@ -174,7 +174,7 @@
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--lc-text-primary);
   margin-bottom: 6px;
 }
 
@@ -186,7 +186,7 @@
 .step-input, .step-textarea, .step-select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 6px;
   font-size: 13px;
   font-family: inherit;
@@ -195,7 +195,7 @@
 
 .step-textarea {
   font-family: 'Fira Code', monospace;
-  background: #fafafa;
+  background: var(--lc-card-hover);
 }
 
 .step-input:focus, .step-textarea:focus, .step-select:focus {
@@ -238,10 +238,10 @@
   margin-top: 24px;
   padding: 18px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--lc-border);
 }
 .attempt-result-card.success { background: #f0fdf4; border-color: #86efac; }
-.attempt-result-card.failed { background: #fef2f2; border-color: #fca5a5; }
+.attempt-result-card.failed { background: var(--lc-danger-soft); border-color: #fca5a5; }
 
 .result-score-banner {
   display: flex;
@@ -255,8 +255,8 @@
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border-strong);
 }
 
 .score-breakdown-grid {
@@ -267,11 +267,11 @@
 }
 
 .breakdown-card {
-  background: #ffffff;
+  background: var(--lc-card-bg);
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 12.5px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--lc-border);
   display: flex;
   justify-content: space-between;
 }
@@ -280,7 +280,7 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: #1e293b;
+  color: var(--lc-text-primary);
 }
 
 @media (max-width: 1024px) {

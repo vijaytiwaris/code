@@ -10,7 +10,7 @@
   text-align: center;
   padding: 4rem;
   font-size: 1.2rem;
-  color: #666;
+  color: var(--lc-text-secondary);
 }
 
 .friends-header {
@@ -19,12 +19,12 @@
 
 .friends-header h1 {
   font-size: 2.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 /* Add Friend Section */
 .add-friend-section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -34,7 +34,7 @@
 .add-friend-section h2 {
   font-size: 1.3rem;
   margin-bottom: 1rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .add-friend-form {
@@ -45,7 +45,7 @@
 .add-friend-form input {
   flex: 1;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--lc-border-strong);
   border-radius: 8px;
   font-size: 1rem;
 }
@@ -76,7 +76,7 @@
   display: flex;
   gap: 0.5rem;
   margin-bottom: 2rem;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 2px solid var(--lc-border);
 }
 
 .tab {
@@ -86,7 +86,7 @@
   border-bottom: 2px solid transparent;
   font-size: 1rem;
   font-weight: 500;
-  color: #666;
+  color: var(--lc-text-secondary);
   cursor: pointer;
   transition: color 0.2s;
   margin-bottom: -2px;
@@ -111,7 +111,7 @@
 
 .friend-card,
 .request-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -158,13 +158,13 @@
 .request-details h3 {
   font-size: 1.1rem;
   margin: 0 0 0.25rem 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .friend-meta,
 .request-meta {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin: 0;
 }
 

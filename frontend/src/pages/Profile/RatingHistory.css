@@ -2,7 +2,7 @@
 
 .rating-history-container {
   min-height: calc(100vh - 200px);
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   padding: 24px 0;
 }
 
@@ -22,13 +22,13 @@
 .rating-history-header h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
 }
 
 .current-rating-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 32px;
   margin-bottom: 32px;
@@ -37,7 +37,7 @@
 .current-rating-section h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 24px 0;
 }
 
@@ -56,19 +56,19 @@
 
 .stat-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: 500;
 }
 
 .stat-value {
   font-size: 18px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   font-weight: 600;
 }
 
 .rating-graph-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 32px;
   margin-bottom: 32px;
@@ -77,7 +77,7 @@
 .rating-graph-section h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 24px 0;
 }
 
@@ -89,9 +89,9 @@
 }
 
 .rating-graph {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
-  background: white;
+  background: var(--lc-card-bg);
 }
 
 .data-point {
@@ -115,7 +115,7 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .legend-color {
@@ -127,12 +127,12 @@
 .no-history {
   text-align: center;
   padding: 48px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .rating-history-table-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 32px;
 }
@@ -140,7 +140,7 @@
 .rating-history-table-section h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 24px 0;
 }
 
@@ -154,7 +154,7 @@
 }
 
 .history-table thead {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
 }
 
 .history-table th {
@@ -162,19 +162,19 @@
   text-align: left;
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 2px solid #e5e7eb;
+  color: var(--lc-text-primary);
+  border-bottom: 2px solid var(--lc-border);
 }
 
 .history-table td {
   padding: 12px 16px;
   font-size: 14px;
-  color: #1f2937;
-  border-bottom: 1px solid #e5e7eb;
+  color: var(--lc-text-primary);
+  border-bottom: 1px solid var(--lc-border);
 }
 
 .history-table tbody tr:hover {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
 }
 
 .history-table td.positive {
@@ -200,8 +200,8 @@
 .error-container {
   text-align: center;
   padding: 48px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   max-width: 600px;
   margin: 48px auto;
@@ -209,12 +209,12 @@
 
 .error-container h2 {
   font-size: 24px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin-bottom: 16px;
 }
 
 .error-container p {
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 24px;
 }
 

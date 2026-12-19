@@ -16,7 +16,7 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-report-filters {
@@ -26,10 +26,10 @@
 
 .admin-report-filter {
   padding: 8px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
 }
 
 .admin-content-moderation-content {
@@ -48,15 +48,15 @@
 .admin-reports-empty {
   padding: 60px 20px;
   text-align: center;
-  color: #6b7280;
-  background: white;
-  border: 1px solid #e5e7eb;
+  color: var(--lc-text-muted);
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
 }
 
 .admin-report-item {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
@@ -70,7 +70,7 @@
 .admin-report-item.selected {
   border-color: #3b82f6;
   border-left: 3px solid #3b82f6;
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .admin-report-header {
@@ -96,18 +96,18 @@
 }
 
 .admin-report-status.status-pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .admin-report-status.status-reviewing {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .admin-report-status.status-resolved {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .admin-report-status.status-dismissed {
@@ -129,8 +129,8 @@
 }
 
 .admin-report-priority.priority-urgent {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .admin-report-priority.priority-high {
@@ -139,8 +139,8 @@
 }
 
 .admin-report-priority.priority-medium {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .admin-report-priority.priority-low {
@@ -150,28 +150,28 @@
 
 .admin-report-type {
   padding: 4px 8px;
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   border-radius: 4px;
   font-size: 11px;
   font-weight: 600;
   text-transform: capitalize;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-report-date {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-report-reason {
   font-size: 14px;
-  color: #374151;
+  color: var(--lc-text-primary);
   margin-bottom: 8px;
 }
 
 .admin-report-description {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 12px;
 }
 
@@ -191,8 +191,8 @@
 }
 
 .admin-report-details {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   position: sticky;
@@ -205,7 +205,7 @@
   margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-report-details-content {
@@ -223,30 +223,30 @@
 .admin-report-detail-item label {
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-transform: uppercase;
 }
 
 .admin-report-detail-item span,
 .admin-report-detail-item p {
   font-size: 14px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
 }
 
 .admin-report-actions {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
 }
 
 .admin-modal-select {
   width: 100%;
   padding: 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--lc-card-bg);
 }
 
 .admin-modal-select:focus {

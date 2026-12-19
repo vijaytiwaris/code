@@ -7,7 +7,7 @@
 .study-plan-loading {
   text-align: center;
   padding: 60px 20px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-size: 18px;
 }
 
@@ -19,19 +19,19 @@
 .study-plan-header h1 {
   font-size: 36px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
 .study-plan-header p {
   font-size: 18px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
 .daily-plan-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 32px;
   margin-bottom: 32px;
@@ -49,13 +49,13 @@
 .daily-plan-header h2 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0;
 }
 
 .daily-plan-date {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .daily-plan-stats {
@@ -70,20 +70,20 @@
   flex-direction: column;
   align-items: center;
   padding: 16px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
 }
 
 .daily-stat .stat-label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin-bottom: 8px;
 }
 
 .daily-stat .stat-value {
   font-size: 24px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .daily-difficulty-breakdown {
@@ -93,7 +93,7 @@
 .daily-difficulty-breakdown h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
@@ -108,26 +108,26 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 6px;
 }
 
 .difficulty-label {
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .difficulty-count {
   font-size: 18px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .daily-problems-list h3 {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 20px 0;
 }
 
@@ -154,8 +154,8 @@
 }
 
 .study-plan-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 32px;
   margin-bottom: 32px;
@@ -164,7 +164,7 @@
 .study-plan-overview h2 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 20px 0;
 }
 
@@ -189,19 +189,19 @@
 
 .study-plan-progress-text {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .study-plan-dates {
   display: flex;
   gap: 24px;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .reminder-settings-section {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 32px;
 }
@@ -209,7 +209,7 @@
 .reminder-settings-section h2 {
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 20px 0;
 }
 
@@ -225,7 +225,7 @@
   gap: 12px;
   cursor: pointer;
   font-size: 16px;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .reminder-toggle input[type="checkbox"] {
@@ -243,12 +243,12 @@
 
 .reminder-time label {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .time-input {
   padding: 8px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 14px;
 }

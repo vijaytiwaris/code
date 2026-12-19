@@ -66,11 +66,11 @@
 }
 
 .stat-icon-problems {
-  background: #e3f2fd;
+  background: var(--lc-info-soft);
 }
 
 .stat-icon-rating {
-  background: #fff3e0;
+  background: var(--lc-warning-soft);
 }
 
 .stat-icon-streak {
@@ -78,7 +78,7 @@
 }
 
 .stat-icon-contests {
-  background: #f3e5f5;
+  background: var(--lc-purple-soft);
 }
 
 .stat-icon-submissions {

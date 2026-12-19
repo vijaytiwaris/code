@@ -2,35 +2,35 @@
 
 .markdown-renderer {
   line-height: 1.8;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .markdown-renderer h1 {
   font-size: 28px;
   font-weight: 700;
   margin: 24px 0 16px 0;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .markdown-renderer h2 {
   font-size: 24px;
   font-weight: 600;
   margin: 20px 0 12px 0;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .markdown-renderer h3 {
   font-size: 20px;
   font-weight: 600;
   margin: 16px 0 10px 0;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .markdown-renderer h4 {
   font-size: 18px;
   font-weight: 600;
   margin: 14px 0 8px 0;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .markdown-renderer p {
@@ -51,7 +51,7 @@
 
 .markdown-renderer hr {
   border: none;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
   margin: 24px 0;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .markdown-inline-code {
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   padding: 2px 6px;
   border-radius: 4px;
   color: #e11d48;
@@ -94,7 +94,7 @@
 
 .markdown-renderer strong {
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 

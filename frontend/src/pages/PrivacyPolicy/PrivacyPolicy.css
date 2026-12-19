@@ -2,7 +2,7 @@
 
 .privacy-container {
   min-height: 100vh;
-  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+  background: var(--lc-page-bg);
 }
 
 .privacy-hero {
@@ -35,7 +35,7 @@
 }
 
 .privacy-intro {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2rem;
   margin-bottom: 3rem;
@@ -44,12 +44,12 @@
 
 .privacy-intro-text {
   font-size: 1.125rem;
-  color: #4b5563;
+  color: var(--lc-text-secondary);
   line-height: 1.8;
 }
 
 .privacy-section {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 1rem;
   padding: 2.5rem;
   margin-bottom: 2rem;
@@ -59,7 +59,7 @@
 .privacy-section-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--lc-text-primary);
   margin-bottom: 1.5rem;
 }
 
@@ -71,7 +71,7 @@
 
 .privacy-section-item {
   font-size: 1rem;
-  color: #4b5563;
+  color: var(--lc-text-secondary);
   line-height: 1.8;
   margin-bottom: 1rem;
   padding-left: 1.5rem;
@@ -93,13 +93,13 @@
 
 .privacy-section-text {
   font-size: 1rem;
-  color: #4b5563;
+  color: var(--lc-text-secondary);
   line-height: 1.8;
   margin-bottom: 1rem;
 }
 
 .privacy-contact-info {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 0.5rem;
   padding: 1.5rem;
   margin-top: 1rem;
@@ -107,7 +107,7 @@
 
 .privacy-contact-info p {
   font-size: 1rem;
-  color: #4b5563;
+  color: var(--lc-text-secondary);
   margin-bottom: 0.5rem;
 }
 
@@ -116,7 +116,7 @@
 }
 
 .privacy-contact-info strong {
-  color: #111827;
+  color: var(--lc-text-primary);
 }
 
 @media (max-width: 768px) {

@@ -1,5 +1,5 @@
 .badge-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -73,7 +73,7 @@
   font-size: 1.2rem;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .badge-card-sm .badge-name {
@@ -86,7 +86,7 @@
 
 .badge-description {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin: 0 0 0.75rem 0;
   line-height: 1.4;
 }
@@ -95,7 +95,7 @@
   display: flex;
   gap: 1rem;
   font-size: 0.8rem;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 .badge-type {

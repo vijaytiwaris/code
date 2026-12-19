@@ -12,13 +12,13 @@
 .company-list-header h1 {
   font-size: 36px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
 .company-list-header p {
   font-size: 18px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
@@ -33,7 +33,7 @@
   width: 100%;
   max-width: 500px;
   padding: 12px 16px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--lc-border);
   border-radius: 8px;
   font-size: 16px;
   transition: border-color 0.2s;
@@ -52,18 +52,18 @@
 
 .filter-btn {
   padding: 8px 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
-  background: white;
+  background: var(--lc-card-bg);
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--lc-text-primary);
   transition: all 0.2s;
 }
 
 .filter-btn:hover {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-color: #3b82f6;
 }
 
@@ -77,7 +77,7 @@
 .company-list-empty {
   text-align: center;
   padding: 60px 20px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-size: 18px;
 }
 
@@ -88,8 +88,8 @@
 }
 
 .company-card {
-  background: white;
-  border: 2px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 2px solid var(--lc-border);
   border-radius: 12px;
   padding: 24px;
   text-decoration: none;
@@ -114,7 +114,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-radius: 8px;
   padding: 12px;
 }
@@ -128,7 +128,7 @@
 .company-card-name {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
@@ -142,23 +142,23 @@
 }
 
 .company-tag-faang {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .company-tag-productbased {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .company-tag-servicebased {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .company-card-description {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0 0 16px 0;
   flex: 1;
   line-height: 1.6;

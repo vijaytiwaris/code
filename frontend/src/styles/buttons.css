@@ -100,18 +100,18 @@
 /* Outline Button */
 .btn-outline {
   background: transparent;
-  color: #374151;
-  border: 2px solid #e5e7eb;
+  color: var(--lc-text-primary);
+  border: 2px solid var(--lc-border);
 }
 
 .btn-outline:hover {
-  background: #f9fafb;
-  border-color: #d1d5db;
-  color: #111827;
+  background: var(--lc-card-hover);
+  border-color: var(--lc-border-strong);
+  color: var(--lc-text-primary);
 }
 
 .btn-outline:active {
-  background: #f3f4f6;
+  background: var(--lc-darker-bg);
   transform: scale(0.98);
 }
 
@@ -122,12 +122,12 @@
 /* Ghost Button */
 .btn-ghost {
   background: transparent;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .btn-ghost:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--lc-darker-bg);
+  color: var(--lc-text-primary);
 }
 
 .btn-ghost:active {

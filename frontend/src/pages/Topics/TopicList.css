@@ -12,13 +12,13 @@
 .topic-list-header h1 {
   font-size: 36px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
 .topic-list-header p {
   font-size: 18px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0;
 }
 
@@ -30,7 +30,7 @@
   width: 100%;
   max-width: 500px;
   padding: 12px 16px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--lc-border);
   border-radius: 8px;
   font-size: 16px;
   transition: border-color 0.2s;
@@ -45,7 +45,7 @@
 .topic-list-empty {
   text-align: center;
   padding: 60px 20px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-size: 18px;
 }
 
@@ -56,8 +56,8 @@
 }
 
 .topic-card {
-  background: white;
-  border: 2px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 2px solid var(--lc-border);
   border-radius: 12px;
   padding: 24px;
   text-decoration: none;
@@ -88,13 +88,13 @@
 .topic-card-name {
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
   margin: 0 0 12px 0;
 }
 
 .topic-card-description {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   margin: 0 0 16px 0;
   flex: 1;
   line-height: 1.6;

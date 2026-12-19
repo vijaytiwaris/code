@@ -1,5 +1,5 @@
 .interview-timer {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -24,7 +24,7 @@
 .timer-time {
   font-size: 2.5rem;
   font-weight: bold;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
   font-family: 'Courier New', monospace;
 }
 

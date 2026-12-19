@@ -21,7 +21,7 @@
   margin: 0;
   font-size: 28px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-review-filters {
@@ -32,17 +32,17 @@
 
 .admin-review-filter-btn {
   padding: 8px 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
-  background: white;
+  background: var(--lc-card-bg);
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s;
-  color: #374151;
+  color: var(--lc-text-primary);
 }
 
 .admin-review-filter-btn:hover {
-  background: #f9fafb;
+  background: var(--lc-card-hover);
   border-color: #3b82f6;
 }
 
@@ -68,15 +68,15 @@
 .admin-reviews-empty {
   padding: 60px 20px;
   text-align: center;
-  color: #6b7280;
-  background: white;
-  border: 1px solid #e5e7eb;
+  color: var(--lc-text-muted);
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
 }
 
 .admin-review-item {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
@@ -90,7 +90,7 @@
 .admin-review-item.selected {
   border-color: #3b82f6;
   border-left: 3px solid #3b82f6;
-  background: #eff6ff;
+  background: var(--lc-info-soft);
 }
 
 .admin-review-header {
@@ -117,8 +117,8 @@
 }
 
 .status-draft {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
   font-size: 0.875rem;
@@ -126,8 +126,8 @@
 }
 
 .status-published {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
   font-size: 0.875rem;
@@ -155,11 +155,11 @@
 .admin-status-select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   font-size: 1rem;
-  background: white;
-  color: #374151;
+  background: var(--lc-card-bg);
+  color: var(--lc-text-primary);
 }
 
 .admin-status-select:focus {
@@ -177,23 +177,23 @@
 }
 
 .admin-review-status.status-pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .admin-review-status.status-reviewing {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 .admin-review-status.status-approved {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .admin-review-status.status-rejected {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .admin-review-status.status-needs-revision {
@@ -205,12 +205,12 @@
   display: flex;
   gap: 16px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lc-text-muted);
 }
 
 .admin-review-details {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--lc-card-bg);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 24px;
   position: sticky;
@@ -223,7 +223,7 @@
   margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-review-details-content {
@@ -241,14 +241,14 @@
 .admin-review-detail-item label {
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   text-transform: uppercase;
 }
 
 .admin-review-detail-item span,
 .admin-review-detail-item a {
   font-size: 14px;
-  color: #1f2937;
+  color: var(--lc-text-primary);
 }
 
 .admin-review-detail-item a {
@@ -263,7 +263,7 @@
 .admin-review-actions {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--lc-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -283,8 +283,8 @@
 
 /* AI Content Pipeline & Validation styles */
 .admin-pipeline-health-banner {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 16px 20px;
   margin-bottom: 24px;
@@ -310,7 +310,7 @@
   text-transform: uppercase;
 }
 .pipeline-health-pill.healthy {
-  background: #dcfce7;
+  background: var(--lc-success-soft);
   color: #15803d;
 }
 .pipeline-health-pill.warning {
@@ -318,17 +318,17 @@
   color: #a16207;
 }
 .pipeline-health-pill.critical {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .pipeline-health-metric {
   font-size: 13px;
-  color: #475569;
+  color: var(--lc-text-secondary);
 }
 
 .pipeline-health-metric strong {
-  color: #0f172a;
+  color: var(--lc-text-primary);
 }
 
 .status-needs-review {
@@ -351,8 +351,8 @@
 }
 
 .validation-report-container {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--lc-card-hover);
+  border: 1px solid var(--lc-border);
   border-radius: 6px;
   padding: 12px;
   margin-top: 8px;
@@ -372,7 +372,7 @@
   justify-content: space-between;
   font-size: 12px;
   padding: 4px 0;
-  border-bottom: 1px dashed #e2e8f0;
+  border-bottom: 1px dashed var(--lc-border);
 }
 
 .validation-check-item:last-child {
@@ -380,7 +380,7 @@
 }
 
 .validation-check-name {
-  color: #475569;
+  color: var(--lc-text-secondary);
 }
 
 .validation-check-status.pass {
@@ -389,7 +389,7 @@
 }
 
 .validation-check-status.fail {
-  color: #dc2626;
+  color: var(--lc-danger-text);
   font-weight: 600;
 }
 

@@ -45,12 +45,12 @@
 
 .rating-change.positive {
   color: #22c55e;
-  background: #d1fae5;
+  background: var(--lc-success-soft);
 }
 
 .rating-change.negative {
   color: #ef4444;
-  background: #fee2e2;
+  background: var(--lc-danger-soft);
 }
 
 .division-badge {
@@ -64,7 +64,7 @@
 
 .peak-rating {
   font-size: 0.75em;
-  color: #6b7280;
+  color: var(--lc-text-muted);
   font-weight: 500;
 }
 
