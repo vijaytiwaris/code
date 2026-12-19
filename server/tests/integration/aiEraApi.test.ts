@@ -42,7 +42,7 @@ describe('AI-Era & Content Pipeline Integration API Tests', () => {
       sampleProblemId = probRes.rows[0].id;
     }
 
-    const bhRes = await pool.query(`SELECT id FROM learning.bug_hunt_challenges LIMIT 1`);
+    const bhRes = await pool.query(`SELECT id FROM learning.bug_hunt_challenges WHERE test_spec->>'fn' = 'binarySearch' LIMIT 1`);
     if (bhRes.rows.length > 0) {
       bugHuntChallengeId = bhRes.rows[0].id;
     }
@@ -187,7 +187,7 @@ describe('AI-Era & Content Pipeline Integration API Tests', () => {
       .post(`/api/bug-hunt/challenges/${bugHuntChallengeId}/attempts`)
       .set('Authorization', `Bearer ${studentToken}`)
       .send({
-        adversarialInput: 'arr = [5], target = 5',
+        adversarialInput: 'binarySearch([5], 5)',
         fixedCode: 'function binarySearch(arr, target) { let l=0, r=arr.length-1; while(l<=r){ let m=Math.floor((l+r)/2); if(arr[m]===target) return m; if(arr[m]<target) l=m+1; else r=m-1; } return -1; }',
         selectedCategory: 'off-by-one',
         explanation: '[ITEST] Changed < to <=',

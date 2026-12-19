@@ -19,6 +19,8 @@ export interface BugHuntChallenge {
   sample_tests: any[];
   hidden_tests: any[];
   reference_solution?: string;
+  test_spec?: any;
+  fn_name?: string;
   difficulty: string;
   created_at: Date;
 }
@@ -44,8 +46,10 @@ class BugHuntRepository {
   async getAllChallenges(): Promise<Partial<BugHuntChallenge>[]> {
     try {
       const result = await pool.query(
-        `SELECT id, problem_id, title, description, buggy_code, language, bug_category, sample_tests, difficulty, created_at
+        `SELECT id, problem_id, title, description, buggy_code, language, sample_tests, difficulty, created_at,
+                test_spec->>'fn' AS fn_name
          FROM learning.bug_hunt_challenges
+         WHERE test_spec IS NOT NULL
          ORDER BY created_at ASC`
       );
       return result.rows;

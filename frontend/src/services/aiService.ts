@@ -86,6 +86,7 @@ export interface BugHuntChallenge {
   language: string;
   bug_category: string;
   sample_tests: any[];
+  fn_name?: string;
   difficulty: string;
 }
 
@@ -104,6 +105,13 @@ export interface BugHuntResult {
   isSuccessful: boolean;
   actualCategory: string;
   feedback: string;
+  bugFoundMessage?: string;
+  fix?: {
+    passed: number;
+    total: number;
+    failedSamples: { input: string; expected: string; actual: string }[];
+    error?: string;
+  };
   attemptId?: string;
 }
 

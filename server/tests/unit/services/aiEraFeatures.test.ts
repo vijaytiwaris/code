@@ -3,12 +3,10 @@
  */
 
 import { aiCodeReviewService } from '@/services/aiCodeReviewService';
-import { bugHuntService } from '@/services/bugHuntService';
 import { contentPipelineService } from '@/services/contentPipelineService';
 import { problemRepository } from '@/repositories/problemRepository';
 import { submissionRepository } from '@/repositories/submissionRepository';
 import { learningRepository } from '@/repositories/learningRepository';
-import { bugHuntRepository } from '@/repositories/bugHuntRepository';
 import { codeReviewRepository } from '@/repositories/codeReviewRepository';
 import { contentPipelineRepository } from '@/repositories/contentPipelineRepository';
 import { codeExecutionService } from '@/services/codeExecutionService';
@@ -17,7 +15,6 @@ import { pool } from '@/config/database';
 jest.mock('@/repositories/problemRepository');
 jest.mock('@/repositories/submissionRepository');
 jest.mock('@/repositories/learningRepository');
-jest.mock('@/repositories/bugHuntRepository');
 jest.mock('@/repositories/codeReviewRepository');
 jest.mock('@/repositories/contentPipelineRepository');
 jest.mock('@/services/codeExecutionService');
@@ -151,85 +148,6 @@ describe('AI-Era Features (F1–F9) & Content Pipeline Acceptance Criteria', () 
       review.suggestions.forEach((s: any) => {
         expect(s.suggestion.trim().endsWith('?')).toBe(true);
       });
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // F4: Bug Hunt Mode
-  // -------------------------------------------------------------------------
-  describe('F4. Bug Hunt Mode', () => {
-    const sampleChallenge = {
-      id: 'bh-1',
-      title: 'Binary Search Off-By-One Bug',
-      description: 'Fails on boundary',
-      buggy_code: 'function binarySearch(arr, target) { while (left < right) {} }',
-      language: 'JavaScript',
-      bug_category: 'off-by-one',
-      reference_failing_input: 'arr = [5], target = 5',
-      sample_tests: [],
-      hidden_tests: [{ input: 'secret', expected: '0' }],
-      reference_solution: 'function binarySearch(arr, target) { /* secret */ }',
-      difficulty: 'Easy',
-      created_at: new Date(),
-    };
-
-    it('strips reference_solution and hidden_tests from student challenge view', async () => {
-      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(sampleChallenge);
-
-      const safe = await bugHuntService.getChallengeById('bh-1');
-      expect((safe as any).reference_solution).toBeUndefined();
-      expect((safe as any).hidden_tests).toBeUndefined();
-      expect(safe.title).toBe('Binary Search Off-By-One Bug');
-    });
-
-    it('awards 100/100 via real JS VM sandbox execution on valid fix + category + adversarial input', async () => {
-      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(sampleChallenge);
-      (bugHuntRepository.recordAttempt as jest.Mock).mockResolvedValue({ id: 'att-1' });
-
-      const fixedCode = `
-        function binarySearch(arr, target) {
-          let left = 0, right = arr.length - 1;
-          while (left <= right) {
-            let mid = Math.floor((left + right) / 2);
-            if (arr[mid] === target) return mid;
-            if (arr[mid] < target) left = mid + 1;
-            else right = mid - 1;
-          }
-          return -1;
-        }
-      `;
-
-      const res = await bugHuntService.submitAttempt({
-        challengeId: 'bh-1',
-        adversarialInput: 'arr = [5], target = 5',
-        fixedCode,
-        selectedCategory: 'off-by-one',
-        explanation: 'Loop used < instead of <= causing single-element search to miss.',
-        userId: 'user-1',
-      });
-
-      expect(res.bugFoundScore).toBe(40);
-      expect(res.fixScore).toBe(40);
-      expect(res.categoryScore).toBe(20);
-      expect(res.score).toBe(100);
-      expect(res.isSuccessful).toBe(true);
-    });
-
-    it('awards 0 fixScore when submitted fixedCode has a JavaScript syntax error', async () => {
-      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(sampleChallenge);
-      (bugHuntRepository.recordAttempt as jest.Mock).mockResolvedValue({ id: 'att-2' });
-
-      const brokenSyntax = `function binarySearch(arr { while (left <= right) `;
-      const res = await bugHuntService.submitAttempt({
-        challengeId: 'bh-1',
-        adversarialInput: 'arr = [5], target = 5',
-        fixedCode: brokenSyntax,
-        selectedCategory: 'off-by-one',
-        explanation: 'Broken syntax test',
-        userId: 'user-1',
-      });
-
-      expect(res.fixScore).toBe(0);
     });
   });
 

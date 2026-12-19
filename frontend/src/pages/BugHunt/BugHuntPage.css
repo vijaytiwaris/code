@@ -287,3 +287,10 @@
   .bug-hunt-layout { grid-template-columns: 1fr; }
   .form-step-row { flex-direction: column; }
 }
+
+.step-hint {
+  display: block;
+  margin: 2px 0 6px;
+  color: var(--text-secondary, #64748b);
+  font-size: 0.8rem;
+}

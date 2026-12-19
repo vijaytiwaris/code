@@ -12,6 +12,22 @@ import { aiService, BugHuntChallenge, BugHuntResult } from '@/services/aiService
 import Loading from '@/components/common/Loading';
 import './BugHuntPage.css';
 
+const BUG_CATEGORY_OPTIONS: [string, string][] = [
+  ['off-by-one', 'Off-by-One Boundary Condition'],
+  ['overflow', 'Integer / Precision Overflow'],
+  ['empty-input', 'Empty / Null Input Crash'],
+  ['wrong-data-structure', 'Wrong Data Structure (Quadratic TLE)'],
+  ['stale-state', 'Stale State / Shared Mutable State'],
+  ['type-coercion', 'Sorting / Type Coercion'],
+  ['scope-capture', 'Closure / Variable Capture'],
+  ['shallow-copy', 'Shallow vs Deep Copy'],
+  ['float-precision', 'Floating Point Precision'],
+  ['iterator-invalidation', 'Mutation During Iteration'],
+  ['async-concurrency', 'Async / Concurrency'],
+  ['generator-exhaustion', 'Generator / Iterator Exhaustion'],
+  ['sparse-array', 'Sparse Array / delete'],
+];
+
 export const BugHuntPage: React.FC = () => {
   const [challenges, setChallenges] = useState<BugHuntChallenge[]>([]);
   const [selectedChallenge, setSelectedChallenge] = useState<BugHuntChallenge | null>(null);
@@ -149,12 +165,17 @@ export const BugHuntPage: React.FC = () => {
                 {/* Step 1: Adversarial Input */}
                 <div className="form-step">
                   <label>
-                    <span className="step-num">Step 1 (40%):</span> Write an Adversarial Input that fails this code:
+                    <span className="step-num">Step 1 (40%):</span> Write a call that breaks this code:
                   </label>
+                  <small className="step-hint">
+                    A real call to <code>{selectedChallenge.fn_name || 'the function'}(...)</code>, e.g.{' '}
+                    <code>{selectedChallenge.fn_name || 'fn'}([5], 5)</code>. It scores only if the original code returns a
+                    different result from the correct solution.
+                  </small>
                   <input
                     type="text"
                     className="step-input"
-                    placeholder="e.g. arr = [5], target = 5 (element at boundary) or values = []"
+                    placeholder={`${selectedChallenge.fn_name || 'fn'}(...)`}
                     value={adversarialInput}
                     onChange={(e) => setAdversarialInput(e.target.value)}
                     required
@@ -186,11 +207,11 @@ export const BugHuntPage: React.FC = () => {
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
                     >
-                      <option value="off-by-one">Off-by-One Boundary Condition</option>
-                      <option value="overflow">Integer / Precision Overflow</option>
-                      <option value="empty-input">Empty / Null Input Crash</option>
-                      <option value="wrong-data-structure">Wrong Data Structure (Quadratic TLE)</option>
-                      <option value="stale-state">Stale State Mutation Leak</option>
+                      {BUG_CATEGORY_OPTIONS.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -237,6 +258,25 @@ export const BugHuntPage: React.FC = () => {
                   </div>
 
                   <p className="result-feedback">{result.feedback}</p>
+                  {result.bugFoundMessage && <p className="result-feedback">Input: {result.bugFoundMessage}</p>}
+                  {result.fix?.error && <p className="result-feedback">Fix: {result.fix.error}</p>}
+                  {result.fix && (
+                    <p className="result-feedback">
+                      Tests passed: {result.fix.passed} / {result.fix.total}
+                    </p>
+                  )}
+                  {result.fix?.failedSamples?.map((f, i) => (
+                    <pre key={i} className="code-pre">
+                      <code>
+                        {f.input}
+                        {'\n'}expected {f.expected}
+                        {'\n'}got      {f.actual}
+                      </code>
+                    </pre>
+                  ))}
+                  {!result.isSuccessful && result.categoryScore === 0 && (
+                    <p className="result-feedback">The selected category is not the real root cause.</p>
+                  )}
                 </div>
               )}
             </div>
