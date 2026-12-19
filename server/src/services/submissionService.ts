@@ -12,12 +12,35 @@ import {
   CreateSubmissionData,
   SubmissionStatus,
   ProblemStatus,
+  ExecutionErrorType,
 } from '@/types/submissions';
+
+/**
+ * Details of the first failing test case, returned to the student.
+ * Sample / edge cases show input, expected and actual output (like LeetCode).
+ * Hidden cases only show their position, so the hidden data cannot be harvested.
+ */
+export interface FailedTestCaseInfo {
+  index: number; // 1-based position among all test cases
+  total: number;
+  type: 'sample' | 'hidden' | 'edge_case';
+  verdict: ExecutionErrorType | 'wrong_answer';
+  input?: string;
+  expectedOutput?: string;
+  actualOutput?: string;
+  error?: string;
+}
+
+export type SubmissionWithJudgeDetails = Submission & {
+  failedTestCase?: FailedTestCaseInfo;
+  pointsAwarded?: number;
+};
 import { submissionRepository } from '@/repositories/submissionRepository';
 import { submissionTestResultRepository } from '@/repositories/submissionTestResultRepository';
 import { userProblemStatusRepository } from '@/repositories/userProblemStatusRepository';
 import { testCaseRepository } from '@/repositories/testCaseRepository';
 import { problemRepository } from '@/repositories/problemRepository';
+import { gamificationService } from '@/services/gamificationService';
 import { codeExecutionService } from './codeExecutionService';
 
 class SubmissionService {
@@ -29,7 +52,7 @@ class SubmissionService {
     problemId: string,
     code: string,
     language: string
-  ): Promise<Submission> {
+  ): Promise<SubmissionWithJudgeDetails> {
     try {
       // 1. Create submission record with status 'pending'
       const submissionData: CreateSubmissionData = {
@@ -76,10 +99,10 @@ class SubmissionService {
         let testCasesPassed = 0;
         let totalExecutionTime = 0;
         let maxMemoryUsed = 0;
-        let hasError = false;
         let errorMessage: string | null = null;
+        let firstFailure: { index: number; result: (typeof executionResults)[number] } | null = null;
 
-        for (const result of executionResults) {
+        for (const [resultIndex, result] of executionResults.entries()) {
           // Create test result record
           await submissionTestResultRepository.create({
             submissionId: submission.id,
@@ -93,9 +116,10 @@ class SubmissionService {
 
           if (result.passed) {
             testCasesPassed++;
-          } else {
-            hasError = true;
-            if (result.error && !errorMessage) {
+          } else if (!firstFailure) {
+            // The first failing test case decides the verdict (same rule as LeetCode)
+            firstFailure = { index: resultIndex, result };
+            if (result.error) {
               errorMessage = result.error;
             }
           }
@@ -115,17 +139,11 @@ class SubmissionService {
 
         if (allPassed) {
           finalStatus = 'accepted';
-        } else if (hasError) {
-          // Check for specific error types
-          if (errorMessage?.includes('Time limit exceeded') || errorMessage?.includes('timeout')) {
-            finalStatus = 'time_limit_exceeded';
-          } else if (errorMessage?.includes('Memory') || errorMessage?.includes('memory')) {
-            finalStatus = 'memory_limit_exceeded';
-          } else if (errorMessage?.includes('Syntax') || errorMessage?.includes('compile')) {
-            finalStatus = 'compilation_error';
-          } else {
-            finalStatus = 'runtime_error';
-          }
+        } else if (firstFailure?.result.errorType) {
+          // Verdict comes from the runner's structured error type, not from message text
+          finalStatus = firstFailure.result.errorType;
+        } else if (firstFailure?.result.error) {
+          finalStatus = 'runtime_error';
         } else {
           finalStatus = 'wrong_answer';
         }
@@ -141,7 +159,13 @@ class SubmissionService {
         });
 
         // 8. Update user problem status
-        await this.updateUserProblemStatus(userId, problemId, submission, allPassed);
+        const isFirstSolve = await this.updateUserProblemStatus(userId, problemId, submission, allPassed);
+
+        // 8b. Reward progress: points for a problem's first solve, streak for each practice day
+        let pointsAwarded = 0;
+        if (allPassed) {
+          pointsAwarded = await this.rewardProgress(userId, problemId, isFirstSolve);
+        }
 
         // 9. Mark as best submission if accepted and better than previous
         if (allPassed) {
@@ -155,7 +179,26 @@ class SubmissionService {
           `Submission ${submission.id} processed: ${testCasesPassed}/${testCases.length} test cases passed, status: ${finalStatus}`
         );
 
-        return submission;
+        let failedTestCase: FailedTestCaseInfo | undefined;
+        if (firstFailure) {
+          const failed = firstFailure as { index: number; result: (typeof executionResults)[number] };
+          const failedCase = testCases[failed.index];
+          const showDetails = failedCase.testCaseType !== 'hidden';
+          failedTestCase = {
+            index: failed.index + 1,
+            total: testCases.length,
+            type: failedCase.testCaseType,
+            verdict: failed.result.errorType ?? 'wrong_answer',
+            ...(showDetails && {
+              input: failedCase.inputData,
+              expectedOutput: failedCase.expectedOutput,
+              actualOutput: failed.result.output,
+              error: failed.result.error,
+            }),
+          };
+        }
+
+        return { ...submission, failedTestCase, pointsAwarded };
       } catch (error: any) {
         // Update submission with error status
         logger.error('Error processing submission:', error);
@@ -258,12 +301,14 @@ class SubmissionService {
     problemId: string,
     submission: Submission,
     isAccepted: boolean
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
       const existingStatus = await userProblemStatusRepository.getByUserAndProblem(userId, problemId);
+      const alreadySolved = existingStatus?.status === 'solved';
 
+      // A solved problem stays solved, even if a later attempt fails
       let newStatus: ProblemStatus;
-      if (isAccepted) {
+      if (isAccepted || alreadySolved) {
         newStatus = 'solved';
       } else {
         newStatus = 'attempted';
@@ -276,12 +321,36 @@ class SubmissionService {
         attemptCount: existingStatus ? existingStatus.attemptCount + 1 : 1,
         lastAttemptedAt: new Date(),
         bestSubmissionId: isAccepted ? submission.id : existingStatus?.bestSubmissionId || undefined,
-        solvedAt: isAccepted ? new Date() : existingStatus?.solvedAt || undefined,
+        // Keep the original solve time: it marks the day the problem was first solved
+        solvedAt: existingStatus?.solvedAt || (isAccepted ? new Date() : undefined),
       });
+
+      return isAccepted && !alreadySolved;
     } catch (error: any) {
       logger.error('Error updating user problem status:', error);
       // Don't throw, as this is not critical for submission
+      return false;
     }
+  }
+
+  /**
+   * Award points (first solve only) and update the daily streak.
+   * Never fails the submission: progress is secondary to the verdict.
+   */
+  private async rewardProgress(userId: string, problemId: string, isFirstSolve: boolean): Promise<number> {
+    let points = 0;
+    try {
+      if (isFirstSolve) {
+        const problem = await problemRepository.getById(problemId);
+        if (problem) {
+          points = await gamificationService.awardPointsForProblem(userId, problem.difficultyLevel);
+        }
+      }
+      await gamificationService.recordPracticeDay(userId);
+    } catch (error: any) {
+      logger.error('Error awarding progress:', error);
+    }
+    return points;
   }
 
   /**

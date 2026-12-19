@@ -15,6 +15,7 @@ router.use(authenticate);
 
 router.get('/stats', dashboardController.getStats);
 router.get('/activity', dashboardController.getActivity);
+router.get('/daily-progress', dashboardController.getDailyProgress);
 router.get('/user-stats', dashboardController.getUserStats);
 
 export { router as dashboardRoutes };

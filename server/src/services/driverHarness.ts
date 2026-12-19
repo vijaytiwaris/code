@@ -28,6 +28,7 @@ export function needsDriverHarness(code: string, language: string): boolean {
     return (
       /\bfunction\s+[a-zA-Z_$][\w$]*\s*\(/.test(code) ||
       /\b(?:const|let|var)\s+[a-zA-Z_$][\w$]*\s*=\s*(?:async\s*)?\(?[^=]*=>/.test(code) ||
+      /\b(?:const|let|var)\s+[a-zA-Z_$][\w$]*\s*=\s*(?:async\s*)?function\b/.test(code) ||
       /\bclass\s+Solution\b/.test(code)
     );
   }
@@ -92,8 +93,16 @@ if __name__ == "__main__":
     const arrowMatches = Array.from(
       code.matchAll(/\b(?:const|let|var)\s+([a-zA-Z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[a-zA-Z_$][\w$]*)\s*=>/g)
     ).map((m) => m[1]);
+    // LeetCode's standard JS template: `var twoSum = function(nums, target) { ... }`
+    const fnExprMatches = Array.from(
+      code.matchAll(/\b(?:const|let|var)\s+([a-zA-Z_$][\w$]*)\s*=\s*(?:async\s*)?function\b/g)
+    ).map((m) => m[1]);
     const hasSolutionClass = /\bclass\s+Solution\b/.test(code);
-    const candidateName = fnMatches[fnMatches.length - 1] || arrowMatches[arrowMatches.length - 1] || '';
+    const candidateName =
+      fnExprMatches[fnExprMatches.length - 1] ||
+      fnMatches[fnMatches.length - 1] ||
+      arrowMatches[arrowMatches.length - 1] ||
+      '';
 
     return `${code}
 

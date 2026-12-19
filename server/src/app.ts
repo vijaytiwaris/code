@@ -18,7 +18,6 @@ import {
   csrfErrorHandler,
   performanceMonitoringMiddleware,
 } from '@/middleware';
-import { authRoutes } from '@/routes/auth';
 import { userRoutes } from '@/routes/users';
 import { healthRoutes } from '@/routes/health';
 import usersSchemaRoutes from '@/routes/usersSchema';
@@ -49,6 +48,7 @@ import bugHuntRoutes from '@/routes/bugHunt';
 import contentPipelineRoutes from '@/routes/contentPipeline';
 import codeVisualizationRoutes from '@/routes/codeVisualization';
 import searchRoutes from '@/routes/search';
+import { hiringRoutes } from '@/routes/hiring';
 
 const app = express();
 
@@ -99,7 +99,10 @@ app.use('/images', (req, res, next) => {
 }));
 
 // Routes
-app.use('/api/v1/auth', authRoutes);
+// Legacy Mongo-era auth API: its tables no longer exist (it answered 500). Real auth is /api/users and /api/auth.
+app.use('/api/v1/auth', (_req, res) => {
+  res.status(410).json({ success: false, message: 'This endpoint was removed. Use /api/users/login and /api/users/register.' });
+});
 app.use('/api/v1/users', userRoutes);
 app.use('/api/users', usersSchemaRoutes); // New users schema routes
 app.use('/api/auth', completeAuthRoutes); // Complete auth routes
@@ -129,6 +132,7 @@ app.use('/api/bug-hunt', bugHuntRoutes); // Bug hunt challenge routes
 app.use('/api/content-pipeline', contentPipelineRoutes); // AI content pipeline routes
 app.use('/api/visualization', codeVisualizationRoutes); // Code visualization routes
 app.use('/api/search', searchRoutes); // Search routes
+app.use('/api/hiring', hiringRoutes); // Company portal: exams, talent, requests
 app.use('/api/discovery', searchRoutes); // Discovery routes (same controller)
 app.use('/health', healthRoutes);
 

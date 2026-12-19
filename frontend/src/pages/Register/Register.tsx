@@ -41,8 +41,9 @@ const Register: React.FC = () => {
   const isSeeker = accountType === 'users' || accountType === 'student' || window.location.pathname.includes('/users/register');
   const isProvider = accountType === 'admin' || window.location.pathname.includes('/admin/register');
   
-  // Map to backend accountType: users/student -> student, admin -> admin
-  const backendAccountType = isProvider ? 'admin' : 'student';
+  // Map to backend accountType: users/student -> student, company (provider) -> business.
+  // 'admin' can no longer be self-registered: admins are created by other admins.
+  const backendAccountType = isProvider ? 'business' : 'student';
   
   const {
     register,
@@ -66,7 +67,7 @@ const Register: React.FC = () => {
         displayName: data.displayName,
         phone: data.phone,
         companyName: isProvider ? data.companyName : undefined,
-        accountType: backendAccountType as 'student' | 'admin',
+        accountType: backendAccountType as 'student' | 'business',
       }));
 
       if (registerAsync.fulfilled.match(result)) {

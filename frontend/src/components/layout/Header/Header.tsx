@@ -33,6 +33,8 @@ const Header: React.FC = () => {
       return ROUTES.ADMIN_DASHBOARD;
     } else if (accountType === 'student') {
       return ROUTES.USERS_DASHBOARD;
+    } else if (accountType === 'business') {
+      return ROUTES.COMPANY_DASHBOARD;
     }
     return ROUTES.DASHBOARD;
   };
@@ -126,20 +128,31 @@ const Header: React.FC = () => {
                   Welcome, {user?.firstName}!
                 </span>
                 <Link to={getDashboardRoute()} className="header-link">Dashboard</Link>
-                <Link to={ROUTES.PROBLEMS} className="header-link">Problems</Link>
-                <Link to={ROUTES.BUG_HUNT} className="header-link" style={{ color: '#6366f1', fontWeight: 600 }}>🎯 Bug Hunt</Link>
-                <Link to={ROUTES.PRACTICE_ANALYTICS} className="header-link">📊 Analytics</Link>
-                <Link to={ROUTES.DISCOVERY} className="header-link">Discover</Link>
-                <Link to={ROUTES.CONTESTS} className="header-link">Contests</Link>
-                <Link to={ROUTES.SUBMISSIONS} className="header-link">Submissions</Link>
-                <Link to={ROUTES.PROFILE} className="header-link">Profile</Link>
+                {getAccountType() !== 'business' && (
+                  <>
+                    <Link to={ROUTES.PROBLEMS} className="header-link">Problems</Link>
+                    <Link to={ROUTES.BUG_HUNT} className="header-link" style={{ color: '#6366f1', fontWeight: 600 }}>🎯 Bug Hunt</Link>
+                    <Link to={ROUTES.PRACTICE_ANALYTICS} className="header-link">📊 Analytics</Link>
+                    <Link to={ROUTES.DISCOVERY} className="header-link">Discover</Link>
+                    <Link to={ROUTES.CONTESTS} className="header-link">Contests</Link>
+                  </>
+                )}
+                {getAccountType() === 'student' && (
+                  <Link to={ROUTES.MY_EXAMS} className="header-link">Exams &amp; Jobs</Link>
+                )}
+                {getAccountType() !== 'business' && (
+                  <>
+                    <Link to={ROUTES.SUBMISSIONS} className="header-link">Submissions</Link>
+                    <Link to={ROUTES.PROFILE} className="header-link">Profile</Link>
+                  </>
+                )}
                 <NotificationBell />
                 <Button variant="outline" size="sm" onClick={handleLogout}>Logout</Button>
               </>
             ) : (
               <>
                 <Link to={ROUTES.USERS_LOGIN} className="header-link">For Users</Link>
-                <Link to={ROUTES.ADMIN_LOGIN} className="header-link">For Admins</Link>
+                <Link to={ROUTES.ADMIN_LOGIN} className="header-link">For Companies</Link>
                 <Link to={ROUTES.REGISTER}>
                   <Button variant="primary" size="sm">Sign Up</Button>
                 </Link>
@@ -179,6 +192,8 @@ const Header: React.FC = () => {
                 <Link to={getDashboardRoute()} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">📊</span> Dashboard
                 </Link>
+                {getAccountType() !== 'business' && (
+                  <>
                 <Link to={ROUTES.PROBLEMS} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">💻</span> Problems
                 </Link>
@@ -194,12 +209,23 @@ const Header: React.FC = () => {
                 <Link to={ROUTES.CONTESTS} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">🏆</span> Contests
                 </Link>
+                  </>
+                )}
+                {getAccountType() === 'student' && (
+                  <Link to={ROUTES.MY_EXAMS} className="mobile-link" onClick={handleLinkClick}>
+                    <span className="mobile-link-icon">💼</span> Exams &amp; Jobs
+                  </Link>
+                )}
+                {getAccountType() !== 'business' && (
+                  <>
                 <Link to={ROUTES.SUBMISSIONS} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">📝</span> Submissions
                 </Link>
                 <Link to={ROUTES.PROFILE} className="mobile-link" onClick={handleLinkClick}>
                   <span className="mobile-link-icon">👤</span> Profile
                 </Link>
+                  </>
+                )}
                 <button className="mobile-logout" onClick={handleLogout}>
                   <span className="mobile-link-icon">🚪</span> Logout
                 </button>
@@ -210,7 +236,7 @@ const Header: React.FC = () => {
                   <span className="mobile-link-icon">👤</span> For Users
                 </Link>
                 <Link to={ROUTES.ADMIN_LOGIN} className="mobile-link" onClick={handleLinkClick}>
-                  <span className="mobile-link-icon">🔐</span> For Admins
+                  <span className="mobile-link-icon">🔐</span> For Companies
                 </Link>
                 <Link to={ROUTES.REGISTER} className="mobile-signup" onClick={handleLinkClick}>
                   Sign Up

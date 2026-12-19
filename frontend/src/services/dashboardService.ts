@@ -6,7 +6,7 @@
 
 import { apiService } from './api';
 import { API_ENDPOINTS } from '@/constants/api';
-import { DashboardStats, RecentActivity, UserStats } from '@/types/dashboard';
+import { DashboardStats, RecentActivity, UserStats, DailyProgress } from '@/types/dashboard';
 import { ApiResponse } from '@/types/api';
 
 class DashboardService {
@@ -33,6 +33,14 @@ class DashboardService {
    */
   async getUserStats(): Promise<ApiResponse<UserStats>> {
     return apiService.get<UserStats>(API_ENDPOINTS.DASHBOARD.USER_STATS);
+  }
+
+  /**
+   * Get day-by-day progress
+   * GET /api/dashboard/daily-progress?days=30
+   */
+  async getDailyProgress(days: number = 30): Promise<ApiResponse<DailyProgress>> {
+    return apiService.get<DailyProgress>(API_ENDPOINTS.DASHBOARD.DAILY_PROGRESS, { days });
   }
 }
 

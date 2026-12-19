@@ -67,6 +67,8 @@ export interface SubmitSolutionData {
   problemId: string;
   code: string;
   language: SupportedLanguage;
+  /** Set when submitting inside a company exam */
+  contestId?: string;
 }
 
 

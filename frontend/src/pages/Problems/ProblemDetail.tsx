@@ -7,7 +7,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { hiringService } from '@/services/hiringService';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { problemService } from '@/services/problemService';
@@ -35,6 +36,33 @@ import './ProblemDetail.css';
 
 const ProblemDetail: React.FC = () => {
   const { id, slug } = useParams<{ id?: string; slug?: string }>();
+  // Exam mode: opened from a company exam (?exam=<id>), submissions count for that exam
+  const [searchParams] = useSearchParams();
+  const examId = searchParams.get('exam') || undefined;
+
+  // Exam mode integrity signals: reported to the company as flags, never auto-penalised
+  useEffect(() => {
+    if (!examId) return;
+    const report = (type: 'tab_hidden' | 'window_blur' | 'paste' | 'copy') => {
+      hiringService.reportExamEvent(examId, type).catch(() => undefined);
+    };
+    const onVisibility = () => {
+      if (document.hidden) report('tab_hidden');
+    };
+    const onBlur = () => report('window_blur');
+    const onPaste = () => report('paste');
+    const onCopy = () => report('copy');
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('paste', onPaste);
+    document.addEventListener('copy', onCopy);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('paste', onPaste);
+      document.removeEventListener('copy', onCopy);
+    };
+  }, [examId]);
   const navigate = useNavigate();
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -320,6 +348,7 @@ const ProblemDetail: React.FC = () => {
         problemId: problem.id,
         code: submittedCode,
         language: submittedLanguage,
+        contestId: examId,
       });
 
       if (response.success && response.data) {
@@ -536,6 +565,28 @@ const ProblemDetail: React.FC = () => {
       </Helmet>
 
       <Header />
+
+      {examId && (
+        <div
+          role="status"
+          style={{
+            background: 'rgba(255,161,22,0.12)',
+            borderBottom: '1px solid #ffa116',
+            color: '#ffc01e',
+            padding: '0.5rem 1rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <span>
+            <strong>Exam mode:</strong> submissions count towards the company exam. Tab switches, paste and copy are logged for the company.
+          </span>
+          <Link to={`${ROUTES.EXAM_PLAY}/${examId}`} style={{ color: '#ffa116', fontWeight: 600 }}>
+            ← Back to exam
+          </Link>
+        </div>
+      )}
 
       <div className="problem-detail-container">
         <div className="problem-detail-split-view">

@@ -99,7 +99,9 @@ export const createAccountSchema = Joi.object({
       'string.max': 'Company name must not exceed 300 characters',
     }),
   accountType: Joi.string()
-    .valid('student', 'admin', 'personal', 'business', 'enterprise', 'users')
+    // Public sign-up may only create students and companies. Privileged roles
+    // (admin, ...) must never be self-assigned; admins are created by other admins.
+    .valid('student', 'business', 'users')
     .optional()
     .default('student')
     .custom((value, helpers) => {
@@ -110,10 +112,10 @@ export const createAccountSchema = Joi.object({
       return value;
     }, 'accountType transformation'),
 }).custom((value, helpers) => {
-  // If accountType is 'admin', companyName should be required
-  if (value.accountType === 'admin' && !value.companyName) {
+  // Companies must name themselves
+  if (value.accountType === 'business' && !value.companyName) {
     return helpers.error('any.custom', {
-      message: 'Company name is required for admin accounts',
+      message: 'Company name is required for company accounts',
     });
   }
   // Ensure accountType is transformed from 'users' to 'student' if needed

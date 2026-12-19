@@ -14,257 +14,178 @@ const mockAuthService = authService as jest.Mocked<typeof authService>;
 describe('AuthController', () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
-  let mockNext: jest.Mock;
+
+  const mockUser = {
+    id: 'user-id',
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john@example.com',
+    role: 'student',
+  };
+  const mockTokens = {
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    expiresIn: 900,
+  };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     mockRequest = {};
     mockResponse = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
     };
-    mockNext = jest.fn();
-    jest.clearAllMocks();
   });
 
   describe('register', () => {
-    it('should register a new user successfully', async () => {
-      // Arrange
-      const userData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      };
+    const userData = {
+      username: 'johndoe',
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john@example.com',
+      password: 'Password123!',
+    };
 
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        role: 'user',
-        isEmailVerified: false,
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      const mockTokens = {
-        accessToken: 'access-token',
-        refreshToken: 'refresh-token',
-      };
-
+    it('responds 201 with user and tokens', async () => {
       mockRequest.body = userData;
-      mockAuthService.register.mockResolvedValue({
-        user: mockUser,
-        tokens: mockTokens,
-      });
+      mockAuthService.register.mockResolvedValue({ user: mockUser, tokens: mockTokens });
 
-      // Act
-      await authController.register(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.register(mockRequest as Request, mockResponse as Response);
 
-      // Assert
       expect(mockAuthService.register).toHaveBeenCalledWith(userData);
       expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.CREATED);
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: true,
-        message: 'User registered successfully',
-        data: {
-          user: mockUser,
-          tokens: mockTokens,
-        },
+        data: { user: mockUser, tokens: mockTokens },
+        message: 'Registration successful',
       });
     });
 
-    it('should handle registration error', async () => {
-      // Arrange
-      const userData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      };
-
-      const error = {
+    it('responds with the service error status and message', async () => {
+      mockRequest.body = userData;
+      mockAuthService.register.mockRejectedValue({
         statusCode: HttpStatus.CONFLICT,
         message: 'Email already exists',
-      };
+      });
 
+      await authController.register(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.CONFLICT);
+      expect(mockResponse.json).toHaveBeenCalledWith(
+        expect.objectContaining({ success: false, message: 'Email already exists' })
+      );
+    });
+
+    it('falls back to 500 when the error has no status code', async () => {
       mockRequest.body = userData;
-      mockAuthService.register.mockRejectedValue(error);
+      mockAuthService.register.mockRejectedValue(new Error('boom'));
 
-      // Act
-      await authController.register(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.register(mockRequest as Request, mockResponse as Response);
 
-      // Assert
-      expect(mockNext).toHaveBeenCalledWith(error);
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
     });
   });
 
   describe('login', () => {
-    it('should login user successfully', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'Password123!',
-      };
+    const loginData = { email: 'john@example.com', password: 'Password123!' };
 
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        role: 'user',
-        isEmailVerified: true,
-        isActive: true,
-        lastLoginAt: new Date(),
-      };
-
-      const mockTokens = {
-        accessToken: 'access-token',
-        refreshToken: 'refresh-token',
-      };
-
+    it('responds 200 with user and tokens', async () => {
       mockRequest.body = loginData;
-      mockAuthService.login.mockResolvedValue({
-        user: mockUser,
-        tokens: mockTokens,
-      });
+      mockAuthService.login.mockResolvedValue({ user: mockUser, tokens: mockTokens });
 
-      // Act
-      await authController.login(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.login(mockRequest as Request, mockResponse as Response);
 
-      // Assert
       expect(mockAuthService.login).toHaveBeenCalledWith(loginData);
       expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.OK);
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: true,
+        data: { user: mockUser, tokens: mockTokens },
         message: 'Login successful',
-        data: {
-          user: mockUser,
-          tokens: mockTokens,
-        },
       });
     });
 
-    it('should handle login error', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'Password123!',
-      };
-
-      const error = {
+    it('responds with the service error status', async () => {
+      mockRequest.body = loginData;
+      mockAuthService.login.mockRejectedValue({
         statusCode: HttpStatus.UNAUTHORIZED,
         message: 'Invalid credentials',
-      };
+      });
 
+      await authController.login(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.UNAUTHORIZED);
+      expect(mockResponse.json).toHaveBeenCalledWith(
+        expect.objectContaining({ success: false, message: 'Invalid credentials' })
+      );
+    });
+
+    it('defaults to 401 when the error has no status code', async () => {
       mockRequest.body = loginData;
-      mockAuthService.login.mockRejectedValue(error);
+      mockAuthService.login.mockRejectedValue(new Error('boom'));
 
-      // Act
-      await authController.login(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.login(mockRequest as Request, mockResponse as Response);
 
-      // Assert
-      expect(mockNext).toHaveBeenCalledWith(error);
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.UNAUTHORIZED);
     });
   });
 
   describe('refreshToken', () => {
-    it('should refresh token successfully', async () => {
-      // Arrange
-      const refreshData = {
-        refreshToken: 'refresh-token',
-      };
-
-      const mockTokens = {
-        accessToken: 'new-access-token',
-        refreshToken: 'new-refresh-token',
-      };
-
+    it('responds 200 with the new access token', async () => {
+      const refreshData = { refreshToken: 'refresh-token' };
+      const result = { accessToken: 'new-access-token', expiresIn: 900 };
       mockRequest.body = refreshData;
-      mockAuthService.refreshToken.mockResolvedValue(mockTokens);
+      mockAuthService.refreshToken.mockResolvedValue(result);
 
-      // Act
-      await authController.refreshToken(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.refreshToken(mockRequest as Request, mockResponse as Response);
 
-      // Assert
       expect(mockAuthService.refreshToken).toHaveBeenCalledWith(refreshData);
       expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.OK);
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: true,
+        data: result,
         message: 'Token refreshed successfully',
-        data: mockTokens,
       });
     });
 
-    it('should handle refresh token error', async () => {
-      // Arrange
-      const refreshData = {
-        refreshToken: 'invalid-refresh-token',
-      };
-
-      const error = {
+    it('responds with the service error status', async () => {
+      mockRequest.body = { refreshToken: 'bad' };
+      mockAuthService.refreshToken.mockRejectedValue({
         statusCode: HttpStatus.UNAUTHORIZED,
-        message: 'Invalid refresh token',
-      };
+        message: 'Invalid or expired refresh token',
+      });
 
-      mockRequest.body = refreshData;
-      mockAuthService.refreshToken.mockRejectedValue(error);
+      await authController.refreshToken(mockRequest as Request, mockResponse as Response);
 
-      // Act
-      await authController.refreshToken(mockRequest as Request, mockResponse as Response, mockNext);
-
-      // Assert
-      expect(mockNext).toHaveBeenCalledWith(error);
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.UNAUTHORIZED);
+      expect(mockResponse.json).toHaveBeenCalledWith(
+        expect.objectContaining({ success: false, message: 'Invalid or expired refresh token' })
+      );
     });
   });
 
   describe('logout', () => {
-    it('should logout user successfully', async () => {
-      // Arrange
-      const mockUser = {
-        id: 'user-id',
-        email: 'john@example.com',
-      };
-
-      mockRequest.user = mockUser;
+    it('responds 200 on success', async () => {
+      mockRequest.body = {};
       mockAuthService.logout.mockResolvedValue(undefined);
 
-      // Act
-      await authController.logout(mockRequest as Request, mockResponse as Response, mockNext);
+      await authController.logout(mockRequest as Request, mockResponse as Response);
 
-      // Assert
-      expect(mockAuthService.logout).toHaveBeenCalledWith(mockUser.id);
+      expect(mockAuthService.logout).toHaveBeenCalledWith(mockRequest.body);
       expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.OK);
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: true,
+        data: null,
         message: 'Logout successful',
       });
     });
 
-    it('should handle logout error', async () => {
-      // Arrange
-      const mockUser = {
-        id: 'user-id',
-        email: 'john@example.com',
-      };
+    it('responds 500 when logout fails', async () => {
+      mockRequest.body = {};
+      mockAuthService.logout.mockRejectedValue(new Error('Logout failed'));
 
-      const error = {
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-        message: 'Logout failed',
-      };
+      await authController.logout(mockRequest as Request, mockResponse as Response);
 
-      mockRequest.user = mockUser;
-      mockAuthService.logout.mockRejectedValue(error);
-
-      // Act
-      await authController.logout(mockRequest as Request, mockResponse as Response, mockNext);
-
-      // Assert
-      expect(mockNext).toHaveBeenCalledWith(error);
+      expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
     });
   });
 });
-

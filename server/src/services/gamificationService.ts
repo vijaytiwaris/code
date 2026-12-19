@@ -33,6 +33,7 @@ class GamificationService {
     PROBLEM_EASY: 10,
     PROBLEM_MEDIUM: 20,
     PROBLEM_HARD: 30,
+    PROBLEM_EXPERT: 40,
     CONTEST_PARTICIPATION: 50,
     STREAK_MAINTENANCE: 5,
   };
@@ -99,7 +100,7 @@ class GamificationService {
   /**
    * Award points for problem solved
    */
-  async awardPointsForProblem(userId: string, difficulty: 'Easy' | 'Medium' | 'Hard'): Promise<void> {
+  async awardPointsForProblem(userId: string, difficulty: 'Easy' | 'Medium' | 'Hard' | 'Expert'): Promise<number> {
     let points = 0;
     switch (difficulty) {
       case 'Easy':
@@ -111,6 +112,9 @@ class GamificationService {
       case 'Hard':
         points = this.POINTS.PROBLEM_HARD;
         break;
+      case 'Expert':
+        points = this.POINTS.PROBLEM_EXPERT;
+        break;
     }
 
     // Update problems solved count
@@ -120,6 +124,26 @@ class GamificationService {
     });
 
     await this.awardPoints(userId, points, `Problem solved (${difficulty})`);
+    return points;
+  }
+
+  /**
+   * Record that the user practiced today (accepted submission).
+   * Updates the streak at most once per calendar day, so repeated accepted
+   * submissions on the same day neither inflate the streak nor farm streak points.
+   */
+  async recordPracticeDay(userId: string): Promise<void> {
+    const gamification = await this.getGamificationData(userId);
+    if (gamification.lastPracticeDate) {
+      const last = new Date(gamification.lastPracticeDate);
+      const now = new Date();
+      const sameDay =
+        last.getFullYear() === now.getFullYear() &&
+        last.getMonth() === now.getMonth() &&
+        last.getDate() === now.getDate();
+      if (sameDay) return;
+    }
+    await this.updateStreak(userId);
   }
 
   /**

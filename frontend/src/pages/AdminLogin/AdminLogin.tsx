@@ -58,15 +58,15 @@ const AdminLogin: React.FC = () => {
 
         // Check if user is an admin
         const accountType = user.accountType || (user as any).accountInfo?.accountType;
-        if (accountType !== 'admin') {
-          toast.error('This login page is only for admins. Please use the user login page.');
-          setError('Invalid account type. This account is not an admin account.');
+        if (accountType !== 'admin' && accountType !== 'business') {
+          toast.error('This login page is only for companies and admins. Please use the user login page.');
+          setError('Invalid account type. This account is not a company or admin account.');
           return;
         }
 
         toast.success('Login successful!');
-        // Redirect to admin dashboard
-        navigate(ROUTES.ADMIN_DASHBOARD);
+        // Companies go to the company portal, admins to the admin dashboard
+        navigate(accountType === 'business' ? ROUTES.COMPANY_DASHBOARD : ROUTES.ADMIN_DASHBOARD);
       } else {
         const errorMessage = result.payload as string || 'Login failed';
         setError(errorMessage);

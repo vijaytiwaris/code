@@ -66,6 +66,11 @@ export const ROUTES = {
   SEARCH: '/search',
   DISCOVERY: '/discovery',
   DISCOVERY_USERS: '/discovery/users',
+  COMPANY_DASHBOARD: '/company',
+  COMPANY_EXAM_NEW: '/company/exams/new',
+  COMPANY_EXAM_DETAIL: '/company/exams', // Use with :id
+  MY_EXAMS: '/exams',
+  EXAM_PLAY: '/exams', // Use with :id
   NOT_FOUND: '/404',
 } as const;
 

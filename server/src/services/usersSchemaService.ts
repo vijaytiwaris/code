@@ -83,12 +83,12 @@ class UsersSchemaService {
           logger.error('Failed to create user profile:', error);
           // Don't throw - account is already created, profile can be created later
         }
-      } else if (accountType === 'admin') {
+      } else if (accountType === 'business') {
         try {
-          const { companiesRepository } = await import('@/repositories/companiesRepository');
+          const { hiringRepository } = await import('@/repositories/hiringRepository');
           // Use companyName from request, or fallback to displayName or first name + last name
           const companyName = data.companyName || data.displayName || `${data.firstName} ${data.lastName}`.trim() || 'My Company';
-          await companiesRepository.create({
+          await hiringRepository.createCompany({
             userId: credentialsRow.id,
             companyName,
           });

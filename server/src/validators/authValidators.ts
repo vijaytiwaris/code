@@ -6,13 +6,20 @@ import Joi from 'joi';
 
 // Login (for old auth routes)
 export const loginSchema = Joi.object({
-  username: Joi.string().required().messages({
-    'any.required': 'Username or email is required',
+  username: Joi.string().messages({
+    'string.empty': 'Username or email is required',
+  }),
+  email: Joi.string().email().messages({
+    'string.email': 'Please provide a valid email address',
   }),
   password: Joi.string().required().messages({
     'any.required': 'Password is required',
   }),
-});
+})
+  .or('username', 'email')
+  .messages({
+    'object.missing': 'Username or email is required',
+  });
 
 // Register (for old auth routes)
 export const registerSchema = Joi.object({

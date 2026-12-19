@@ -25,6 +25,12 @@ export type ExecutionStatus =
   | 'timeout' 
   | 'memory_exceeded';
 
+export type ExecutionErrorType =
+  | 'time_limit_exceeded'
+  | 'memory_limit_exceeded'
+  | 'compilation_error'
+  | 'runtime_error';
+
 export type ProblemStatus = 'not_started' | 'attempted' | 'solved';
 
 export type SupportedLanguage = 'Python' | 'Java' | 'C++' | 'JavaScript' | 'Go' | 'Rust' | 'C#';
@@ -223,6 +229,7 @@ export interface ExecutionResult {
   executionTime?: number; // milliseconds
   memoryUsed?: number; // KB
   status: ExecutionStatus;
+  errorType?: ExecutionErrorType;
 }
 
 export interface TestExecutionResult {
@@ -234,6 +241,7 @@ export interface TestExecutionResult {
   executionTime?: number;
   memoryUsed?: number;
   status: ExecutionStatus;
+  errorType?: ExecutionErrorType;
 }
 
 export interface TestCase {

@@ -7,7 +7,7 @@
  * 3. Local hardened child_process fallback (development only, stripped env)
  */
 
-import { ExecutionResult, TestExecutionResult, TestCase, SupportedLanguage } from '@/types/submissions';
+import { ExecutionResult, TestExecutionResult, TestCase, SupportedLanguage, ExecutionErrorType } from '@/types/submissions';
 import logger from '@/utils/logger';
 import { wrapWithDriver, outputsMatch } from './driverHarness';
 import { spawn } from 'child_process';
@@ -25,8 +25,56 @@ interface RawExecutionResult {
   success: boolean;
   output?: string;
   error?: string;
+  errorType?: ExecutionErrorType;
   executionTime?: number;
   memoryUsed?: number;
+}
+
+/**
+ * Environment variables passed to the sandboxed child process.
+ * Secrets (DB password, JWT secret, API keys...) are deliberately NOT included.
+ * On Windows the interpreter needs a few system variables to locate its runtime;
+ * without them `python` falls back to the Microsoft Store installer stub and hangs.
+ */
+const SAFE_ENV_KEYS = [
+  'PATH',
+  'SystemRoot',
+  'SYSTEMROOT',
+  'TEMP',
+  'TMP',
+  'TMPDIR',
+  'USERPROFILE',
+  'LOCALAPPDATA',
+  'APPDATA',
+  'PATHEXT',
+  'COMSPEC',
+  'HOMEDRIVE',
+  'HOMEPATH',
+];
+
+function buildSandboxEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { PYTHONDONTWRITEBYTECODE: '1' };
+  for (const key of SAFE_ENV_KEYS) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
+  if (!env.PATH) env.PATH = '/usr/local/bin:/usr/bin:/bin';
+  return env;
+}
+
+/**
+ * Classify a failed run into a judge verdict from the error text.
+ * Used when the runner cannot tell us the cause structurally (docker / sandbox service).
+ */
+export function classifyExecutionError(error?: string): ExecutionErrorType {
+  const text = (error || '').toLowerCase();
+  if (/time limit exceeded|timed out|timeout/.test(text)) return 'time_limit_exceeded';
+  if (/syntaxerror|indentationerror|taberror|compilation error|compile error|error: expected|cannot find symbol/.test(text)) {
+    return 'compilation_error';
+  }
+  if (/memoryerror|out of memory|memory limit exceeded|cannot allocate memory/.test(text)) {
+    return 'memory_limit_exceeded';
+  }
+  return 'runtime_error';
 }
 
 class CodeExecutionService {
@@ -122,6 +170,7 @@ class CodeExecutionService {
         success: result.success,
         output: result.output,
         error: result.error,
+        errorType: result.success ? undefined : (result.errorType ?? (result.error ? classifyExecutionError(result.error) : undefined)),
         executionTime: result.executionTime,
         memoryUsed: result.memoryUsed || 0,
         status: result.success ? 'passed' : (result.error ? 'error' : 'failed'),
@@ -165,6 +214,7 @@ class CodeExecutionService {
           output: result.output,
           expectedOutput: testCase.expectedOutput,
           error: result.error,
+          errorType: result.errorType,
           executionTime: result.executionTime,
           memoryUsed: result.memoryUsed,
           status: passed ? 'passed' : (result.error ? 'error' : 'failed'),
@@ -243,10 +293,7 @@ class CodeExecutionService {
 
       const child = spawn(command, args, {
         cwd,
-        env: {
-          PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin',
-          PYTHONDONTWRITEBYTECODE: '1',
-        },
+        env: buildSandboxEnv(),
         stdio: ['pipe', 'pipe', 'pipe'],
       });
 
@@ -294,15 +341,20 @@ class CodeExecutionService {
             success: false,
             output: stdout.trim(),
             error: 'Time limit exceeded',
+            errorType: 'time_limit_exceeded',
             executionTime,
           });
         }
 
         if (exitCode !== 0) {
+          // Do not leak the server's temp directory layout to students
+          const errText = (stderr.trim() || `Process exited with code ${exitCode}`)
+            .split(cwd).join('<sandbox>');
           return resolve({
             success: false,
             output: stdout.trim(),
-            error: stderr.trim() || `Process exited with code ${exitCode}`,
+            error: errText,
+            errorType: classifyExecutionError(errText),
             executionTime,
           });
         }
@@ -354,6 +406,7 @@ class CodeExecutionService {
           return {
             success: false,
             error: `Compilation Error: ${compileRes.error || 'Failed to compile C++'}`,
+            errorType: 'compilation_error',
             executionTime: compileRes.executionTime,
           };
         }
@@ -419,6 +472,7 @@ class CodeExecutionService {
       success: res.success,
       output: res.output,
       error: res.error,
+      errorType: res.success ? undefined : (res.errorType ?? classifyExecutionError(res.error)),
       executionTime: res.executionTime,
       memoryUsed: 0,
       status: res.success ? 'passed' : (res.error ? 'error' : 'failed'),
@@ -499,10 +553,17 @@ class CodeExecutionService {
         data?.status?.description ||
         'Judge0 execution failed';
 
+      // Judge0 status ids: 5 = Time Limit Exceeded, 6 = Compilation Error, 7-12 = Runtime Error
+      const errorType: ExecutionErrorType =
+        statusId === 5 ? 'time_limit_exceeded'
+        : statusId === 6 ? 'compilation_error'
+        : classifyExecutionError(String(errText));
+
       return {
         success: false,
         output: (data.stdout || '').trim(),
         error: String(errText).trim(),
+        errorType,
         executionTime,
         memoryUsed,
       };

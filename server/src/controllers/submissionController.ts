@@ -8,6 +8,7 @@ import { Request, Response } from 'express';
 import { submissionService } from '@/services/submissionService';
 import { submissionTestResultRepository } from '@/repositories/submissionTestResultRepository';
 import { codeExecutionService } from '@/services/codeExecutionService';
+import { examService } from '@/services/examService';
 import { sendSuccess, sendError } from '@/utils/response';
 import { HttpStatus } from '@/types/common';
 import logger from '@/utils/logger';
@@ -26,14 +27,21 @@ class SubmissionController {
         return;
       }
 
-      const { problemId, code, language } = req.body;
+      const { problemId, code, language, contestId } = req.body;
 
       if (!problemId || !code || !language) {
         sendError(res, 'Missing required fields: problemId, code, language', HttpStatus.BAD_REQUEST);
         return;
       }
 
+      // Exam submission: enforce invite / time window / problem membership BEFORE running any code
+      const examContext = contestId ? await examService.assertCanSubmit(userId, contestId, problemId) : null;
+
       const submission = await submissionService.submitSolution(userId, problemId, code, language);
+
+      if (examContext) {
+        await examService.recordSubmission(examContext, submission, submission.submissionStatus === 'accepted');
+      }
       sendSuccess(res, submission, 'Solution submitted successfully', HttpStatus.CREATED);
     } catch (error: any) {
       logger.error('Submit solution error:', error);

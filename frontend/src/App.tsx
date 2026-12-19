@@ -50,6 +50,8 @@ import { StudyPlan } from '@/pages/StudyPlan';
 import { CompanyList, CompanyDetail } from '@/pages/Companies';
 import { BugHuntPage } from '@/pages/BugHunt';
 import { PracticeAnalyticsPage } from '@/pages/PracticeAnalytics';
+import CompanyDashboard, { CompanyExamForm, CompanyExamDetail } from '@/pages/Company';
+import MyExams, { ExamPlay } from '@/pages/Exams';
 import { Resources as InterviewResources } from '@/pages/InterviewResources';
 
 // Components
@@ -168,6 +170,50 @@ const App: React.FC = () => {
                 <Route path={`${ROUTES.PROBLEM_DETAIL}/:id`} element={<ProblemDetail />} />
                 <Route path={`${ROUTES.PROBLEM_BY_SLUG}/:slug`} element={<ProblemDetail />} />
                 
+                {/* Company portal (account type: business) */}
+                <Route
+                  path={ROUTES.COMPANY_DASHBOARD}
+                  element={
+                    <RoleProtectedRoute requiredAccountType="business">
+                      <CompanyDashboard />
+                    </RoleProtectedRoute>
+                  }
+                />
+                <Route
+                  path={ROUTES.COMPANY_EXAM_NEW}
+                  element={
+                    <RoleProtectedRoute requiredAccountType="business">
+                      <CompanyExamForm />
+                    </RoleProtectedRoute>
+                  }
+                />
+                <Route
+                  path={`${ROUTES.COMPANY_EXAM_DETAIL}/:id`}
+                  element={
+                    <RoleProtectedRoute requiredAccountType="business">
+                      <CompanyExamDetail />
+                    </RoleProtectedRoute>
+                  }
+                />
+
+                {/* Student exams & opportunities */}
+                <Route
+                  path={ROUTES.MY_EXAMS}
+                  element={
+                    <RoleProtectedRoute requiredAccountType="student">
+                      <MyExams />
+                    </RoleProtectedRoute>
+                  }
+                />
+                <Route
+                  path={`${ROUTES.EXAM_PLAY}/:id`}
+                  element={
+                    <RoleProtectedRoute requiredAccountType="student">
+                      <ExamPlay />
+                    </RoleProtectedRoute>
+                  }
+                />
+
                 {/* Contests routes */}
                 <Route path={ROUTES.CONTESTS} element={<ContestList />} />
                 <Route path={`${ROUTES.CONTEST_DETAIL}/:id`} element={<ContestDetail />} />

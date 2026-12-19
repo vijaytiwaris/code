@@ -52,6 +52,26 @@ class DashboardController {
   };
 
   /**
+   * GET /api/dashboard/daily-progress?days=30 - Day-by-day progress
+   */
+  getDailyProgress = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        sendError(res, 'User not authenticated', HttpStatus.UNAUTHORIZED);
+        return;
+      }
+
+      const days = req.query.days ? parseInt(req.query.days as string, 10) : 30;
+      const progress = await dashboardService.getDailyProgress(userId, days);
+      sendSuccess(res, progress, 'Daily progress fetched successfully');
+    } catch (error: any) {
+      logger.error('Get daily progress error:', error);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
    * GET /api/dashboard/user-stats - Get user statistics
    */
   getUserStats = async (req: RequestWithUser, res: Response): Promise<void> => {

@@ -79,3 +79,23 @@ export interface UserStats {
 
 
 
+
+export interface DailyProgressDay {
+  date: string; // YYYY-MM-DD
+  submissions: number;
+  accepted: number;
+  problemsSolved: number; // problems solved for the first time that day
+}
+
+export interface DailyProgress {
+  days: DailyProgressDay[];
+  summary: {
+    rangeDays: number;
+    activeDays: number;
+    totalSubmissions: number;
+    totalSolved: number;
+    currentStreak: number;
+    longestStreak: number;
+    totalPoints: number;
+  };
+}

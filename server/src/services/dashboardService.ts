@@ -7,7 +7,7 @@
 import { query } from '@/config/database';
 import { HttpStatus } from '@/types/common';
 import logger from '@/utils/logger';
-import { DashboardStats, RecentActivity, UserStats, ProblemsSolvedByDifficulty } from '@/types/dashboard';
+import { DashboardStats, RecentActivity, UserStats, ProblemsSolvedByDifficulty, DailyProgress } from '@/types/dashboard';
 import { submissionRepository } from '@/repositories/submissionRepository';
 import { userRatingRepository } from '@/repositories/userRatingRepository';
 import { userPathProgressRepository } from '@/repositories/userPathProgressRepository';
@@ -477,6 +477,73 @@ class DashboardService {
     } catch (error: any) {
       logger.error('Error getting average time:', error);
       return null;
+    }
+  }
+
+  /**
+   * Day-by-day progress for the last N days (zero-filled so charts have no gaps)
+   */
+  async getDailyProgress(userId: string, days: number = 30): Promise<DailyProgress> {
+    const rangeDays = Math.min(Math.max(Math.floor(days) || 30, 1), 365);
+
+    try {
+      const result = await query(
+        `WITH days AS (
+           SELECT generate_series(CURRENT_DATE - ($2::int - 1), CURRENT_DATE, interval '1 day')::date AS day
+         ),
+         subs AS (
+           SELECT submitted_at::date AS day,
+                  COUNT(*)::int AS submissions,
+                  COUNT(*) FILTER (WHERE submission_status = 'accepted')::int AS accepted
+           FROM submissions.submissions
+           WHERE user_id = $1 AND submitted_at >= CURRENT_DATE - ($2::int - 1)
+           GROUP BY 1
+         ),
+         solved AS (
+           SELECT solved_at::date AS day, COUNT(*)::int AS problems_solved
+           FROM submissions.user_problem_status
+           WHERE user_id = $1 AND status = 'solved' AND solved_at >= CURRENT_DATE - ($2::int - 1)
+           GROUP BY 1
+         )
+         SELECT to_char(d.day, 'YYYY-MM-DD') AS date,
+                COALESCE(s.submissions, 0) AS submissions,
+                COALESCE(s.accepted, 0) AS accepted,
+                COALESCE(v.problems_solved, 0) AS problems_solved
+         FROM days d
+         LEFT JOIN subs s ON s.day = d.day
+         LEFT JOIN solved v ON v.day = d.day
+         ORDER BY d.day`,
+        [userId, rangeDays]
+      );
+
+      const daysData = result.rows.map((r: any) => ({
+        date: r.date as string,
+        submissions: Number(r.submissions),
+        accepted: Number(r.accepted),
+        problemsSolved: Number(r.problems_solved),
+      }));
+
+      const streak = await this.getStreak(userId);
+      const gamification = await this.getGamificationStats(userId);
+
+      return {
+        days: daysData,
+        summary: {
+          rangeDays,
+          activeDays: daysData.filter((d: { submissions: number }) => d.submissions > 0).length,
+          totalSubmissions: daysData.reduce((n: number, d: { submissions: number }) => n + d.submissions, 0),
+          totalSolved: daysData.reduce((n: number, d: { problemsSolved: number }) => n + d.problemsSolved, 0),
+          currentStreak: streak.currentStreak,
+          longestStreak: streak.longestStreak,
+          totalPoints: gamification.totalPoints,
+        },
+      };
+    } catch (error: any) {
+      logger.error('Error getting daily progress:', error);
+      throw {
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: 'Failed to fetch daily progress',
+      };
     }
   }
 }

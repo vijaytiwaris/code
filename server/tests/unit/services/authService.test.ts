@@ -1,306 +1,217 @@
 // Unit tests for AuthService
 
 import { authService } from '@/services/authService';
-import { userRepository } from '@/repositories/userRepository';
-import { hashPassword, comparePassword, generateToken, verifyToken } from '@/utils/encryption';
+import { userRepository } from '@/repositories';
+import {
+  hashPassword,
+  comparePassword,
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  calculateExpiresIn,
+} from '@/utils/encryption';
 import { HttpStatus } from '@/types/common';
-import { UserRole } from '@/types/common';
 
 // Mock dependencies
-jest.mock('@/repositories/userRepository');
+jest.mock('@/repositories', () => ({
+  userRepository: {
+    emailExists: jest.fn(),
+    create: jest.fn(),
+    findById: jest.fn(),
+    findByEmailWithPassword: jest.fn(),
+    updateLastLogin: jest.fn(),
+  },
+}));
 jest.mock('@/utils/encryption');
 jest.mock('@/utils/logger');
+jest.mock('@/config/jwt', () => ({ jwtConfig: { expiresIn: '15m' } }));
 
 const mockUserRepository = userRepository as jest.Mocked<typeof userRepository>;
 const mockHashPassword = hashPassword as jest.MockedFunction<typeof hashPassword>;
 const mockComparePassword = comparePassword as jest.MockedFunction<typeof comparePassword>;
-const mockGenerateToken = generateToken as jest.MockedFunction<typeof generateToken>;
+const mockGenerateAccessToken = generateAccessToken as jest.MockedFunction<typeof generateAccessToken>;
+const mockGenerateRefreshToken = generateRefreshToken as jest.MockedFunction<typeof generateRefreshToken>;
 const mockVerifyToken = verifyToken as jest.MockedFunction<typeof verifyToken>;
+const mockCalculateExpiresIn = calculateExpiresIn as jest.MockedFunction<typeof calculateExpiresIn>;
+
+const registerData = {
+  username: 'johndoe',
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john@example.com',
+  password: 'Password123!',
+};
+
+const mockUser = {
+  id: 'user-id',
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john@example.com',
+  role: 'student',
+  isActive: true,
+};
 
 describe('AuthService', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+    mockGenerateAccessToken.mockReturnValue('access-token');
+    mockGenerateRefreshToken.mockReturnValue('refresh-token');
+    mockCalculateExpiresIn.mockReturnValue(900);
   });
 
   describe('register', () => {
-    it('should register a new user successfully', async () => {
-      // Arrange
-      const userData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      };
-
-      const hashedPassword = 'hashed-password';
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        role: UserRole.USER,
-        isEmailVerified: false,
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      const mockTokens = {
-        accessToken: 'access-token',
-        refreshToken: 'refresh-token',
-      };
-
-      mockHashPassword.mockResolvedValue(hashedPassword);
+    it('registers a new user and returns tokens', async () => {
       mockUserRepository.emailExists.mockResolvedValue(false);
-      mockUserRepository.create.mockResolvedValue(mockUser);
-      mockGenerateToken
-        .mockReturnValueOnce('access-token')
-        .mockReturnValueOnce('refresh-token');
+      mockHashPassword.mockResolvedValue('hashed-password');
+      mockUserRepository.create.mockResolvedValue(mockUser as any);
 
-      // Act
-      const result = await authService.register(userData);
+      const result = await authService.register(registerData);
 
-      // Assert
-      expect(mockUserRepository.emailExists).toHaveBeenCalledWith(userData.email);
-      expect(mockHashPassword).toHaveBeenCalledWith(userData.password);
+      expect(mockUserRepository.emailExists).toHaveBeenCalledWith(registerData.email);
+      expect(mockHashPassword).toHaveBeenCalledWith(registerData.password);
       expect(mockUserRepository.create).toHaveBeenCalledWith({
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        email: userData.email,
-        password: hashedPassword,
-        role: UserRole.USER,
-        isEmailVerified: false,
-        isActive: true,
+        firstName: registerData.firstName,
+        lastName: registerData.lastName,
+        email: registerData.email,
+        password: 'hashed-password',
       });
-      expect(mockGenerateToken).toHaveBeenCalledTimes(2);
+      expect(mockGenerateAccessToken).toHaveBeenCalledWith({
+        userId: mockUser.id,
+        email: mockUser.email,
+        role: mockUser.role,
+      });
       expect(result).toEqual({
         user: mockUser,
-        tokens: mockTokens,
+        tokens: { accessToken: 'access-token', refreshToken: 'refresh-token', expiresIn: 900 },
       });
     });
 
-    it('should throw error if email already exists', async () => {
-      // Arrange
-      const userData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      };
-
+    it('throws CONFLICT if email already exists', async () => {
       mockUserRepository.emailExists.mockResolvedValue(true);
 
-      // Act & Assert
-      await expect(authService.register(userData)).rejects.toEqual({
+      await expect(authService.register(registerData)).rejects.toEqual({
         statusCode: HttpStatus.CONFLICT,
         message: 'Email already exists',
       });
-    });
-
-    it('should throw error if passwords do not match', async () => {
-      // Arrange
-      const userData = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'Password123!',
-        confirmPassword: 'DifferentPassword123!',
-      };
-
-      // Act & Assert
-      await expect(authService.register(userData)).rejects.toEqual({
-        statusCode: HttpStatus.BAD_REQUEST,
-        message: 'Passwords do not match',
-      });
+      expect(mockUserRepository.create).not.toHaveBeenCalled();
     });
   });
 
   describe('login', () => {
-    it('should login user successfully', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'Password123!',
-      };
+    const userRow = { id: 'user-id', password: 'hashed-password', is_active: true };
 
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'hashed-password',
-        role: UserRole.USER,
-        isEmailVerified: true,
-        isActive: true,
-        lastLoginAt: new Date(),
-      };
+    it('logs in successfully with email', async () => {
+      mockUserRepository.findByEmailWithPassword.mockResolvedValue(userRow);
+      mockComparePassword.mockResolvedValue(true);
+      mockUserRepository.findById.mockResolvedValue(mockUser as any);
 
-      const mockTokens = {
+      const result = await authService.login({ email: 'john@example.com', password: 'Password123!' });
+
+      expect(mockUserRepository.findByEmailWithPassword).toHaveBeenCalledWith('john@example.com');
+      expect(mockComparePassword).toHaveBeenCalledWith('Password123!', 'hashed-password');
+      expect(mockUserRepository.updateLastLogin).toHaveBeenCalledWith('user-id');
+      expect(result.user).toEqual(mockUser);
+      expect(result.tokens).toEqual({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
-      };
+        expiresIn: 900,
+      });
+    });
 
-      mockUserRepository.findByEmailWithPassword.mockResolvedValue(mockUser);
+    it('falls back to username as identifier', async () => {
+      mockUserRepository.findByEmailWithPassword.mockResolvedValue(userRow);
       mockComparePassword.mockResolvedValue(true);
-      mockUserRepository.updateLastLogin.mockResolvedValue(undefined);
-      mockGenerateToken
-        .mockReturnValueOnce('access-token')
-        .mockReturnValueOnce('refresh-token');
+      mockUserRepository.findById.mockResolvedValue(mockUser as any);
 
-      // Act
-      const result = await authService.login(loginData);
+      await authService.login({ username: 'johndoe', password: 'Password123!' });
 
-      // Assert
-      expect(mockUserRepository.findByEmailWithPassword).toHaveBeenCalledWith(loginData.email);
-      expect(mockComparePassword).toHaveBeenCalledWith(loginData.password, mockUser.password);
-      expect(mockUserRepository.updateLastLogin).toHaveBeenCalledWith(mockUser.id);
-      expect(result).toEqual({
-        user: {
-          id: mockUser.id,
-          firstName: mockUser.firstName,
-          lastName: mockUser.lastName,
-          email: mockUser.email,
-          role: mockUser.role,
-          isEmailVerified: mockUser.isEmailVerified,
-          isActive: mockUser.isActive,
-          lastLoginAt: mockUser.lastLoginAt,
-        },
-        tokens: mockTokens,
-      });
+      expect(mockUserRepository.findByEmailWithPassword).toHaveBeenCalledWith('johndoe');
     });
 
-    it('should throw error if user not found', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'Password123!',
-      };
+    it('throws UNAUTHORIZED if user not found', async () => {
+      mockUserRepository.findByEmailWithPassword.mockResolvedValue(null);
 
-      mockUserRepository.findByEmailWithPassword.mockRejectedValue({
-        statusCode: HttpStatus.NOT_FOUND,
-        message: 'User not found',
-      });
-
-      // Act & Assert
-      await expect(authService.login(loginData)).rejects.toEqual({
-        statusCode: HttpStatus.NOT_FOUND,
-        message: 'User not found',
-      });
+      await expect(
+        authService.login({ email: 'nobody@example.com', password: 'Password123!' })
+      ).rejects.toEqual({ statusCode: HttpStatus.UNAUTHORIZED, message: 'Invalid credentials' });
     });
 
-    it('should throw error if password is incorrect', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'WrongPassword123!',
-      };
-
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'hashed-password',
-        role: UserRole.USER,
-        isEmailVerified: true,
-        isActive: true,
-      };
-
-      mockUserRepository.findByEmailWithPassword.mockResolvedValue(mockUser);
+    it('throws UNAUTHORIZED if password is incorrect', async () => {
+      mockUserRepository.findByEmailWithPassword.mockResolvedValue(userRow);
       mockComparePassword.mockResolvedValue(false);
 
-      // Act & Assert
-      await expect(authService.login(loginData)).rejects.toEqual({
-        statusCode: HttpStatus.UNAUTHORIZED,
-        message: 'Invalid credentials',
-      });
+      await expect(
+        authService.login({ email: 'john@example.com', password: 'Wrong123!' })
+      ).rejects.toEqual({ statusCode: HttpStatus.UNAUTHORIZED, message: 'Invalid credentials' });
+      expect(mockUserRepository.updateLastLogin).not.toHaveBeenCalled();
     });
 
-    it('should throw error if user is inactive', async () => {
-      // Arrange
-      const loginData = {
-        email: 'john@example.com',
-        password: 'Password123!',
-      };
+    it('throws FORBIDDEN if account is deactivated', async () => {
+      mockUserRepository.findByEmailWithPassword.mockResolvedValue({ ...userRow, is_active: false });
+      mockComparePassword.mockResolvedValue(true);
 
-      const mockUser = {
-        id: 'user-id',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        password: 'hashed-password',
-        role: UserRole.USER,
-        isEmailVerified: true,
-        isActive: false,
-      };
-
-      mockUserRepository.findByEmailWithPassword.mockResolvedValue(mockUser);
-
-      // Act & Assert
-      await expect(authService.login(loginData)).rejects.toEqual({
-        statusCode: HttpStatus.UNAUTHORIZED,
-        message: 'Account is inactive',
-      });
+      await expect(
+        authService.login({ email: 'john@example.com', password: 'Password123!' })
+      ).rejects.toEqual({ statusCode: HttpStatus.FORBIDDEN, message: 'Account is deactivated' });
+      expect(mockUserRepository.updateLastLogin).not.toHaveBeenCalled();
     });
   });
 
   describe('refreshToken', () => {
-    it('should refresh token successfully', async () => {
-      // Arrange
-      const refreshData = {
-        refreshToken: 'refresh-token',
-      };
+    it('issues a new access token', async () => {
+      mockVerifyToken.mockReturnValue({ userId: 'user-id' } as any);
+      mockUserRepository.findById.mockResolvedValue(mockUser as any);
+      mockGenerateAccessToken.mockReturnValue('new-access-token');
 
-      const mockTokens = {
-        accessToken: 'new-access-token',
-        refreshToken: 'new-refresh-token',
-      };
+      const result = await authService.refreshToken({ refreshToken: 'refresh-token' });
 
-      mockVerifyToken.mockReturnValue({ userId: 'user-id', type: 'refresh' });
-      mockGenerateToken
-        .mockReturnValueOnce('new-access-token')
-        .mockReturnValueOnce('new-refresh-token');
-
-      // Act
-      const result = await authService.refreshToken(refreshData);
-
-      // Assert
-      expect(mockVerifyToken).toHaveBeenCalledWith(refreshData.refreshToken);
-      expect(mockGenerateToken).toHaveBeenCalledTimes(2);
-      expect(result).toEqual(mockTokens);
+      expect(mockVerifyToken).toHaveBeenCalledWith('refresh-token');
+      expect(mockUserRepository.findById).toHaveBeenCalledWith('user-id');
+      expect(result).toEqual({ accessToken: 'new-access-token', expiresIn: 900 });
     });
 
-    it('should throw error if refresh token is invalid', async () => {
-      // Arrange
-      const refreshData = {
-        refreshToken: 'invalid-refresh-token',
-      };
+    it('throws BAD_REQUEST if refresh token is missing', async () => {
+      await expect(authService.refreshToken({ refreshToken: '' })).rejects.toEqual({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Refresh token is required',
+      });
+    });
 
+    it('throws UNAUTHORIZED if token verification fails', async () => {
       mockVerifyToken.mockImplementation(() => {
         throw new Error('Invalid token');
       });
 
-      // Act & Assert
-      await expect(authService.refreshToken(refreshData)).rejects.toEqual({
+      await expect(authService.refreshToken({ refreshToken: 'bad' })).rejects.toEqual({
         statusCode: HttpStatus.UNAUTHORIZED,
-        message: 'Invalid refresh token',
+        message: 'Invalid or expired refresh token',
+      });
+    });
+
+    it('throws UNAUTHORIZED if user is inactive', async () => {
+      mockVerifyToken.mockReturnValue({ userId: 'user-id' } as any);
+      mockUserRepository.findById.mockResolvedValue({ ...mockUser, isActive: false } as any);
+
+      await expect(authService.refreshToken({ refreshToken: 'refresh-token' })).rejects.toEqual({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Invalid or expired refresh token',
       });
     });
   });
 
   describe('logout', () => {
-    it('should logout user successfully', async () => {
-      // Arrange
-      const userId = 'user-id';
+    it('resolves without a value', async () => {
+      await expect(authService.logout({})).resolves.toBeUndefined();
+    });
+  });
 
-      // Act
-      const result = await authService.logout(userId);
+  describe('forgotPassword', () => {
+    it('resolves silently whether or not the email exists', async () => {
+      mockUserRepository.emailExists.mockResolvedValue(false);
+      await expect(authService.forgotPassword({ email: 'x@example.com' })).resolves.toBeUndefined();
 
-      // Assert
-      expect(result).toBeUndefined();
+      mockUserRepository.emailExists.mockResolvedValue(true);
+      await expect(authService.forgotPassword({ email: 'john@example.com' })).resolves.toBeUndefined();
     });
   });
 });
-

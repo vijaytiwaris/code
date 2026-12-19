@@ -190,6 +190,7 @@ export const API_ENDPOINTS = {
     STATS: '/api/dashboard/stats',
     ACTIVITY: '/api/dashboard/activity',
     USER_STATS: '/api/dashboard/user-stats',
+    DAILY_PROGRESS: '/api/dashboard/daily-progress',
   },
   PROFILE: {
     GET: '/api/profile',

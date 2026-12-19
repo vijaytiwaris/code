@@ -191,6 +191,39 @@ class EmailService {
     }
   }
 
+  /** True when SMTP credentials are configured; otherwise mail is skipped, not failed. */
+  isConfigured(): boolean {
+    return Boolean(emailConfig.auth?.user && emailConfig.auth?.pass);
+  }
+
+  /**
+   * Send an exam invitation. Text is escaped because company/exam names are user input.
+   */
+  async sendExamInviteEmail(
+    to: string,
+    data: { companyName: string; examName: string; startDate: Date; endDate: Date; durationMinutes: number }
+  ): Promise<void> {
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const url = `${process.env.FRONTEND_URL || ''}/exams`;
+    await this.transporter.sendMail({
+      from: { name: emailConfig.from.name, address: emailConfig.from.email },
+      to,
+      subject: `${data.companyName} invited you to an online exam`,
+      html: `
+        <h2>You have been invited to an exam</h2>
+        <p><strong>${esc(data.companyName)}</strong> invited you to <strong>${esc(data.examName)}</strong>.</p>
+        <ul>
+          <li>Opens: ${data.startDate.toUTCString()}</li>
+          <li>Closes: ${data.endDate.toUTCString()}</li>
+          <li>Time once you start: ${data.durationMinutes} minutes</li>
+        </ul>
+        <p>Log in with this email address and open <a href="${url}">Exams &amp; Jobs</a>.</p>
+      `,
+    });
+    logger.info(`Exam invite email sent to ${to}`);
+  }
+
   /**
    * Test email configuration
    */

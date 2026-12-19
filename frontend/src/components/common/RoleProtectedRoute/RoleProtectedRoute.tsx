@@ -9,7 +9,7 @@ import { ROUTES } from '@/constants/routes';
 
 interface RoleProtectedRouteProps {
   children: React.ReactNode;
-  requiredAccountType: 'student' | 'admin';
+  requiredAccountType: 'student' | 'admin' | 'business';
 }
 
 const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({ 
@@ -32,6 +32,8 @@ const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({
       return <Navigate to={ROUTES.USERS_DASHBOARD} replace />;
     } else if (accountType === 'admin') {
       return <Navigate to={ROUTES.ADMIN_DASHBOARD} replace />;
+    } else if (accountType === 'business') {
+      return <Navigate to={ROUTES.COMPANY_DASHBOARD} replace />;
     } else {
       // Unknown account type, redirect to home
       return <Navigate to={ROUTES.HOME} replace />;

@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { dashboardService } from '@/services/dashboardService';
-import { DashboardStats, RecentActivity } from '@/types/dashboard';
+import { DashboardStats, RecentActivity, DailyProgress } from '@/types/dashboard';
 import { Division } from '@/types/ratings';
 import { ROUTES } from '@/constants/routes';
 import Header from '@/components/layout/Header';
@@ -24,10 +24,25 @@ const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [activity, setActivity] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState<DailyProgress | null>(null);
+  const [progressDays, setProgressDays] = useState<7 | 30>(30);
 
   useEffect(() => {
     loadDashboardData();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    dashboardService
+      .getDailyProgress(progressDays)
+      .then((res) => {
+        if (!cancelled && res.success && res.data) setProgress(res.data);
+      })
+      .catch((error) => console.error('Daily progress load error:', error));
+    return () => {
+      cancelled = true;
+    };
+  }, [progressDays]);
 
   const loadDashboardData = async () => {
     try {
@@ -198,6 +213,66 @@ const Dashboard: React.FC = () => {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Daily Progress */}
+        <div className="dashboard-chart-card daily-progress-card">
+          <div className="daily-progress-header">
+            <h2>Daily Progress</h2>
+            <div className="daily-progress-toggle" role="group" aria-label="Progress range">
+              {([7, 30] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={progressDays === d ? 'active' : ''}
+                  onClick={() => setProgressDays(d)}
+                >
+                  {d} days
+                </button>
+              ))}
+            </div>
+          </div>
+          {progress ? (
+            <>
+              <p className="daily-progress-summary">
+                {progress.summary.activeDays} active day{progress.summary.activeDays === 1 ? '' : 's'} ·{' '}
+                {progress.summary.totalSolved} solved · {progress.summary.totalSubmissions} submissions · 🔥{' '}
+                {progress.summary.currentStreak}-day streak · {progress.summary.totalPoints} pts
+              </p>
+              <div className="daily-progress-bars">
+                {(() => {
+                  const max = Math.max(1, ...progress.days.map((d) => d.submissions));
+                  return progress.days.map((d) => (
+                    <div
+                      key={d.date}
+                      className="daily-progress-col"
+                      title={`${d.date}: ${d.submissions} submissions, ${d.accepted} accepted, ${d.problemsSolved} newly solved`}
+                    >
+                      <div className="daily-progress-bar" style={{ height: `${(d.submissions / max) * 100}%` }}>
+                        <div
+                          className="daily-progress-accepted"
+                          style={{ height: d.submissions ? `${(d.accepted / d.submissions) * 100}%` : '0%' }}
+                        />
+                      </div>
+                      <span className="daily-progress-label">{d.date.slice(8)}</span>
+                    </div>
+                  ));
+                })()}
+              </div>
+              <div className="difficulty-legend">
+                <div className="legend-item">
+                  <span className="legend-color daily-legend-accepted"></span>
+                  <span>Accepted</span>
+                </div>
+                <div className="legend-item">
+                  <span className="legend-color daily-legend-other"></span>
+                  <span>Other submissions</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="no-data">Loading progress…</p>
+          )}
         </div>
 
         <div className="dashboard-content-grid">
