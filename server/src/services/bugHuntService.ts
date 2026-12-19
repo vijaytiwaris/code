@@ -22,6 +22,10 @@ import {
   outcomesDiffer,
   validateAdversarialInput,
 } from '@/services/bugHuntRunner';
+import { staticCheck, blocksSolve, StaticFinding } from '@/services/bugHuntStaticChecks';
+import { scoreExplanation, ExplanationScore } from '@/services/bugHuntExplanation';
+import { tipFor } from '@/data/bugHuntTips';
+import { BUG_CATEGORIES } from '@/data/bugHuntSpecs';
 import logger from '@/utils/logger';
 
 export interface SubmitBugHuntRequest {
@@ -52,6 +56,12 @@ export interface BugHuntResult {
     error?: string;
   };
   attemptId?: string;
+  /** Safety findings on the submitted fix (code challenges) */
+  staticFindings?: StaticFinding[];
+  /** Advisory score for the written explanation; does not decide success */
+  explanationResult?: ExplanationScore;
+  /** How to spot this kind of bug next time */
+  tip?: string;
   /** Review challenges only */
   review?: {
     linesFound: number;
@@ -127,6 +137,8 @@ class BugHuntService {
       ? 'Select the lines you think are faulty.'
       : `You found ${tp} of ${faulty.length} faulty line(s) and marked ${fp} line(s) that are fine.`;
 
+    const explanationResult = await this.explain(challenge, req.explanation, challenge.review_spec.reasons);
+
     const attempt = await bugHuntRepository.recordAttempt({
       user_id: req.userId,
       challenge_id: req.challengeId,
@@ -136,7 +148,7 @@ class BugHuntService {
       explanation: req.explanation,
       score,
       is_successful: isSuccessful,
-      test_results: { kind: 'review', lineScore, categoryScore, tp, fp },
+      test_results: { kind: 'review', lineScore, categoryScore, tp, fp, explanation: explanationResult },
     });
 
     return {
@@ -150,6 +162,8 @@ class BugHuntService {
       bugFoundMessage: '',
       fix: { passed: 0, total: 0, failedSamples: [] },
       attemptId: attempt.id,
+      explanationResult,
+      tip: tipFor(challenge.bug_category),
       review: {
         linesFound: tp,
         linesTotal: faulty.length,
@@ -157,6 +171,18 @@ class BugHuntService {
         reasons: isSuccessful ? challenge.review_spec.reasons : undefined,
       },
     };
+  }
+
+  private explain(challenge: BugHuntChallenge, explanation: string, reasons?: Record<string, string>) {
+    return scoreExplanation(explanation, {
+      category: challenge.bug_category,
+      categoryLabel: BUG_CATEGORIES[challenge.bug_category] || challenge.bug_category,
+      title: challenge.title,
+      description: challenge.description,
+      referenceFailingInput: challenge.reference_failing_input,
+      referenceSolution: challenge.reference_solution,
+      reasons,
+    });
   }
 
   async submitAttempt(req: SubmitBugHuntRequest): Promise<BugHuntResult> {
@@ -189,11 +215,20 @@ class BugHuntService {
     const categoryScore = selectedCategory === actualCategory ? 20 : 0;
 
     const score = bugFoundScore + fix.score + categoryScore;
-    const isSuccessful = fix.passed === fix.total && fix.total > 0 && score >= 70;
+
+    // 4. Safety of the fix itself (tests passing is not enough for security bugs)
+    const staticFindings = staticCheck(fixedCode, challenge.language);
+    const unsafe = blocksSolve(staticFindings, challenge.bug_category);
+    const explanationResult = await this.explain(challenge, req.explanation);
+
+    const testsOk = fix.passed === fix.total && fix.total > 0;
+    const isSuccessful = testsOk && score >= 70 && !unsafe;
 
     const feedback = isSuccessful
       ? `Solved. Your input exposed the ${challenge.bug_category} bug and your fix passes all ${fix.total} test cases.`
-      : fix.passed === fix.total && fix.total > 0
+      : testsOk && unsafe
+      ? 'Your fix passes the tests but contains an unsafe pattern (see the safety findings). Remove it to solve the challenge.'
+      : testsOk
       ? 'Your fix passes every test case. To solve the challenge, also provide an input that makes the original code misbehave.'
       : `Your fix passes ${fix.passed} of ${fix.total} test cases. Fix the failing cases and try again.`;
 
@@ -206,7 +241,15 @@ class BugHuntService {
       explanation: req.explanation,
       score,
       is_successful: isSuccessful,
-      test_results: { bugFoundScore, fixScore: fix.score, categoryScore, passed: fix.passed, total: fix.total },
+      test_results: {
+        bugFoundScore,
+        fixScore: fix.score,
+        categoryScore,
+        passed: fix.passed,
+        total: fix.total,
+        staticFindings,
+        explanation: explanationResult,
+      },
     });
 
     return {
@@ -220,6 +263,9 @@ class BugHuntService {
       bugFoundMessage,
       fix: { passed: fix.passed, total: fix.total, failedSamples: fix.failedSamples, error: fix.error },
       attemptId: attempt.id,
+      staticFindings,
+      explanationResult,
+      tip: tipFor(challenge.bug_category),
     };
   }
 

@@ -342,6 +342,25 @@ export const BugHuntPage: React.FC = () => {
                       </code>
                     </pre>
                   ))}
+                  {result.staticFindings && result.staticFindings.length > 0 && (
+                    <div className="result-feedback">
+                      <strong>Safety check on your fix:</strong>
+                      <ul>
+                        {result.staticFindings.map((f, i) => (
+                          <li key={i}>
+                            [{f.severity}] line {f.line}: {f.message}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {result.explanationResult && result.explanationResult.source !== 'none' && (
+                    <p className="result-feedback">
+                      Explanation: {result.explanationResult.score}/100
+                      {result.explanationResult.source === 'rubric' ? ' (basic check)' : ''} — {result.explanationResult.feedback}
+                    </p>
+                  )}
+                  {result.tip && <p className="result-feedback">How to spot this next time: {result.tip}</p>}
                   {!result.isSuccessful && result.categoryScore === 0 && (
                     <p className="result-feedback">The selected category is not the real root cause.</p>
                   )}

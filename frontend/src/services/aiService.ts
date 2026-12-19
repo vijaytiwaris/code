@@ -115,6 +115,9 @@ export interface BugHuntResult {
     error?: string;
   };
   attemptId?: string;
+  staticFindings?: { id: string; severity: 'high' | 'medium' | 'low'; line: number; message: string }[];
+  explanationResult?: { score: number; feedback: string; source: 'ai' | 'rubric' | 'none' };
+  tip?: string;
   review?: {
     linesFound: number;
     linesTotal: number;
