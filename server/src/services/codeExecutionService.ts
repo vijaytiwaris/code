@@ -19,6 +19,8 @@ interface ExecutionConfig {
   timeLimit: number; // milliseconds
   memoryLimit: number; // KB
   cpuLimit?: number; // percentage
+  /** Code was already decoded by the caller; do not decode HTML entities again */
+  rawCode?: boolean;
 }
 
 interface RawExecutionResult {
@@ -141,7 +143,7 @@ class CodeExecutionService {
     const memoryLimit = config?.memoryLimit || this.DEFAULT_MEMORY_LIMIT;
 
     try {
-      const decodedCode = this.decodeHtmlEntities(code);
+      const decodedCode = config?.rawCode ? code : this.decodeHtmlEntities(code);
       const runnableCode = wrapWithDriver(decodedCode, language);
       const decodedInput = this.decodeHtmlEntities(input);
       const mode = (process.env.EXECUTION_MODE || '').toLowerCase();

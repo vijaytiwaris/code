@@ -8,9 +8,21 @@ import { Response } from 'express';
 import { RequestWithUser, HttpStatus } from '@/types/common';
 import { bugHuntService } from '@/services/bugHuntService';
 import { sendSuccess, sendError } from '@/utils/response';
+import { BUG_CATEGORIES } from '@/data/bugHuntSpecs';
 import logger from '@/utils/logger';
 
 class BugHuntController {
+  /**
+   * GET /api/bug-hunt/categories
+   */
+  getCategories = async (_req: RequestWithUser, res: Response): Promise<void> => {
+    sendSuccess(
+      res,
+      Object.entries(BUG_CATEGORIES).map(([value, label]) => ({ value, label })),
+      'Bug Hunt categories fetched successfully'
+    );
+  };
+
   /**
    * GET /api/bug-hunt/challenges
    */

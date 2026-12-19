@@ -10,6 +10,7 @@
  */
 
 import { BugHuntSpec } from '@/services/bugHuntRunner';
+import { PHASE2_CATEGORIES } from '@/data/bugHuntPhase2';
 
 export interface BugHuntSpecEntry {
   match: string;
@@ -39,6 +40,7 @@ export const BUG_CATEGORIES: Record<string, string> = {
   'async-concurrency': 'Async / Concurrency',
   'generator-exhaustion': 'Generator / Iterator Exhaustion',
   'sparse-array': 'Sparse Array / delete',
+  ...PHASE2_CATEGORIES,
 };
 
 export const BUG_HUNT_SPECS: BugHuntSpecEntry[] = [

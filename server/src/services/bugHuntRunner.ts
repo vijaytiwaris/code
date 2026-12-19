@@ -28,6 +28,13 @@ export interface BugHuntCase {
 export interface BugHuntSpec {
   /** Function the student's input must call */
   fn: string;
+  /**
+   * For security challenges, where the fix rejects or neutralises hostile input, a plain
+   * "buggy differs from reference" check would reward harmless inputs. With `exploit`, an
+   * input only counts if the BUGGY result (as JSON text) matches `pattern` (the attack got
+   * through) while the reference result does not.
+   */
+  exploit?: { pattern: string; flags?: string; /** only look at this part of the result, e.g. `text` or `0` */ path?: string };
   cases: BugHuntCase[];
 }
 
@@ -74,8 +81,10 @@ const indent = (code: string, spaces: number) =>
 
 /** An input like `f(1, 2)` is an expression; anything with `;` or newlines is a body that must `return`. */
 export function caseFromInput(input: string, expected: unknown = null): BugHuntCase {
-  const t = input.trim();
-  return /;|\n/.test(t) ? { body: t, expected } : { expr: t, expected };
+  const t = input.trim().replace(/;+\s*$/, '');
+  // Ignore `;` and newlines inside string literals (e.g. an SQL payload) when deciding.
+  const withoutStrings = t.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""');
+  return /;|\n/.test(withoutStrings) ? { body: t, expected } : { expr: t, expected };
 }
 
 export function buildProgram(language: string, code: string, cases: BugHuntCase[], marker: string): string {
@@ -183,7 +192,7 @@ export async function runCases(
 ): Promise<RunOutcome> {
   const marker = `@@BH_${randomBytes(12).toString('hex')}@@`;
   const program = buildProgram(language, code, cases, marker);
-  const res = await codeExecutionService.executeCode(program, language, '', { timeLimit: timeLimitMs, memoryLimit: 256000 });
+  const res = await codeExecutionService.executeCode(program, language, '', { timeLimit: timeLimitMs, memoryLimit: 256000, rawCode: true });
   const results = res.success || res.output ? parseResults(res.output, marker, cases.length) : null;
   if (results) return { ran: true, results };
   const timedOut = res.errorType === 'time_limit_exceeded';

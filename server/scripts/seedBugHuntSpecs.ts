@@ -13,6 +13,7 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 import { BUG_HUNT_SPECS, BUG_CATEGORIES } from '../src/data/bugHuntSpecs';
 import { runCases, caseMatches } from '../src/services/bugHuntRunner';
+import { PHASE2_CHALLENGES } from '../src/data/bugHuntPhase2';
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
@@ -81,6 +82,51 @@ async function main() {
     ok++;
     console.log(`OK    ${row.title}`);
   }
+
+  // Phase 2: brand-new challenges (inserted only when the answer key validates)
+  for (const ch of PHASE2_CHALLENGES) {
+    if (!BUG_CATEGORIES[ch.category]) throw new Error(`Unknown category ${ch.category}`);
+    const refRun = await runCases(ch.reference_solution, ch.language, ch.spec.cases);
+    const buggyRun = await runCases(ch.buggy_code, ch.language, ch.spec.cases);
+    const refAll = refRun.ran && ch.spec.cases.every((c, i) => caseMatches(c, refRun.results[i]));
+    const buggyFails = !buggyRun.ran || ch.spec.cases.some((c, i) => !caseMatches(c, buggyRun.results[i]));
+    if (!refAll || !buggyFails) {
+      bad++;
+      console.log(`FAIL  ${ch.title}: reference passes all=${refAll}, buggy fails some=${buggyFails}`);
+      if (!refAll) console.log('      reference run:', JSON.stringify(refRun).slice(0, 700));
+      continue;
+    }
+    const toShown = (c: { expr?: string; body?: string; expected: unknown }) => ({
+      input: (c.expr ?? c.body) as string,
+      expected: JSON.stringify(c.expected),
+    });
+    const values = [
+      ch.title, ch.description, ch.buggy_code, ch.language, ch.category, ch.reference_failing_input,
+      JSON.stringify(ch.spec.cases.filter((c) => c.sample).map(toShown)),
+      JSON.stringify(ch.spec.cases.filter((c) => !c.sample).map(toShown)),
+      ch.reference_solution, ch.difficulty, JSON.stringify(ch.spec),
+    ];
+    const exists = await pool.query('SELECT id FROM learning.bug_hunt_challenges WHERE title = $1', [ch.title]);
+    if (exists.rows.length) {
+      await pool.query(
+        `UPDATE learning.bug_hunt_challenges SET description=$2, buggy_code=$3, language=$4, bug_category=$5,
+           reference_failing_input=$6, sample_tests=$7, hidden_tests=$8, reference_solution=$9, difficulty=$10, test_spec=$11
+         WHERE id=$1`,
+        [exists.rows[0].id, ...values.slice(1)]
+      );
+      console.log(`UPD   ${ch.title}`);
+    } else {
+      await pool.query(
+        `INSERT INTO learning.bug_hunt_challenges (title, description, buggy_code, language, bug_category,
+           reference_failing_input, sample_tests, hidden_tests, reference_solution, difficulty, test_spec)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        values
+      );
+      console.log(`NEW   ${ch.title}`);
+    }
+    ok++;
+  }
+
   console.log(`\n${ok} linked, ${bad} rejected (broken spec)`);
   if (bad) process.exitCode = 1;
 }

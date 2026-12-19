@@ -10,6 +10,9 @@ import { authenticate, optionalAuth } from '@/middleware/auth';
 
 const router = Router();
 
+// GET /api/bug-hunt/categories - Root-cause categories for the dropdown (public)
+router.get('/categories', bugHuntController.getCategories);
+
 // GET /api/bug-hunt/challenges - List challenges (public)
 router.get('/challenges', optionalAuth, bugHuntController.getChallenges);
 

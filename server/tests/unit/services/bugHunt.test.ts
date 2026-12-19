@@ -138,3 +138,92 @@ describe('Bug Hunt answer keys', () => {
     expect(spec.cases.some((c, i) => !caseMatches(c, bug.results[i]))).toBe(true);
   });
 });
+
+import { PHASE2_CHALLENGES, NewChallenge } from '@/data/bugHuntPhase2';
+import { caseFromInput } from '@/services/bugHuntRunner';
+
+const asRow = (c: NewChallenge) => ({
+  id: 'p2',
+  title: c.title,
+  description: c.description,
+  buggy_code: c.buggy_code,
+  language: c.language,
+  bug_category: c.category,
+  test_spec: c.spec,
+  reference_solution: c.reference_solution,
+  hidden_tests: [],
+  sample_tests: [],
+  difficulty: c.difficulty,
+});
+const byTitle = (t: string) => PHASE2_CHALLENGES.find((c) => c.title.startsWith(t))!;
+const sanitize = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+const attempt = (c: NewChallenge, over: any) =>
+  bugHuntService.submitAttempt({
+    challengeId: 'p2',
+    selectedCategory: c.category,
+    explanation: '',
+    userId: 'u1',
+    ...over,
+    // what the request sanitizer does to bodies before the service sees them
+    adversarialInput: sanitize(over.adversarialInput ?? c.reference_failing_input),
+    fixedCode: sanitize(over.fixedCode ?? c.reference_solution),
+  } as any);
+
+describe('Bug Hunt phase 2 (security + hallucinated API)', () => {
+  beforeEach(() => {
+    (bugHuntRepository.recordAttempt as jest.Mock).mockResolvedValue({ id: 'a' });
+  });
+
+  it('caseFromInput ignores ; inside string literals', () => {
+    expect(caseFromInput(`f("a'; DROP TABLE x; --")`).expr).toBeDefined();
+    expect(caseFromInput(`const a = 1; return f(a)`).body).toBeDefined();
+  });
+
+  it('SQL injection: only a real attack scores, harmless input does not', async () => {
+    const c = byTitle('AI-Written Login Query');
+    (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(asRow(c));
+    expect((await attempt(c, {})).bugFoundScore).toBe(40);
+    expect((await attempt(c, { adversarialInput: `findUserByName('alice')` })).bugFoundScore).toBe(0);
+    expect((await attempt(c, { adversarialInput: `findUserByName('')` })).bugFoundScore).toBe(0);
+  });
+
+  it('SQL injection fix: concatenation with a comment does not pass, parameterized does', async () => {
+    const c = byTitle('AI-Written Login Query');
+    (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(asRow(c));
+    const fake = await attempt(c, { fixedCode: c.buggy_code + '\n// $1 values parameterized' });
+    expect(fake.fix.passed).toBeLessThan(fake.fix.total);
+    expect((await attempt(c, {})).isSuccessful).toBe(true);
+  });
+
+  it('secret challenge: exploit must surface the hardcoded key', async () => {
+    const c = byTitle('Payment Key');
+    (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(asRow(c));
+    expect((await attempt(c, {})).bugFoundScore).toBe(40);
+    expect((await attempt(c, { adversarialInput: `getApiKey({ PAYMENT_API_KEY: 'x' })` })).bugFoundScore).toBe(0);
+  });
+
+  it('XSS: a fix that writes entities literally is graded correctly (no double decoding)', async () => {
+    const c = byTitle('Comment Renderer');
+    (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(asRow(c));
+    const res = await attempt(c, {});
+    expect(res.fix.passed).toBe(res.fix.total);
+    expect(res.score).toBe(100);
+  });
+
+  it('hallucinated API: a plain call exposes the missing method', async () => {
+    const c = byTitle('Array.contains()');
+    (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(asRow(c));
+    expect((await attempt(c, {})).bugFoundScore).toBe(40);
+  });
+
+  it('every phase 2 challenge has a valid answer key (reference passes, buggy fails)', async () => {
+    for (const c of PHASE2_CHALLENGES) {
+      const ref = await runCases(c.reference_solution, c.language, c.spec.cases);
+      expect(ref.ran).toBe(true);
+      expect(c.spec.cases.every((k, i) => caseMatches(k, ref.results[i]))).toBe(true);
+      const bug = await runCases(c.buggy_code, c.language, c.spec.cases);
+      expect(!bug.ran || c.spec.cases.some((k, i) => !caseMatches(k, bug.results[i]))).toBe(true);
+    }
+  }, 180000);
+});

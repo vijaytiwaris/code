@@ -175,6 +175,10 @@ class AIService {
   /**
    * F4: Bug Hunt Challenges List
    */
+  async getBugHuntCategories(): Promise<ApiResponse<{ value: string; label: string }[]>> {
+    return apiService.get<{ value: string; label: string }[]>(API_ENDPOINTS.BUG_HUNT.CATEGORIES);
+  }
+
   async getBugHuntChallenges(): Promise<ApiResponse<BugHuntChallenge[]>> {
     return apiService.get<BugHuntChallenge[]>(API_ENDPOINTS.BUG_HUNT.CHALLENGES);
   }

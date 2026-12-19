@@ -14,6 +14,8 @@ import { bugHuntRepository, BugHuntChallenge } from '@/repositories/bugHuntRepos
 import { HttpStatus } from '@/types/common';
 import {
   BugHuntSpec,
+  CaseOutcome,
+  RunOutcome,
   runCases,
   caseMatches,
   caseFromInput,
@@ -166,6 +168,8 @@ class BugHuntService {
       runCases(challenge.reference_solution as string, challenge.language, probe, 6000),
     ]);
 
+    if (spec.exploit) return this.scoreExploit(spec, buggy, reference);
+
     if (!reference.ran) {
       return { score: 0, message: 'Your input could not be run (check the syntax of your call).' };
     }
@@ -183,6 +187,28 @@ class BugHuntService {
       return { score: 40, message: 'Your input makes the original code behave differently from the correct solution.' };
     }
     return { score: 0, message: 'The original code and the correct solution behave the same on your input, so it does not expose the bug.' };
+  }
+
+  /** Security challenges: the attack must get through the buggy code and be stopped by the reference. */
+  private scoreExploit(
+    spec: BugHuntSpec,
+    buggy: RunOutcome,
+    reference: RunOutcome
+  ): { score: number; message: string } {
+    if (!buggy.ran || !buggy.results[0].ok) {
+      return { score: 0, message: 'Your input did not run on the original code (check the syntax of your call).' };
+    }
+    const re = new RegExp(spec.exploit!.pattern, spec.exploit!.flags);
+    const pick = (v: any): unknown =>
+      (spec.exploit!.path ? spec.exploit!.path.split('.') : []).reduce((acc, k) => (acc == null ? acc : acc[k]), v);
+    const hit = (o: CaseOutcome) => o.ok && re.test(JSON.stringify(pick(o.value)) ?? '');
+    if (!hit(buggy.results[0])) {
+      return { score: 0, message: 'Your input does not make the original code do anything unsafe. Try a hostile value.' };
+    }
+    if (reference.ran && hit(reference.results[0])) {
+      return { score: 0, message: 'The correct solution is also affected by this input, so it is not the bug.' };
+    }
+    return { score: 40, message: 'Exploit confirmed: your input gets through the original code and is stopped by the correct solution.' };
   }
 
   private async scoreFix(

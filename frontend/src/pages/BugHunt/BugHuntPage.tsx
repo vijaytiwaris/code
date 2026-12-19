@@ -12,7 +12,7 @@ import { aiService, BugHuntChallenge, BugHuntResult } from '@/services/aiService
 import Loading from '@/components/common/Loading';
 import './BugHuntPage.css';
 
-const BUG_CATEGORY_OPTIONS: [string, string][] = [
+const DEFAULT_CATEGORY_OPTIONS: [string, string][] = [
   ['off-by-one', 'Off-by-One Boundary Condition'],
   ['overflow', 'Integer / Precision Overflow'],
   ['empty-input', 'Empty / Null Input Crash'],
@@ -40,6 +40,17 @@ export const BugHuntPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('off-by-one');
   const [explanation, setExplanation] = useState('');
   const [result, setResult] = useState<BugHuntResult | null>(null);
+
+  const [categoryOptions, setCategoryOptions] = useState<[string, string][]>(DEFAULT_CATEGORY_OPTIONS);
+
+  useEffect(() => {
+    aiService
+      .getBugHuntCategories()
+      .then((res) => {
+        if (res.success && res.data?.length) setCategoryOptions(res.data.map((c) => [c.value, c.label]));
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const fetchChallenges = async () => {
@@ -207,7 +218,7 @@ export const BugHuntPage: React.FC = () => {
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
                     >
-                      {BUG_CATEGORY_OPTIONS.map(([value, label]) => (
+                      {categoryOptions.map(([value, label]) => (
                         <option key={value} value={value}>
                           {label}
                         </option>
