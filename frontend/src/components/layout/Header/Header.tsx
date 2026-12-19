@@ -8,6 +8,7 @@ import { logout } from '@/store/slices/authSlice';
 import { ROUTES } from '@/constants/routes';
 import Button from '@/components/common/Button';
 import NotificationBell from '@/components/NotificationBell';
+import ThemeToggle from '@/components/common/ThemeToggle';
 import './Header.css';
 
 const Header: React.FC = () => {
@@ -146,6 +147,7 @@ const Header: React.FC = () => {
                     <Link to={ROUTES.PROFILE} className="header-link">Profile</Link>
                   </>
                 )}
+                <ThemeToggle />
                 <NotificationBell />
                 <Button variant="outline" size="sm" onClick={handleLogout}>Logout</Button>
               </>
@@ -153,6 +155,7 @@ const Header: React.FC = () => {
               <>
                 <Link to={ROUTES.USERS_LOGIN} className="header-link">For Users</Link>
                 <Link to={ROUTES.ADMIN_LOGIN} className="header-link">For Companies</Link>
+                <ThemeToggle />
                 <Link to={ROUTES.REGISTER}>
                   <Button variant="primary" size="sm">Sign Up</Button>
                 </Link>

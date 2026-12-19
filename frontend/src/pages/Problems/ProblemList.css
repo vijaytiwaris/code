@@ -1,23 +1,8 @@
-/* Problem List Page Styles - LeetCode Dark Theme */
-
-:root {
-  --lc-dark-bg: #1a1a2e;
-  --lc-darker-bg: #0f0f1a;
-  --lc-card-bg: #282a36;
-  --lc-card-hover: #323544;
-  --lc-accent-orange: #ffa116;
-  --lc-accent-yellow: #ffc01e;
-  --lc-accent-green: #2cbb5d;
-  --lc-accent-blue: #3c5ede;
-  --lc-text-primary: #eff1f6;
-  --lc-text-secondary: #b3b3b3;
-  --lc-text-muted: #8a8a8a;
-  --lc-border: rgba(255, 255, 255, 0.1);
-}
+/* Problem List Page Styles - theme-aware */
 
 .problem-list-container {
   min-height: calc(100vh - 80px);
-  background: linear-gradient(135deg, var(--lc-dark-bg) 0%, var(--lc-darker-bg) 100%);
+  background: var(--lc-page-bg);
   padding: 24px 0;
 }
 
@@ -68,7 +53,7 @@
 .problem-search-input {
   flex: 1;
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--lc-fill-soft);
   border: 1px solid var(--lc-border);
   border-radius: 8px;
   font-size: 14px;
@@ -82,9 +67,9 @@
 }
 
 .problem-search-input:focus {
-  border-color: rgba(255, 161, 22, 0.4);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 20px rgba(255, 161, 22, 0.1);
+  border-color: var(--lc-accent-border);
+  background: var(--lc-fill-hover);
+  box-shadow: 0 0 0 3px var(--lc-accent-soft);
 }
 
 .problem-sort {
@@ -100,7 +85,7 @@
 
 .problem-sort-select {
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--lc-fill-soft);
   border: 1px solid var(--lc-border);
   border-radius: 8px;
   font-size: 14px;
@@ -111,7 +96,7 @@
 }
 
 .problem-sort-select:focus {
-  border-color: rgba(255, 161, 22, 0.4);
+  border-color: var(--lc-accent-border);
 }
 
 .problem-sort-select option {
@@ -125,9 +110,9 @@
   gap: 24px;
 }
 
-/* Filters Sidebar - LeetCode Dark Theme */
+/* Filters Sidebar - theme-aware */
 .problem-filters-sidebar {
-  background: linear-gradient(145deg, var(--lc-card-bg), rgba(40, 42, 54, 0.9));
+  background: var(--lc-card-bg);
   border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 0;
@@ -136,8 +121,7 @@
   top: 100px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  backdrop-filter: blur(10px);
+  overflow-y: auto;
 }
 
 .filters-header {
@@ -146,7 +130,7 @@
   align-items: center;
   padding: 16px 20px;
   border-bottom: 1px solid var(--lc-border);
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--lc-darker-bg);
 }
 
 .filters-header h3 {
@@ -159,7 +143,7 @@
 .problem-count-badge {
   font-size: 12px;
   color: var(--lc-accent-orange);
-  background: rgba(255, 161, 22, 0.15);
+  background: var(--lc-accent-soft);
   padding: 4px 10px;
   border-radius: 12px;
   font-weight: 500;
@@ -173,7 +157,7 @@
 .sidebar-search-input {
   width: 100%;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--lc-fill-soft);
   border: 1px solid var(--lc-border);
   border-radius: 8px;
   color: var(--lc-text-primary);
@@ -187,8 +171,8 @@
 }
 
 .sidebar-search-input:focus {
-  border-color: rgba(255, 161, 22, 0.4);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--lc-accent-border);
+  background: var(--lc-fill-hover);
 }
 
 .filters-section-header {
@@ -197,7 +181,7 @@
   align-items: center;
   padding: 12px 20px;
   border-bottom: 1px solid var(--lc-border);
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--lc-darker-bg);
 }
 
 .filters-section-header h4 {
@@ -221,13 +205,13 @@
 }
 
 .clear-filters-btn:hover {
-  background: rgba(255, 161, 22, 0.1);
+  background: var(--lc-accent-soft);
 }
 
 .filter-group {
   padding: 16px 20px;
   border-bottom: 1px solid var(--lc-border);
-  overflow-y: auto;
+  flex-shrink: 0;
 }
 
 .filter-group:last-child {
@@ -265,7 +249,7 @@
 }
 
 .filter-options::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--lc-fill-hover);
   border-radius: 3px;
 }
 
@@ -273,7 +257,7 @@
   padding: 6px 14px;
   border: 1px solid var(--lc-border);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--lc-fill-soft);
   font-size: 13px;
   color: var(--lc-text-secondary);
   cursor: pointer;
@@ -282,25 +266,25 @@
 }
 
 .filter-chip:hover {
-  border-color: rgba(255, 161, 22, 0.4);
-  background: rgba(255, 161, 22, 0.05);
+  border-color: var(--lc-accent-border);
+  background: var(--lc-accent-soft);
   color: var(--lc-text-primary);
 }
 
 .filter-chip.active {
   background: linear-gradient(135deg, var(--lc-accent-orange), var(--lc-accent-yellow));
-  color: #1a1a2e;
+  color: var(--lc-on-accent);
   border-color: transparent;
   font-weight: 600;
 }
 
-/* Problems List Main - LeetCode Dark Theme */
+/* Problems List Main - theme-aware */
 .problem-list-main {
-  background: linear-gradient(145deg, var(--lc-card-bg), rgba(40, 42, 54, 0.9));
+  background: var(--lc-card-bg);
   border: 1px solid var(--lc-border);
   border-radius: 12px;
+  box-shadow: var(--lc-shadow);
   padding: 20px;
-  backdrop-filter: blur(10px);
 }
 
 .problem-list-grid {
@@ -311,11 +295,11 @@
 
 .error-message {
   padding: 16px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
   border-radius: 8px;
   margin-bottom: 16px;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid var(--lc-danger-soft);
 }
 
 .no-problems {
@@ -339,10 +323,10 @@
   color: var(--lc-text-secondary);
 }
 
-/* Problem Card Override for Dark Theme */
+/* Problem Card styles */
 .problem-list-main .problem-card,
 .problem-list-grid>div {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--lc-card-bg);
   border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 16px 20px;
@@ -351,8 +335,9 @@
 
 .problem-list-main .problem-card:hover,
 .problem-list-grid>div:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 161, 22, 0.3);
+  background: var(--lc-card-hover);
+  border-color: var(--lc-accent-border);
+  box-shadow: var(--lc-shadow);
   transform: translateX(4px);
 }
 

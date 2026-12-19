@@ -1,12 +1,12 @@
 /* Header Styles - LeetCode Theme - Mobile Responsive */
 
 .header {
-  background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  background: var(--lc-header-bg);
+  box-shadow: var(--lc-shadow);
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--lc-border);
   backdrop-filter: blur(20px);
 }
 
@@ -60,9 +60,9 @@
 .header-search-input {
   width: 100%;
   padding: 0.625rem 2.75rem 0.625rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #eff1f6;
+  background: var(--lc-fill-soft);
+  border: 1px solid var(--lc-border);
+  color: var(--lc-text-primary);
   border-radius: 0.5rem;
   font-size: 0.875rem;
   transition: all 0.3s ease;
@@ -70,13 +70,13 @@
 }
 
 .header-search-input:focus {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 161, 22, 0.4);
+  background: var(--lc-fill-hover);
+  border-color: var(--lc-accent-border);
   box-shadow: 0 0 20px rgba(255, 161, 22, 0.1);
 }
 
 .header-search-input::placeholder {
-  color: #8a8a8a;
+  color: var(--lc-text-muted);
 }
 
 .header-search-btn {
@@ -103,7 +103,7 @@
 .header-search-btn svg {
   width: 1rem;
   height: 1rem;
-  color: #1a1a2e;
+  color: var(--lc-on-accent);
 }
 
 /* Desktop Navigation */
@@ -115,7 +115,7 @@
 
 .header-welcome {
   font-size: 0.8125rem;
-  color: #b3b3b3;
+  color: var(--lc-text-secondary);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -125,20 +125,20 @@
   transition: all 0.3s ease;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: rgba(255, 161, 22, 0.1);
-  border: 1px solid rgba(255, 161, 22, 0.2);
+  background: var(--lc-accent-soft);
+  border: 1px solid var(--lc-accent-border);
 }
 
 .header-welcome-clickable:hover {
-  background: rgba(255, 161, 22, 0.2);
-  color: #ffa116;
+  background: var(--lc-accent-soft);
+  color: var(--lc-accent-orange);
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(255, 161, 22, 0.2);
 }
 
 .header-link {
   font-size: 0.8125rem;
-  color: #b3b3b3;
+  color: var(--lc-text-secondary);
   text-decoration: none;
   padding: 0.5rem 0.625rem;
   border-radius: 0.375rem;
@@ -162,8 +162,8 @@
 }
 
 .header-link:hover {
-  color: #eff1f6;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--lc-text-primary);
+  background: var(--lc-fill-soft);
 }
 
 .header-link:hover::after {
@@ -174,7 +174,7 @@
 .header-nav .btn-primary,
 .header-nav button[class*="primary"] {
   background: linear-gradient(135deg, #ffa116, #ffc01e) !important;
-  color: #1a1a2e !important;
+  color: var(--lc-on-accent) !important;
   font-weight: 600 !important;
   border: none !important;
   border-radius: 0.375rem !important;
@@ -193,8 +193,8 @@
 .header-nav .btn-outline,
 .header-nav button[class*="outline"] {
   background: transparent !important;
-  color: #b3b3b3 !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: var(--lc-text-secondary) !important;
+  border: 1px solid var(--lc-border-strong) !important;
   border-radius: 0.375rem !important;
   padding: 0.5rem 0.875rem !important;
   font-size: 0.8125rem !important;
@@ -203,9 +203,9 @@
 
 .header-nav .btn-outline:hover,
 .header-nav button[class*="outline"]:hover {
-  background: rgba(255, 255, 255, 0.05) !important;
-  color: #eff1f6 !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  background: var(--lc-fill-soft) !important;
+  color: var(--lc-text-primary) !important;
+  border-color: var(--lc-border-strong) !important;
 }
 
 /* Mobile Menu Toggle */
@@ -215,12 +215,12 @@
   border: none;
   padding: 0.5rem;
   cursor: pointer;
-  color: #b3b3b3;
+  color: var(--lc-text-secondary);
   transition: color 0.3s ease;
 }
 
 .mobile-menu-toggle:hover {
-  color: #ffa116;
+  color: var(--lc-accent-orange);
 }
 
 .mobile-menu-toggle svg {
@@ -234,7 +234,7 @@
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.3s ease, padding 0.3s ease;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--lc-border);
 }
 
 .mobile-menu-open {
@@ -253,9 +253,9 @@
 .mobile-search-input {
   width: 100%;
   padding: 0.75rem 3rem 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #eff1f6;
+  background: var(--lc-fill-soft);
+  border: 1px solid var(--lc-border);
+  color: var(--lc-text-primary);
   border-radius: 0.5rem;
   font-size: 0.9375rem;
   transition: all 0.3s ease;
@@ -263,13 +263,13 @@
 }
 
 .mobile-search-input:focus {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 161, 22, 0.4);
+  background: var(--lc-fill-hover);
+  border-color: var(--lc-accent-border);
   box-shadow: 0 0 20px rgba(255, 161, 22, 0.1);
 }
 
 .mobile-search-input::placeholder {
-  color: #8a8a8a;
+  color: var(--lc-text-muted);
 }
 
 .mobile-search-btn {
@@ -296,7 +296,7 @@
 .mobile-search-btn svg {
   width: 1.125rem;
   height: 1.125rem;
-  color: #1a1a2e;
+  color: var(--lc-on-accent);
 }
 
 .mobile-nav {
@@ -307,18 +307,18 @@
 
 .mobile-welcome {
   padding: 0.75rem 1rem;
-  color: #ffa116;
+  color: var(--lc-accent-orange);
   font-weight: 600;
   font-size: 0.9375rem;
   cursor: pointer;
   border-radius: 0.5rem;
-  background: rgba(255, 161, 22, 0.1);
+  background: var(--lc-accent-soft);
   margin-bottom: 0.5rem;
   transition: background 0.3s ease;
 }
 
 .mobile-welcome:hover {
-  background: rgba(255, 161, 22, 0.15);
+  background: var(--lc-accent-soft);
 }
 
 .mobile-link {
@@ -326,7 +326,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: #b3b3b3;
+  color: var(--lc-text-secondary);
   text-decoration: none;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -335,8 +335,8 @@
 }
 
 .mobile-link:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #eff1f6;
+  background: var(--lc-fill-soft);
+  color: var(--lc-text-primary);
 }
 
 .mobile-link-icon {
@@ -350,9 +350,9 @@
   width: 100%;
   padding: 0.75rem 1rem;
   margin-top: 0.5rem;
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--lc-danger-soft);
   border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
+  color: var(--lc-danger-text);
   font-size: 0.9375rem;
   font-weight: 500;
   border-radius: 0.5rem;
@@ -361,7 +361,7 @@
 }
 
 .mobile-logout:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: var(--lc-danger-soft);
 }
 
 .mobile-signup {
@@ -370,7 +370,7 @@
   padding: 0.75rem 1rem;
   margin-top: 0.5rem;
   background: linear-gradient(135deg, #ffa116, #ffc01e);
-  color: #1a1a2e;
+  color: var(--lc-on-accent);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9375rem;
@@ -386,13 +386,13 @@
 /* Notification Bell Styling */
 .header-nav .notification-bell,
 .header-nav [class*="notification"] {
-  color: #b3b3b3;
+  color: var(--lc-text-secondary);
   transition: all 0.3s ease;
 }
 
 .header-nav .notification-bell:hover,
 .header-nav [class*="notification"]:hover {
-  color: #ffa116;
+  color: var(--lc-accent-orange);
   transform: scale(1.1);
 }
 

@@ -61,7 +61,7 @@
 .upload-image-button {
   padding: 0.75rem 1.5rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -147,7 +147,7 @@
 
 .btn-primary {
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .btn-primary:hover:not(:disabled) {

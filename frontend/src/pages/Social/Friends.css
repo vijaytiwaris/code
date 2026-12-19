@@ -58,7 +58,7 @@
 .add-friend-form button {
   padding: 0.75rem 1.5rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -141,7 +141,7 @@
   height: 50px;
   border-radius: 50%;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +171,7 @@
 .btn-remove {
   padding: 0.5rem 1rem;
   background: #dc3545;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -191,7 +191,7 @@
 .btn-accept {
   padding: 0.5rem 1rem;
   background: #28a745;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 0.9rem;

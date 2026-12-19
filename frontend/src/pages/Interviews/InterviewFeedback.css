@@ -28,7 +28,7 @@
 .btn-download {
   padding: 0.75rem 1.5rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -203,7 +203,7 @@
 .recommended-problem-link {
   padding: 0.75rem 1.5rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border-radius: 8px;
   text-decoration: none;
   transition: background 0.2s;
@@ -239,7 +239,7 @@
   display: inline-block;
   padding: 0.75rem 2rem;
   background: #6c757d;
-  color: white;
+  color: var(--lc-text-primary);
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;

@@ -56,7 +56,9 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
 
   const [customInput, setCustomInput] = useState('');
   const [fontSize, setFontSize] = useState(14);
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+  );
   const editorRef = useRef<any>(null);
 
   useEffect(() => {

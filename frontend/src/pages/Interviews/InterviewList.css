@@ -140,7 +140,7 @@
   width: 100%;
   padding: 0.75rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 1rem;

@@ -26,7 +26,8 @@ class ContestRepository {
    */
   async getAll(filters?: ContestFilters): Promise<Contest[]> {
     try {
-      let queryText = `SELECT * FROM contests.contests WHERE 1=1`;
+      // Company exams (company_id set) are private to the invited students: never in the public list
+      let queryText = `SELECT * FROM contests.contests WHERE company_id IS NULL`;
       const values: any[] = [];
       let paramIndex = 1;
 

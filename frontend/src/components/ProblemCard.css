@@ -1,26 +1,11 @@
 /* Problem Card Styles - LeetCode Dark Theme */
 
-:root {
-  --lc-dark-bg: #1a1a2e;
-  --lc-darker-bg: #0f0f1a;
-  --lc-card-bg: #282a36;
-  --lc-card-hover: #323544;
-  --lc-accent-orange: #ffa116;
-  --lc-accent-yellow: #ffc01e;
-  --lc-accent-green: #2cbb5d;
-  --lc-accent-blue: #3c5ede;
-  --lc-text-primary: #eff1f6;
-  --lc-text-secondary: #b3b3b3;
-  --lc-text-muted: #8a8a8a;
-  --lc-border: rgba(255, 255, 255, 0.1);
-}
-
 .problem-card {
   display: flex;
   align-items: center;
   text-decoration: none;
   color: inherit;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--lc-fill-soft);
   border: 1px solid var(--lc-border);
   border-radius: 8px;
   padding: 16px 20px;
@@ -30,8 +15,8 @@
 }
 
 .problem-card:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 161, 22, 0.3);
+  background: var(--lc-fill-soft);
+  border-color: var(--lc-accent-border);
   transform: translateX(4px);
 }
 
@@ -71,7 +56,7 @@
 
 .premium-badge {
   background: linear-gradient(135deg, var(--lc-accent-orange), var(--lc-accent-yellow));
-  color: #1a1a2e;
+  color: var(--lc-on-accent);
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 10px;
@@ -97,23 +82,23 @@
 }
 
 .difficulty-easy {
-  background: rgba(44, 187, 93, 0.2);
-  color: #2cbb5d;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .difficulty-medium {
-  background: rgba(255, 192, 30, 0.2);
-  color: #ffc01e;
+  background: var(--lc-warning-soft);
+  color: var(--lc-warning-text);
 }
 
 .difficulty-hard {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background: var(--lc-danger-soft);
+  color: var(--lc-danger-text);
 }
 
 .difficulty-expert {
-  background: rgba(155, 89, 182, 0.2);
-  color: #c39bd3;
+  background: var(--lc-purple-soft);
+  color: var(--lc-purple-text);
 }
 
 .acceptance-rate {
@@ -129,13 +114,13 @@
 }
 
 .status-solved {
-  background: rgba(44, 187, 93, 0.15);
-  color: #2cbb5d;
+  background: var(--lc-success-soft);
+  color: var(--lc-success-text);
 }
 
 .status-attempted {
-  background: rgba(60, 94, 222, 0.15);
-  color: #6b9eff;
+  background: var(--lc-info-soft);
+  color: var(--lc-info-text);
 }
 
 /* Ensure link colors are visible */

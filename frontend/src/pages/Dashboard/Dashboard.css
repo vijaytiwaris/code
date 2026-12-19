@@ -3,15 +3,15 @@
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
-  background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
-  color: #eff1f6;
+  background: var(--lc-page-bg);
+  color: var(--lc-text-primary);
 }
 
 .dashboard-loading {
   text-align: center;
   padding: 4rem;
   font-size: 1.2rem;
-  color: #9ca3af;
+  color: var(--lc-text-secondary);
 }
 
 .dashboard-header {
@@ -21,12 +21,12 @@
 .dashboard-header h1 {
   font-size: 2.25rem;
   margin-bottom: 0.5rem;
-  color: #ffffff;
+  color: var(--lc-text-primary);
 }
 
 .dashboard-header p {
   font-size: 1.05rem;
-  color: #9ca3af;
+  color: var(--lc-text-secondary);
 }
 
 /* Statistics Grid */
@@ -38,11 +38,11 @@
 }
 
 .dashboard-stat-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--lc-fill-soft);
+  border: 1px solid var(--lc-border);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--lc-shadow);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -62,7 +62,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: #f0f0f0;
+  background: var(--lc-fill-soft);
 }
 
 .stat-icon-problems {
@@ -97,18 +97,18 @@
   font-size: 2rem;
   font-weight: bold;
   margin-bottom: 0.25rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .stat-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin: 0;
 }
 
 .stat-sublabel {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--lc-text-muted);
   margin: 0.25rem 0 0 0;
 }
 
@@ -128,7 +128,7 @@
 
 .dashboard-chart-card,
 .dashboard-activity-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -138,7 +138,7 @@
 .dashboard-activity-card h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 /* Difficulty Chart */
@@ -220,13 +220,13 @@
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  background: #f9f9f9;
+  background: var(--lc-fill-soft);
   border-radius: 8px;
   transition: background 0.2s;
 }
 
 .activity-item:hover {
-  background: #f0f0f0;
+  background: var(--lc-fill-soft);
 }
 
 .activity-icon {
@@ -246,18 +246,18 @@
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .activity-description {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin-bottom: 0.25rem;
 }
 
 .activity-time {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--lc-text-muted);
 }
 
 /* Quick Actions */
@@ -268,7 +268,7 @@
 .dashboard-quick-actions h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .quick-actions-grid {
@@ -278,7 +278,7 @@
 }
 
 .quick-action-card {
-  background: white;
+  background: var(--lc-card-bg);
   border-radius: 12px;
   padding: 2rem;
   text-align: center;
@@ -301,19 +301,19 @@
 .quick-action-card h3 {
   font-size: 1.2rem;
   margin-bottom: 0.5rem;
-  color: #1a1a1a;
+  color: var(--lc-text-primary);
 }
 
 .quick-action-card p {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lc-text-secondary);
   margin: 0;
 }
 
 .no-data {
   text-align: center;
   padding: 2rem;
-  color: #999;
+  color: var(--lc-text-muted);
   font-style: italic;
 }
 

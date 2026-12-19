@@ -97,22 +97,22 @@
 
 .difficulty-easy {
   background: #4caf50;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .difficulty-medium {
   background: #ff9800;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .difficulty-hard {
   background: #f44336;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .difficulty-expert {
   background: #9c27b0;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .problem-statement {
@@ -154,7 +154,7 @@
 
 .btn-submit {
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .btn-submit:hover:not(:disabled) {
@@ -168,7 +168,7 @@
 
 .btn-next {
   background: #28a745;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .btn-next:hover {
@@ -177,7 +177,7 @@
 
 .btn-complete {
   background: #dc3545;
-  color: white;
+  color: var(--lc-text-primary);
 }
 
 .btn-complete:hover {

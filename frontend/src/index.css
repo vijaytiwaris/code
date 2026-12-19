@@ -1,20 +1,117 @@
-/* Global Design Tokens - Unified AI-Era Dark Theme */
+/*
+ * Global design tokens.
+ * Light is the default theme; dark is opt-in via <html data-theme="dark">.
+ * Component CSS must use these variables instead of hard-coded colours.
+ */
 :root {
+  /* surfaces */
+  --lc-dark-bg: #f6f7fb;            /* page background */
+  --lc-darker-bg: #eceff6;          /* recessed areas, table heads */
+  --lc-card-bg: #ffffff;
+  --lc-card-hover: #f3f5fa;
+  --lc-page-bg: linear-gradient(180deg, #f8f9fd 0%, #eef1f8 100%);
+  --lc-header-bg: rgba(255, 255, 255, 0.92);
+  --lc-footer-bg: #ffffff;
+
+  /* accents (tuned for contrast on white) */
+  --lc-accent-orange: #d97706;
+  --lc-accent-yellow: #f59e0b;
+  --lc-accent-green: #16a34a;
+  --lc-accent-blue: #2563eb;
+  --lc-accent-grad: linear-gradient(135deg, #ffa116, #ffc01e);
+  --lc-on-accent: #1a1a2e;          /* text on orange/yellow fills */
+
+  /* text */
+  --lc-text-primary: #111827;
+  --lc-text-secondary: #4b5563;
+  --lc-text-muted: #6b7280;
+
+  /* lines, fills, depth */
+  --lc-border: rgba(17, 24, 39, 0.12);
+  --lc-border-strong: rgba(17, 24, 39, 0.24);
+  --lc-fill-soft: rgba(17, 24, 39, 0.035);
+  --lc-fill-hover: rgba(17, 24, 39, 0.07);
+  --lc-accent-soft: rgba(217, 119, 6, 0.1);
+  --lc-accent-border: rgba(217, 119, 6, 0.3);
+  --lc-shadow: 0 1px 3px rgba(17, 24, 39, 0.08), 0 4px 14px rgba(17, 24, 39, 0.06);
+  --lc-shadow-lg: 0 10px 30px rgba(17, 24, 39, 0.12);
+
+  /* status colours */
+  --lc-success-text: #15803d;
+  --lc-success-soft: rgba(22, 163, 74, 0.12);
+  --lc-warning-text: #b45309;
+  --lc-warning-soft: rgba(245, 158, 11, 0.16);
+  --lc-danger-text: #b91c1c;
+  --lc-danger-soft: rgba(239, 68, 68, 0.12);
+  --lc-info-text: #1d4ed8;
+  --lc-info-soft: rgba(37, 99, 235, 0.1);
+  --lc-purple-text: #7e22ce;
+  --lc-purple-soft: rgba(147, 51, 234, 0.1);
+
+  --lc-radius: 12px;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
   --lc-dark-bg: #1a1a2e;
   --lc-darker-bg: #0f0f1a;
   --lc-card-bg: #282a36;
   --lc-card-hover: #323544;
+  --lc-page-bg: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
+  --lc-header-bg: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
+  --lc-footer-bg: linear-gradient(180deg, #0f0f1a 0%, #0a0a12 100%);
+
   --lc-accent-orange: #ffa116;
   --lc-accent-yellow: #ffc01e;
   --lc-accent-green: #2cbb5d;
   --lc-accent-blue: #3c5ede;
+
   --lc-text-primary: #eff1f6;
   --lc-text-secondary: #b3b3b3;
   --lc-text-muted: #8a8a8a;
+
   --lc-border: rgba(255, 255, 255, 0.1);
+  --lc-border-strong: rgba(255, 255, 255, 0.25);
+  --lc-fill-soft: rgba(255, 255, 255, 0.05);
+  --lc-fill-hover: rgba(255, 255, 255, 0.09);
+  --lc-accent-soft: rgba(255, 161, 22, 0.12);
+  --lc-accent-border: rgba(255, 161, 22, 0.3);
+  --lc-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --lc-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  --lc-success-text: #2cbb5d;
+  --lc-success-soft: rgba(44, 187, 93, 0.2);
+  --lc-warning-text: #ffc01e;
+  --lc-warning-soft: rgba(255, 192, 30, 0.2);
+  --lc-danger-text: #ef4444;
+  --lc-danger-soft: rgba(239, 68, 68, 0.2);
+  --lc-info-text: #6b9eff;
+  --lc-info-soft: rgba(60, 94, 222, 0.15);
+  --lc-purple-text: #c39bd3;
+  --lc-purple-soft: rgba(155, 89, 182, 0.2);
+  color-scheme: dark;
 }
 
 body {
-  background-color: #0f0f1a;
-  color: #eff1f6;
+  background-color: var(--lc-dark-bg);
+  background-image: var(--lc-page-bg);
+  background-attachment: fixed;
+  color: var(--lc-text-primary);
+  min-height: 100vh;
 }
+
+/*
+ * Difficulty badges: many page stylesheets define their own .difficulty-* (global CSS, last one wins),
+ * which made the same badge look different on every page. One canonical look, higher specificity.
+ */
+body .difficulty-easy,
+body .difficulty-badge.difficulty-easy   { background: var(--lc-success-soft); color: var(--lc-success-text); }
+body .difficulty-medium,
+body .difficulty-badge.difficulty-medium { background: var(--lc-warning-soft); color: var(--lc-warning-text); }
+body .difficulty-hard,
+body .difficulty-badge.difficulty-hard   { background: var(--lc-danger-soft);  color: var(--lc-danger-text); }
+body .difficulty-expert,
+body .difficulty-badge.difficulty-expert { background: var(--lc-purple-soft);  color: var(--lc-purple-text); }
+
+/* Keyboard focus that is visible on both themes */
+:focus-visible { outline: 2px solid var(--lc-accent-orange); outline-offset: 2px; }

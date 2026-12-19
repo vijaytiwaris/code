@@ -6,7 +6,11 @@ import { Provider } from 'react-redux';
 import App from './App';
 import { store } from './store';
 import { restoreAuthState } from './store/slices/authSlice';
+import './index.css'; // theme tokens (light default, dark via data-theme)
 import './styles/index.css';
+import { applyTheme, getStoredTheme } from './hooks/useTheme';
+
+applyTheme(getStoredTheme());
 
 // Restore authentication state from localStorage on app startup
 store.dispatch(restoreAuthState());

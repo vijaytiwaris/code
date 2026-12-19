@@ -150,7 +150,7 @@
 .btn-primary {
   padding: 0.75rem 2rem;
   background: #007bff;
-  color: white;
+  color: var(--lc-text-primary);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
