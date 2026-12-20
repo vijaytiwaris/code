@@ -51,6 +51,10 @@ available inside the container. The reliable way is to run the scripts from your
 $env:DB_HOST="<live db host>"; $env:DB_PORT="5432"; $env:DB_NAME="<db>"; $env:DB_USER="<user>"; $env:DB_PASSWORD="<password>"
 npx ts-node scripts/migrations/createHiringTables.ts
 npx ts-node scripts/migrations/createExamEventsTable.ts
+# Bug Hunt (grader, challenges, exams):
+npx ts-node scripts/migrations/addBugHuntTestSpec.ts
+npx ts-node scripts/migrations/addBugHuntPhase4.ts
+npx ts-node -r tsconfig-paths/register scripts/seedBugHuntSpecs.ts   # validates and loads 71 challenges
 ```
 
 (The database must be reachable from your machine; open its port temporarily or use an SSH tunnel.

@@ -25,6 +25,7 @@ const MyExams: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [headline, setHeadline] = useState('');
   const [roles, setRoles] = useState('');
+  const [shareBh, setShareBh] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -42,6 +43,7 @@ const MyExams: React.FC = () => {
         setOpen(Boolean(prof.data.open_to_opportunities));
         setHeadline(prof.data.headline || '');
         setRoles(prof.data.preferred_roles || '');
+        setShareBh(Boolean(prof.data.share_bug_hunt));
       }
     } catch (e: any) {
       toast.error(errMsg(e, 'Failed to load'));
@@ -78,7 +80,7 @@ const MyExams: React.FC = () => {
   const saveProfile = async () => {
     setBusy(true);
     try {
-      await hiringService.updateTalentProfile({ openToOpportunities: open, headline, preferredRoles: roles });
+      await hiringService.updateTalentProfile({ openToOpportunities: open, headline, preferredRoles: roles, shareBugHunt: shareBh });
       toast.success(open ? 'Companies can now find you' : 'You are hidden from companies');
       await load();
     } catch (e: any) {
@@ -197,6 +199,12 @@ const MyExams: React.FC = () => {
           <input id="headline" maxLength={200} value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="e.g. Final-year CS student, loves graphs" />
           <label htmlFor="roles">Roles I&apos;m looking for</label>
           <input id="roles" maxLength={1000} value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="e.g. Backend intern, SDE-1" />
+          <div className="hiring-toggle" style={{ marginTop: '0.75rem' }}>
+            <input id="sharebh" type="checkbox" checked={shareBh} onChange={(e) => setShareBh(e.target.checked)} />
+            <label htmlFor="sharebh" style={{ margin: 0 }}>
+              Also show my Bug Hunt skills (challenges solved and my strongest bug categories)
+            </label>
+          </div>
           <div style={{ marginTop: '0.75rem' }}>
             <button className="hiring-btn" disabled={busy} onClick={saveProfile}>
               Save

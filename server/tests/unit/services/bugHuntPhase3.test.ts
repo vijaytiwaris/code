@@ -9,6 +9,8 @@ import { BUG_TIPS } from '@/data/bugHuntTips';
 
 jest.mock('@/repositories/bugHuntRepository');
 jest.mock('@/utils/logger');
+jest.mock('@/services/gamificationService');
+jest.mock('@/services/examService');
 
 const ids = (code: string, lang = 'JavaScript') => staticCheck(code, lang).map((f) => f.id);
 

@@ -25,6 +25,9 @@ import {
 import { staticCheck, blocksSolve, StaticFinding } from '@/services/bugHuntStaticChecks';
 import { scoreExplanation, ExplanationScore } from '@/services/bugHuntExplanation';
 import { tipFor } from '@/data/bugHuntTips';
+import { summarizeProcess, ProcessInput } from '@/services/bugHuntProcess';
+import { examService } from '@/services/examService';
+import { gamificationService } from '@/services/gamificationService';
 import { BUG_CATEGORIES } from '@/data/bugHuntSpecs';
 import logger from '@/utils/logger';
 
@@ -37,6 +40,10 @@ export interface SubmitBugHuntRequest {
   selectedCategory: string;
   explanation: string;
   userId: string;
+  /** Set when the attempt is part of a company exam */
+  contestId?: string;
+  /** Browser-reported process signals (advisory only) */
+  process?: ProcessInput;
 }
 
 export interface BugHuntResult {
@@ -56,6 +63,10 @@ export interface BugHuntResult {
     error?: string;
   };
   attemptId?: string;
+  /** Points added to the student's profile for a first solve */
+  pointsAwarded?: number;
+  /** Points credited to the company exam score for this challenge */
+  examCredit?: number;
   /** Safety findings on the submitted fix (code challenges) */
   staticFindings?: StaticFinding[];
   /** Advisory score for the written explanation; does not decide success */
@@ -73,6 +84,11 @@ export interface BugHuntResult {
 }
 
 const MAX_CODE_LENGTH = 20000;
+
+/** Points added to the student's profile the first time a challenge is solved */
+const SOLVE_POINTS: Record<string, number> = { Easy: 10, Medium: 20, Hard: 30 };
+
+type ExamCtx = { exam: any; participant: any; item: any; alreadySolved: boolean };
 
 const show = (v: unknown): string => {
   try {
@@ -115,7 +131,8 @@ class BugHuntService {
   /** Grade a "review an AI diff" attempt: which faulty lines did the student mark? */
   private async submitReview(
     challenge: BugHuntChallenge,
-    req: SubmitBugHuntRequest
+    req: SubmitBugHuntRequest,
+    exam: ExamCtx | null
   ): Promise<BugHuntResult> {
     const faulty: number[] = challenge.review_spec.faulty;
     const lineCount = challenge.buggy_code.split('\n').length;
@@ -139,13 +156,9 @@ class BugHuntService {
 
     const explanationResult = await this.explain(challenge, req.explanation, challenge.review_spec.reasons);
 
-    const attempt = await bugHuntRepository.recordAttempt({
-      user_id: req.userId,
-      challenge_id: req.challengeId,
+    const saved = await this.persist(req, challenge, exam, {
       adversarial_input: JSON.stringify(selected),
       fixed_code: '',
-      selected_category: req.selectedCategory,
-      explanation: req.explanation,
       score,
       is_successful: isSuccessful,
       test_results: { kind: 'review', lineScore, categoryScore, tp, fp, explanation: explanationResult },
@@ -161,7 +174,9 @@ class BugHuntService {
       feedback,
       bugFoundMessage: '',
       fix: { passed: 0, total: 0, failedSamples: [] },
-      attemptId: attempt.id,
+      attemptId: saved.attempt.id,
+      pointsAwarded: saved.pointsAwarded,
+      examCredit: saved.examCredit,
       explanationResult,
       tip: tipFor(challenge.bug_category),
       review: {
@@ -169,6 +184,88 @@ class BugHuntService {
         linesTotal: faulty.length,
         wrongLines: fp,
         reasons: isSuccessful ? challenge.review_spec.reasons : undefined,
+      },
+    };
+  }
+
+  /** Save the attempt, then hand out points / exam credit for a first solve. */
+  private async persist(
+    req: SubmitBugHuntRequest,
+    challenge: BugHuntChallenge,
+    exam: ExamCtx | null,
+    data: { adversarial_input: string; fixed_code: string; score: number; is_successful: boolean; test_results: any }
+  ): Promise<{ attempt: any; pointsAwarded: number; examCredit: number }> {
+    const alreadySolved = await bugHuntRepository.hasSolved(req.userId, req.challengeId);
+    const attemptNumber = (await bugHuntRepository.countAttempts(req.userId, req.challengeId)) + 1;
+    const processInfo = summarizeProcess(req.process, attemptNumber, data.is_successful);
+
+    // Exam credit first: if saving the attempt fails the student can retry without losing it
+    let examCredit = 0;
+    if (exam && data.is_successful && !exam.alreadySolved) {
+      await examService.recordBugHuntSolved(exam);
+      examCredit = exam.item.points;
+    }
+
+    const attempt = await bugHuntRepository.recordAttempt({
+      user_id: req.userId,
+      challenge_id: req.challengeId,
+      adversarial_input: data.adversarial_input,
+      fixed_code: data.fixed_code,
+      selected_category: req.selectedCategory,
+      explanation: req.explanation,
+      score: data.score,
+      is_successful: data.is_successful,
+      test_results: { ...data.test_results, process: processInfo },
+      contest_id: exam ? req.contestId : null,
+    });
+
+    let pointsAwarded = 0;
+    if (data.is_successful) {
+      try {
+        await gamificationService.recordPracticeDay(req.userId);
+        if (!alreadySolved) {
+          pointsAwarded = SOLVE_POINTS[challenge.difficulty] ?? SOLVE_POINTS.Medium;
+          await gamificationService.awardPoints(req.userId, pointsAwarded, `Bug Hunt solved: ${challenge.title}`);
+        }
+      } catch (err: any) {
+        pointsAwarded = 0;
+        logger.error('Bug Hunt gamification failed', { userId: req.userId, error: err?.message });
+      }
+    }
+    return { attempt, pointsAwarded, examCredit };
+  }
+
+  /** Skill profile: how the student does in each bug category. */
+  async getSkillProfile(userId: string) {
+    const [rows, totals] = await Promise.all([bugHuntRepository.getSkillRows(userId), bugHuntRepository.getCategoryTotals()]);
+    const byCat = new Map(rows.map((r: any) => [r.category, r]));
+    const categories = Object.keys(totals)
+      .map((category) => {
+        const r: any = byCat.get(category);
+        const total = totals[category];
+        const solved = r?.solved ?? 0;
+        const tried = r?.tried ?? 0;
+        const level = tried === 0 ? 'untouched' : solved / total >= 0.7 ? 'strong' : solved / tried >= 0.5 ? 'growing' : 'needs_work';
+        return {
+          category,
+          label: BUG_CATEGORIES[category] || category,
+          total,
+          tried,
+          solved,
+          attempts: r?.attempts ?? 0,
+          avgScore: r?.avg_score ?? 0,
+          level,
+        };
+      })
+      .sort((a, b) => b.solved - a.solved || a.label.localeCompare(b.label));
+    const practiced = categories.filter((c) => c.tried > 0);
+    return {
+      categories,
+      summary: {
+        solved: categories.reduce((n, c) => n + c.solved, 0),
+        total: categories.reduce((n, c) => n + c.total, 0),
+        strongest: practiced.filter((c) => c.level === 'strong').slice(0, 3).map((c) => c.label),
+        needsWork: practiced.filter((c) => c.level === 'needs_work').slice(0, 3).map((c) => c.label),
       },
     };
   }
@@ -187,7 +284,11 @@ class BugHuntService {
 
   async submitAttempt(req: SubmitBugHuntRequest): Promise<BugHuntResult> {
     const challenge = await bugHuntRepository.getChallengeById(req.challengeId);
-    if (challenge && challenge.review_spec) return this.submitReview(challenge, req);
+    // Exam attempts: check the student may submit BEFORE running any code
+    const exam: ExamCtx | null = req.contestId
+      ? await examService.assertCanSubmitBugHunt(req.userId, req.contestId, req.challengeId)
+      : null;
+    if (challenge && challenge.review_spec) return this.submitReview(challenge, req, exam);
     if (!challenge || !challenge.test_spec || !challenge.reference_solution) {
       throw { statusCode: HttpStatus.NOT_FOUND, message: 'Bug Hunt challenge not found' };
     }
@@ -232,13 +333,9 @@ class BugHuntService {
       ? 'Your fix passes every test case. To solve the challenge, also provide an input that makes the original code misbehave.'
       : `Your fix passes ${fix.passed} of ${fix.total} test cases. Fix the failing cases and try again.`;
 
-    const attempt = await bugHuntRepository.recordAttempt({
-      user_id: req.userId,
-      challenge_id: req.challengeId,
+    const saved = await this.persist(req, challenge, exam, {
       adversarial_input: adversarialInput,
       fixed_code: fixedCode,
-      selected_category: req.selectedCategory,
-      explanation: req.explanation,
       score,
       is_successful: isSuccessful,
       test_results: {
@@ -262,7 +359,9 @@ class BugHuntService {
       feedback,
       bugFoundMessage,
       fix: { passed: fix.passed, total: fix.total, failedSamples: fix.failedSamples, error: fix.error },
-      attemptId: attempt.id,
+      attemptId: saved.attempt.id,
+      pointsAwarded: saved.pointsAwarded,
+      examCredit: saved.examCredit,
       staticFindings,
       explanationResult,
       tip: tipFor(challenge.bug_category),

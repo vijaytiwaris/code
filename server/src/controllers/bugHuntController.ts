@@ -13,6 +13,23 @@ import logger from '@/utils/logger';
 
 class BugHuntController {
   /**
+   * GET /api/bug-hunt/skills - the signed-in student's skill profile
+   */
+  getSkills = async (req: RequestWithUser, res: Response): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        sendError(res, 'User authentication required', HttpStatus.UNAUTHORIZED);
+        return;
+      }
+      sendSuccess(res, await bugHuntService.getSkillProfile(userId), 'Skill profile fetched successfully');
+    } catch (err: any) {
+      logger.error('Get skill profile error:', err);
+      sendError(res, err.message, err.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  };
+
+  /**
    * GET /api/bug-hunt/categories
    */
   getCategories = async (_req: RequestWithUser, res: Response): Promise<void> => {
@@ -62,7 +79,8 @@ class BugHuntController {
       }
 
       const { id } = req.params;
-      const { adversarialInput, fixedCode, selectedCategory, explanation, selectedLines } = req.body;
+      const { adversarialInput, fixedCode, selectedCategory, explanation, selectedLines, contestId, process: processInfo } =
+        req.body;
 
       const isReview = Array.isArray(selectedLines);
       if (!selectedCategory || (!isReview && (!adversarialInput || !fixedCode))) {
@@ -79,6 +97,8 @@ class BugHuntController {
         adversarialInput: adversarialInput || '',
         fixedCode: fixedCode || '',
         selectedLines: isReview ? selectedLines : undefined,
+        contestId: typeof contestId === 'string' && contestId ? contestId : undefined,
+        process: processInfo && typeof processInfo === 'object' ? processInfo : undefined,
         selectedCategory,
         explanation: explanation || '',
         userId,

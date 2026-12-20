@@ -43,6 +43,17 @@ export interface CompanyExamDetail {
   exam: CompanyExamSummary & { company_id: string };
   problems: ExamProblem[];
   invites: ExamInvite[];
+  bugHunt: ExamBugHuntItem[];
+}
+
+export interface ExamBugHuntItem {
+  challenge_id: string;
+  position: number;
+  points: number;
+  title: string;
+  difficulty: string;
+  language: string;
+  kind: 'code' | 'review';
 }
 
 export interface ExamResultRow {
@@ -61,6 +72,13 @@ export interface ExamResultRow {
   window_blur: number;
   paste: number;
   copy: number;
+  bug_hunt?: {
+    title: string;
+    attempts: number;
+    bestScore: number;
+    solved: boolean;
+    flags: string[];
+  }[];
 }
 
 export interface CreateExamInput {
@@ -70,6 +88,7 @@ export interface CreateExamInput {
   endDate: string; // ISO
   durationMinutes: number;
   problems: { problemId: string; points?: number }[];
+  bugHunt?: { challengeId: string; points?: number }[];
   inviteEmails?: string[];
 }
 
@@ -84,6 +103,9 @@ export interface TalentRow {
   current_streak: number;
   level_name: string;
   exams_taken: number;
+  /** Only present when the student opted in to share Bug Hunt skills */
+  bug_hunt_solved?: number | null;
+  bug_hunt_top?: { category: string; solved: number }[] | null;
 }
 
 export type InterestStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
@@ -131,10 +153,12 @@ export interface ExamPlay {
   deadline: string;
   secondsRemaining: number;
   problems: { problemId: string; order: number; points: number; title: string; slug: string; difficulty: string }[];
+  bugHunt: { challengeId: string; order: number; points: number; title: string; difficulty: string; kind: 'code' | 'review'; solved: boolean }[];
 }
 
 export interface TalentProfile {
   open_to_opportunities: boolean;
   headline?: string | null;
   preferred_roles?: string | null;
+  share_bug_hunt?: boolean;
 }

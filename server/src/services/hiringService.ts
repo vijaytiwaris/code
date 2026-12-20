@@ -11,6 +11,7 @@ import { hiringRepository, CompanyProfile } from '@/repositories/hiringRepositor
 import { problemRepository } from '@/repositories/problemRepository';
 import { contestRepository } from '@/repositories/contestRepository';
 import { contestProblemRepository } from '@/repositories/contestProblemRepository';
+import { bugHuntRepository } from '@/repositories/bugHuntRepository';
 import { emailService } from '@/services/emailService';
 import logger from '@/utils/logger';
 
@@ -26,6 +27,8 @@ export interface CreateExamInput {
   endDate: string;
   durationMinutes: number;
   problems: { problemId: string; points?: number }[];
+  /** Optional Bug Hunt challenges ('find and fix the AI's bug') */
+  bugHunt?: { challengeId: string; points?: number }[];
   inviteEmails?: string[];
 }
 
@@ -90,8 +93,20 @@ class HiringService {
     if (duration > windowMinutes) throw fail(HttpStatus.BAD_REQUEST, 'Duration cannot be longer than the exam window');
 
     const problems = input.problems || [];
-    if (problems.length < 1 || problems.length > MAX_EXAM_PROBLEMS) {
-      throw fail(HttpStatus.BAD_REQUEST, `Pick between 1 and ${MAX_EXAM_PROBLEMS} problems`);
+    const bugHunt = input.bugHunt || [];
+    if (problems.length + bugHunt.length < 1 || problems.length + bugHunt.length > MAX_EXAM_PROBLEMS) {
+      throw fail(HttpStatus.BAD_REQUEST, `Pick between 1 and ${MAX_EXAM_PROBLEMS} problems or Bug Hunt challenges`);
+    }
+    const bhIds = bugHunt.map((b) => b.challengeId);
+    if (new Set(bhIds).size !== bhIds.length) throw fail(HttpStatus.BAD_REQUEST, 'Duplicate Bug Hunt challenge in exam');
+    for (const b of bugHunt) {
+      const ch = await bugHuntRepository.getChallengeById(b.challengeId);
+      if (!ch || (!ch.test_spec && !ch.review_spec)) {
+        throw fail(HttpStatus.BAD_REQUEST, `Bug Hunt challenge not found: ${b.challengeId}`);
+      }
+      if (b.points !== undefined && (!Number.isInteger(b.points) || b.points < 1 || b.points > 1000)) {
+        throw fail(HttpStatus.BAD_REQUEST, 'Challenge points must be a whole number between 1 and 1000');
+      }
     }
     const ids = problems.map((p) => p.problemId);
     if (new Set(ids).size !== ids.length) throw fail(HttpStatus.BAD_REQUEST, 'Duplicate problem in exam');
@@ -122,6 +137,9 @@ class HiringService {
 
     for (let i = 0; i < problems.length; i++) {
       await contestProblemRepository.addProblemToContest(contest.id, problems[i].problemId, i + 1, problems[i].points ?? 100);
+    }
+    for (let i = 0; i < bugHunt.length; i++) {
+      await hiringRepository.addExamBugHunt(contest.id, bugHunt[i].challengeId, problems.length + i + 1, bugHunt[i].points ?? 100);
     }
     const newlyInvited = await hiringRepository.addInvites(contest.id, emails);
     this.sendInviteEmails(newlyInvited, company.companyName, { name, start, end, duration });
@@ -187,16 +205,27 @@ class HiringService {
 
   async getExamDetail(userId: string, examId: string) {
     const { exam } = await this.ownedExam(userId, examId);
-    const [problems, invites] = await Promise.all([
+    const [problems, invites, bugHunt] = await Promise.all([
       hiringRepository.getExamProblems(examId),
       hiringRepository.listInvites(examId),
+      hiringRepository.getExamBugHunt(examId),
     ]);
-    return { exam, problems, invites };
+    return { exam, problems, invites, bugHunt };
   }
 
   async getResults(userId: string, examId: string) {
     await this.ownedExam(userId, examId);
-    return hiringRepository.getExamResults(examId);
+    const [results, process] = await Promise.all([
+      hiringRepository.getExamResults(examId),
+      hiringRepository.getExamBugHuntProcess(examId),
+    ]);
+    // Bug Hunt activity per student, with process flags (for a human to judge, never auto-penalised)
+    return results.map((r: any) => ({
+      ...r,
+      bug_hunt: process
+        .filter((p: any) => p.user_id === r.user_id)
+        .map((p: any) => ({ title: p.title, attempts: p.attempts, bestScore: p.best_score, solved: p.solved, flags: p.flags })),
+    }));
   }
 
   // ------------------------------------------------------------------- talent
@@ -253,6 +282,7 @@ class HiringService {
       openToOpportunities: data.openToOpportunities,
       headline: data.headline ? String(data.headline).slice(0, 200) : null,
       preferredRoles: data.preferredRoles ? String(data.preferredRoles).slice(0, 1000) : null,
+      shareBugHunt: data.shareBugHunt === true,
     });
   }
 

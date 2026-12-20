@@ -109,6 +109,7 @@ export const API_ENDPOINTS = {
   BUG_HUNT: {
     CHALLENGES: '/api/bug-hunt/challenges',
     CATEGORIES: '/api/bug-hunt/categories',
+    SKILLS: '/api/bug-hunt/skills',
     BY_ID: (id: string) => `/api/bug-hunt/challenges/${id}`,
     SUBMIT_ATTEMPT: (id: string) => `/api/bug-hunt/challenges/${id}/attempts`,
     USER_ATTEMPTS: '/api/bug-hunt/attempts',

@@ -216,6 +216,14 @@ const CompanyDashboard: React.FC = () => {
                           <strong>{fullName(s.first_name, s.last_name)}</strong>
                           {s.headline && <div className="hiring-muted">{s.headline}</div>}
                           {s.preferred_roles && <div className="hiring-muted">Roles: {s.preferred_roles}</div>}
+                          {s.bug_hunt_solved != null && (
+                            <div className="hiring-muted">
+                              Bug Hunt: {s.bug_hunt_solved} solved
+                              {s.bug_hunt_top && s.bug_hunt_top.length > 0
+                                ? ` (best: ${s.bug_hunt_top.map((t) => `${t.category.replace(/-/g, ' ')} ×${t.solved}`).join(', ')})`
+                                : ''}
+                            </div>
+                          )}
                         </td>
                         <td>{s.problems_solved}</td>
                         <td>{s.total_points}</td>

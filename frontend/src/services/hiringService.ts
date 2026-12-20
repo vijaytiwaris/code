@@ -79,6 +79,7 @@ class HiringService {
     openToOpportunities: boolean;
     headline?: string;
     preferredRoles?: string;
+    shareBugHunt?: boolean;
   }): Promise<ApiResponse<TalentProfile>> {
     return apiService.put(`${BASE}/me/talent-profile`, data);
   }

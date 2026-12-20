@@ -95,8 +95,26 @@ export interface SubmitBugHuntRequest {
   adversarialInput: string;
   fixedCode: string;
   selectedLines?: number[];
+  /** Set when the attempt is part of a company exam */
+  contestId?: string;
+  /** Advisory signals from the browser */
+  process?: { secondsSpent: number; pasteCount: number; tabHidden: number };
   selectedCategory: string;
   explanation: string;
+}
+
+export interface BugHuntSkillProfile {
+  categories: {
+    category: string;
+    label: string;
+    total: number;
+    tried: number;
+    solved: number;
+    attempts: number;
+    avgScore: number;
+    level: 'untouched' | 'needs_work' | 'growing' | 'strong';
+  }[];
+  summary: { solved: number; total: number; strongest: string[]; needsWork: string[] };
 }
 
 export interface BugHuntResult {
@@ -118,6 +136,8 @@ export interface BugHuntResult {
   staticFindings?: { id: string; severity: 'high' | 'medium' | 'low'; line: number; message: string }[];
   explanationResult?: { score: number; feedback: string; source: 'ai' | 'rubric' | 'none' };
   tip?: string;
+  pointsAwarded?: number;
+  examCredit?: number;
   review?: {
     linesFound: number;
     linesTotal: number;
@@ -186,6 +206,10 @@ class AIService {
   /**
    * F4: Bug Hunt Challenges List
    */
+  async getBugHuntSkills(): Promise<ApiResponse<BugHuntSkillProfile>> {
+    return apiService.get<BugHuntSkillProfile>(API_ENDPOINTS.BUG_HUNT.SKILLS);
+  }
+
   async getBugHuntCategories(): Promise<ApiResponse<{ value: string; label: string }[]>> {
     return apiService.get<{ value: string; label: string }[]>(API_ENDPOINTS.BUG_HUNT.CATEGORIES);
   }

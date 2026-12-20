@@ -228,6 +228,52 @@ class HiringRepository {
     return r.rows.length > 0;
   }
 
+  // ----------------------------------------------------------- exam bug hunt
+  async getExamBugHunt(contestId: string): Promise<any[]> {
+    const r = await query(
+      `SELECT eb.challenge_id, eb.position, eb.points, c.title, c.difficulty, c.language,
+              CASE WHEN c.review_spec IS NOT NULL THEN 'review' ELSE 'code' END AS kind
+       FROM hiring.exam_bug_hunt eb
+       JOIN learning.bug_hunt_challenges c ON c.id = eb.challenge_id
+       WHERE eb.contest_id = $1 ORDER BY eb.position`,
+      [contestId]
+    );
+    return r.rows;
+  }
+
+  async addExamBugHunt(contestId: string, challengeId: string, position: number, points: number): Promise<void> {
+    await query(
+      `INSERT INTO hiring.exam_bug_hunt (contest_id, challenge_id, position, points) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (contest_id, challenge_id) DO NOTHING`,
+      [contestId, challengeId, position, points]
+    );
+  }
+
+  async hasExamBugHuntSolved(contestId: string, userId: string, challengeId: string): Promise<boolean> {
+    const r = await query(
+      `SELECT 1 FROM learning.bug_hunt_attempts
+       WHERE contest_id = $1 AND user_id = $2 AND challenge_id = $3 AND is_successful = true LIMIT 1`,
+      [contestId, userId, challengeId]
+    );
+    return r.rows.length > 0;
+  }
+
+  /** Per student and challenge: attempts, best score, and the process flags recorded with each attempt. */
+  async getExamBugHuntProcess(contestId: string): Promise<any[]> {
+    const r = await query(
+      `SELECT a.user_id, c.title, COUNT(*)::int AS attempts, MAX(a.score)::int AS best_score,
+              bool_or(a.is_successful) AS solved,
+              COALESCE(json_agg(DISTINCT f) FILTER (WHERE f IS NOT NULL), '[]'::json) AS flags
+       FROM learning.bug_hunt_attempts a
+       JOIN learning.bug_hunt_challenges c ON c.id = a.challenge_id
+       LEFT JOIN LATERAL jsonb_array_elements_text(COALESCE(a.test_results->'process'->'flags', '[]'::jsonb)) f ON true
+       WHERE a.contest_id = $1
+       GROUP BY a.user_id, c.title`,
+      [contestId]
+    );
+    return r.rows;
+  }
+
   async getExamResults(contestId: string): Promise<any[]> {
     const r = await query(
       `SELECT p.user_id, p.rank, p.total_score, p.problems_solved, p.total_penalty,
@@ -282,16 +328,17 @@ class HiringRepository {
 
   async upsertTalentProfile(
     userId: string,
-    data: { openToOpportunities: boolean; headline?: string | null; preferredRoles?: string | null }
+    data: { openToOpportunities: boolean; headline?: string | null; preferredRoles?: string | null; shareBugHunt?: boolean }
   ): Promise<any> {
     const r = await query(
-      `INSERT INTO hiring.talent_profiles (user_id, open_to_opportunities, headline, preferred_roles)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO hiring.talent_profiles (user_id, open_to_opportunities, headline, preferred_roles, share_bug_hunt)
+       VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (user_id) DO UPDATE SET open_to_opportunities = EXCLUDED.open_to_opportunities,
          headline = EXCLUDED.headline, preferred_roles = EXCLUDED.preferred_roles,
+         share_bug_hunt = EXCLUDED.share_bug_hunt,
          updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
-      [userId, data.openToOpportunities, data.headline ?? null, data.preferredRoles ?? null]
+      [userId, data.openToOpportunities, data.headline ?? null, data.preferredRoles ?? null, data.shareBugHunt ?? false]
     );
     return r.rows[0];
   }
@@ -305,6 +352,16 @@ class HiringRepository {
               COALESCE(g.total_points, 0) AS total_points,
               COALESCE(g.current_streak, 0) AS current_streak,
               COALESCE(g.level_name, 'Bronze') AS level_name,
+              CASE WHEN t.share_bug_hunt THEN
+                (SELECT COUNT(DISTINCT a.challenge_id)::int FROM learning.bug_hunt_attempts a
+                  WHERE a.user_id = t.user_id AND a.is_successful) END AS bug_hunt_solved,
+              CASE WHEN t.share_bug_hunt THEN
+                (SELECT COALESCE(json_agg(x), '[]'::json) FROM (
+                   SELECT c.bug_category AS category, COUNT(DISTINCT a.challenge_id)::int AS solved
+                   FROM learning.bug_hunt_attempts a
+                   JOIN learning.bug_hunt_challenges c ON c.id = a.challenge_id
+                   WHERE a.user_id = t.user_id AND a.is_successful
+                   GROUP BY c.bug_category ORDER BY solved DESC, c.bug_category LIMIT 3) x) END AS bug_hunt_top,
               (SELECT COUNT(*)::int FROM contests.contest_participants cpp
                  JOIN contests.contests cc ON cc.id = cpp.contest_id
                  WHERE cpp.user_id = t.user_id AND cc.company_id IS NOT NULL AND cpp.started_at IS NOT NULL) AS exams_taken

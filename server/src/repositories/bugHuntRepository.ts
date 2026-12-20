@@ -38,6 +38,7 @@ export interface BugHuntAttempt {
   score: number;
   is_successful: boolean;
   test_results?: any;
+  contest_id?: string | null;
   submitted_at?: Date;
 }
 
@@ -85,8 +86,8 @@ class BugHuntRepository {
     try {
       const result = await pool.query(
         `INSERT INTO learning.bug_hunt_attempts
-         (user_id, challenge_id, adversarial_input, fixed_code, selected_category, explanation, score, is_successful, test_results)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         (user_id, challenge_id, adversarial_input, fixed_code, selected_category, explanation, score, is_successful, test_results, contest_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING *`,
         [
           attempt.user_id,
@@ -98,6 +99,7 @@ class BugHuntRepository {
           attempt.score,
           attempt.is_successful,
           JSON.stringify(attempt.test_results || {}),
+          attempt.contest_id ?? null,
         ]
       );
       return result.rows[0];
@@ -105,6 +107,50 @@ class BugHuntRepository {
       logger.error('Failed to record Bug Hunt attempt:', err);
       throw err;
     }
+  }
+
+  /** Has this student ever solved this challenge (practice or exam)? */
+  async hasSolved(userId: string, challengeId: string): Promise<boolean> {
+    const r = await pool.query(
+      `SELECT 1 FROM learning.bug_hunt_attempts WHERE user_id = $1 AND challenge_id = $2 AND is_successful = true LIMIT 1`,
+      [userId, challengeId]
+    );
+    return r.rows.length > 0;
+  }
+
+  async countAttempts(userId: string, challengeId: string): Promise<number> {
+    const r = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM learning.bug_hunt_attempts WHERE user_id = $1 AND challenge_id = $2`,
+      [userId, challengeId]
+    );
+    return r.rows[0].n;
+  }
+
+  /** Per category: attempts, challenges tried/solved, average score, and how many exist. */
+  async getSkillRows(userId: string): Promise<any[]> {
+    const r = await pool.query(
+      `SELECT c.bug_category AS category,
+              COUNT(*)::int AS attempts,
+              COUNT(DISTINCT a.challenge_id)::int AS tried,
+              COUNT(DISTINCT a.challenge_id) FILTER (WHERE a.is_successful)::int AS solved,
+              COALESCE(ROUND(AVG(a.score)), 0)::int AS avg_score
+       FROM learning.bug_hunt_attempts a
+       JOIN learning.bug_hunt_challenges c ON c.id = a.challenge_id
+       WHERE a.user_id = $1
+       GROUP BY c.bug_category`,
+      [userId]
+    );
+    return r.rows;
+  }
+
+  async getCategoryTotals(): Promise<Record<string, number>> {
+    const r = await pool.query(
+      `SELECT bug_category AS category, COUNT(*)::int AS total
+       FROM learning.bug_hunt_challenges
+       WHERE test_spec IS NOT NULL OR review_spec IS NOT NULL
+       GROUP BY bug_category`
+    );
+    return Object.fromEntries(r.rows.map((x: any) => [x.category, x.total]));
   }
 
   /**

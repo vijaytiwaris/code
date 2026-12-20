@@ -10,6 +10,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { hiringService } from '@/services/hiringService';
 import { problemService } from '@/services/problemService';
+import { aiService, BugHuntChallenge } from '@/services/aiService';
 import { Problem } from '@/types/problems';
 import { ROUTES } from '@/constants/routes';
 import { localInputToIso, toLocalInput, parseEmails, errMsg } from './utils';
@@ -36,8 +37,18 @@ const CompanyExamForm: React.FC = () => {
   const [duration, setDuration] = useState('60');
   const [emails, setEmails] = useState('');
   const [search, setSearch] = useState('');
+  const [bhSearch, setBhSearch] = useState('');
   const [results, setResults] = useState<Problem[]>([]);
   const [picked, setPicked] = useState<Picked[]>([]);
+  const [bhAll, setBhAll] = useState<BugHuntChallenge[]>([]);
+  const [bhPicked, setBhPicked] = useState<{ id: string; title: string; difficulty: string; points: number }[]>([]);
+
+  useEffect(() => {
+    aiService
+      .getBugHuntChallenges()
+      .then((res) => res.success && res.data && setBhAll(res.data))
+      .catch(() => undefined);
+  }, []);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -64,8 +75,8 @@ const CompanyExamForm: React.FC = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (picked.length === 0) {
-      setError('Pick at least one problem');
+    if (picked.length + bhPicked.length === 0) {
+      setError('Pick at least one problem or Bug Hunt challenge');
       return;
     }
     setSaving(true);
@@ -77,6 +88,7 @@ const CompanyExamForm: React.FC = () => {
         endDate: localInputToIso(end),
         durationMinutes: Number(duration),
         problems: picked.map((p) => ({ problemId: p.id, points: p.points })),
+        bugHunt: bhPicked.map((b) => ({ challengeId: b.id, points: b.points })),
         inviteEmails: parseEmails(emails),
       });
       if (res.success && res.data) {
@@ -169,6 +181,63 @@ const CompanyExamForm: React.FC = () => {
                 </div>
               ))}
               {results.length === 0 && <div className="hiring-pickitem hiring-muted">No problems found.</div>}
+            </div>
+          </div>
+
+          <div className="hiring-card">
+            <h2>Bug Hunt challenges ({bhPicked.length})</h2>
+            <p className="hiring-muted" style={{ marginTop: 0, fontSize: '0.85rem' }}>
+              “Find and fix the AI&apos;s bug”. A challenge counts as solved when the student passes it; it scores like a problem.
+            </p>
+            {bhPicked.length > 0 && (
+              <div className="hiring-picklist" style={{ marginBottom: '0.75rem' }}>
+                {bhPicked.map((b) => (
+                  <div key={b.id} className="hiring-pickitem">
+                    <span>
+                      {b.title} <span className="hiring-chip">{b.difficulty}</span>
+                    </span>
+                    <span>
+                      <input
+                        aria-label={`Points for ${b.title}`}
+                        type="number"
+                        min={1}
+                        max={1000}
+                        style={{ width: '90px' }}
+                        value={b.points}
+                        onChange={(e) => setBhPicked(bhPicked.map((x) => (x.id === b.id ? { ...x, points: Number(e.target.value) } : x)))}
+                      />{' '}
+                      pts{' '}
+                      <button type="button" className="hiring-btn danger" onClick={() => setBhPicked(bhPicked.filter((x) => x.id !== b.id))}>
+                        Remove
+                      </button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <label htmlFor="bhsearch">Search challenges</label>
+            <input id="bhsearch" placeholder="e.g. sql, async, await" value={bhSearch} onChange={(e) => setBhSearch(e.target.value)} />
+            <div className="hiring-picklist" style={{ marginTop: '0.5rem', maxHeight: '260px', overflowY: 'auto' }}>
+              {bhAll
+                .filter((c) => c.title.toLowerCase().includes(bhSearch.toLowerCase()))
+                .slice(0, 40)
+                .map((c) => (
+                  <div key={c.id} className="hiring-pickitem">
+                    <span>
+                      {c.title} <span className="hiring-chip">{c.difficulty}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="hiring-btn secondary"
+                      disabled={bhPicked.some((x) => x.id === c.id)}
+                      onClick={() =>
+                        setBhPicked([...bhPicked, { id: c.id, title: c.title, difficulty: c.difficulty, points: DEFAULT_POINTS[c.difficulty] || 100 }])
+                      }
+                    >
+                      {bhPicked.some((x) => x.id === c.id) ? 'Added' : 'Add'}
+                    </button>
+                  </div>
+                ))}
             </div>
           </div>
 

@@ -14,6 +14,13 @@ import { CompanyExamDetail as Detail, ExamResultRow } from '@/types/hiring';
 import { fmtDateTime, fullName, parseEmails, errMsg, examPhase } from './utils';
 import './Hiring.css';
 
+const FLAG_TEXT: Record<string, string> = {
+  fast_solve: 'solved in <30s on first try',
+  pasted_code: 'pasted several times',
+  tab_switching: 'left page 5+ times',
+  many_attempts: '8+ attempts',
+};
+
 const CompanyExamDetail: React.FC = () => {
   const { id = '' } = useParams<{ id: string }>();
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -88,6 +95,7 @@ const CompanyExamDetail: React.FC = () => {
   if (!detail) return <div className="hiring-page">Loading…</div>;
 
   const { exam, problems, invites } = detail;
+  const bugHunt = detail.bugHunt || [];
   const phase = examPhase(exam.start_date, exam.end_date, exam.status);
   const finalized = exam.status === 'ended';
 
@@ -147,7 +155,7 @@ const CompanyExamDetail: React.FC = () => {
                     <td>{r.email}</td>
                     <td>{r.total_score}</td>
                     <td>
-                      {r.problems_solved}/{problems.length}
+                      {r.problems_solved}/{problems.length + bugHunt.length}
                     </td>
                     <td>{r.total_penalty}</td>
                     <td>
@@ -158,6 +166,16 @@ const CompanyExamDetail: React.FC = () => {
                           tabs {r.tab_hidden} · blur {r.window_blur} · paste {r.paste} · copy {r.copy}
                         </span>
                       )}
+                      {(r.bug_hunt || []).map((b) => (
+                        <div key={b.title} className="hiring-muted" style={{ fontSize: '0.8rem' }}>
+                          Bug Hunt “{b.title}”: {b.solved ? 'solved' : 'not solved'}, {b.attempts} attempt(s)
+                          {b.flags.map((f) => (
+                            <span key={f} className="hiring-chip orange" style={{ marginLeft: '0.25rem' }}>
+                              {FLAG_TEXT[f] || f}
+                            </span>
+                          ))}
+                        </div>
+                      ))}
                     </td>
                   </tr>
                 ))}
@@ -186,6 +204,24 @@ const CompanyExamDetail: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {bugHunt.length > 0 && (
+          <div className="hiring-card">
+            <h2>Bug Hunt challenges</h2>
+            <table className="hiring-table">
+              <tbody>
+                {bugHunt.map((b) => (
+                  <tr key={b.challenge_id}>
+                    <td>{b.position}.</td>
+                    <td>{b.title}</td>
+                    <td>{b.difficulty}</td>
+                    <td>{b.points} pts</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <div className="hiring-card">
           <h2>Invites ({invites.length})</h2>

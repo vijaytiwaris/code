@@ -335,3 +335,60 @@
 .review-line code {
   white-space: pre;
 }
+
+.bug-hunt-exam-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.bug-hunt-skills {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, rgba(100, 116, 139, 0.3));
+  background: var(--card-bg, transparent);
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.2fr) 3fr 3.5em;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+}
+
+.skill-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(100, 116, 139, 0.25);
+  overflow: hidden;
+}
+
+.skill-fill {
+  display: block;
+  height: 100%;
+  background: #f59e0b;
+}
+
+.skill-row.strong .skill-fill {
+  background: #16a34a;
+}
+
+.skill-row.needs_work .skill-fill {
+  background: #ef4444;
+}
+
+.skill-count {
+  text-align: right;
+  opacity: 0.7;
+}
+
+.skill-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

@@ -5,10 +5,13 @@
  * by crafting adversarial test cases and naming root cause categories.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/layout/Header';
-import { aiService, BugHuntChallenge, BugHuntResult } from '@/services/aiService';
+import { aiService, BugHuntChallenge, BugHuntResult, BugHuntSkillProfile } from '@/services/aiService';
+import { hiringService } from '@/services/hiringService';
+import { ROUTES } from '@/constants/routes';
 import Loading from '@/components/common/Loading';
 import './BugHuntPage.css';
 
@@ -42,6 +45,57 @@ export const BugHuntPage: React.FC = () => {
   const [result, setResult] = useState<BugHuntResult | null>(null);
 
   const [selectedLines, setSelectedLines] = useState<number[]>([]);
+
+  // Company exam mode: /bug-hunt?exam=<id>&challenge=<id>
+  const [searchParams] = useSearchParams();
+  const examId = searchParams.get('exam');
+  const challengeParam = searchParams.get('challenge');
+  const [examChallengeIds, setExamChallengeIds] = useState<string[] | null>(null);
+
+  // Process signals (advisory flags for reviewers; never a penalty)
+  const openedAt = useRef(Date.now());
+  const pasteCount = useRef(0);
+  const tabHidden = useRef(0);
+
+  const [skills, setSkills] = useState<BugHuntSkillProfile | null>(null);
+  const loadSkills = () =>
+    aiService
+      .getBugHuntSkills()
+      .then((res) => res.success && res.data && setSkills(res.data))
+      .catch(() => undefined); // not signed in: no profile
+
+  useEffect(() => {
+    loadSkills();
+  }, []);
+
+  useEffect(() => {
+    if (!examId) return;
+    hiringService
+      .getExamPlay(examId)
+      .then((res) => res.success && res.data && setExamChallengeIds(res.data.bugHunt.map((b) => b.challengeId)))
+      .catch(() => setExamChallengeIds([]));
+  }, [examId]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== 'hidden') return;
+      tabHidden.current += 1;
+      if (examId) hiringService.reportExamEvent(examId, 'tab_hidden').catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [examId]);
+
+  const onPaste = () => {
+    pasteCount.current += 1;
+    if (examId) hiringService.reportExamEvent(examId, 'paste').catch(() => undefined);
+  };
+
+  const resetProcess = () => {
+    openedAt.current = Date.now();
+    pasteCount.current = 0;
+    tabHidden.current = 0;
+  };
   const [categoryOptions, setCategoryOptions] = useState<[string, string][]>(DEFAULT_CATEGORY_OPTIONS);
 
   useEffect(() => {
@@ -59,9 +113,11 @@ export const BugHuntPage: React.FC = () => {
         const res = await aiService.getBugHuntChallenges();
         if (res.success && res.data) {
           setChallenges(res.data);
-          if (res.data.length > 0) {
-            setSelectedChallenge(res.data[0]);
-            setFixedCode(res.data[0].buggy_code);
+          const first = res.data.find((c) => c.id === challengeParam) || res.data[0];
+          if (first) {
+            setSelectedChallenge(first);
+            setFixedCode(first.buggy_code);
+            resetProcess();
           }
         }
       } catch (err) {
@@ -82,9 +138,11 @@ export const BugHuntPage: React.FC = () => {
     setExplanation('');
     setSelectedCategory('off-by-one');
     setResult(null);
+    resetProcess();
   };
 
   const isReview = selectedChallenge?.kind === 'review';
+  const visibleChallenges = examChallengeIds ? challenges.filter((c) => examChallengeIds.includes(c.id)) : challenges;
 
   const toggleLine = (n: number) =>
     setSelectedLines((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n].sort((a, b) => a - b)));
@@ -97,13 +155,22 @@ export const BugHuntPage: React.FC = () => {
     try {
       const res = await aiService.submitBugHuntAttempt(
         selectedChallenge.id,
-        isReview
-          ? { adversarialInput: '', fixedCode: '', selectedLines, selectedCategory, explanation }
-          : { adversarialInput, fixedCode, selectedCategory, explanation }
+        {
+          ...(isReview
+            ? { adversarialInput: '', fixedCode: '', selectedLines, selectedCategory, explanation }
+            : { adversarialInput, fixedCode, selectedCategory, explanation }),
+          contestId: examId || undefined,
+          process: {
+            secondsSpent: Math.round((Date.now() - openedAt.current) / 1000),
+            pasteCount: pasteCount.current,
+            tabHidden: tabHidden.current,
+          },
+        }
       );
 
       if (res.success && res.data) {
         setResult(res.data);
+        if (res.data.isSuccessful) loadSkills();
       }
     } catch (err) {
       console.error('Submit attempt failed:', err);
@@ -137,12 +204,43 @@ export const BugHuntPage: React.FC = () => {
           </p>
         </section>
 
+        {examId && (
+          <div className="bug-hunt-exam-banner" role="status">
+            Company exam mode: only the exam&apos;s challenges are listed and your attempts count towards the exam.{' '}
+            <Link to={`${ROUTES.EXAM_PLAY}/${examId}`}>Back to the exam</Link>
+          </div>
+        )}
+
+        {skills && skills.categories.some((c) => c.tried > 0) && (
+          <section className="bug-hunt-skills" aria-label="Your Bug Hunt skills">
+            <h3>
+              Your skills ({skills.summary.solved}/{skills.summary.total} solved)
+            </h3>
+            <div className="skill-bars">
+              {skills.categories
+                .filter((c) => c.tried > 0)
+                .map((c) => (
+                  <div key={c.category} className={`skill-row ${c.level}`} title={`${c.solved}/${c.total} solved, ${c.attempts} attempts`}>
+                    <span className="skill-label">{c.label}</span>
+                    <span className="skill-track">
+                      <span className="skill-fill" style={{ width: `${Math.round((c.solved / c.total) * 100)}%` }} />
+                    </span>
+                    <span className="skill-count">
+                      {c.solved}/{c.total}
+                    </span>
+                  </div>
+                ))}
+            </div>
+            {skills.summary.needsWork.length > 0 && <p className="skill-hint">Practice next: {skills.summary.needsWork.join(', ')}</p>}
+          </section>
+        )}
+
         <div className="bug-hunt-layout">
           {/* Sidebar - Challenges List */}
           <aside className="bug-hunt-sidebar">
-            <h3>Challenges ({challenges.length})</h3>
+            <h3>Challenges ({visibleChallenges.length})</h3>
             <div className="challenge-cards-list">
-              {challenges.map((c) => (
+              {visibleChallenges.map((c) => (
                 <div
                   key={c.id}
                   className={`challenge-card-item ${selectedChallenge?.id === c.id ? 'active' : ''}`}
@@ -200,7 +298,7 @@ export const BugHuntPage: React.FC = () => {
               </div>
 
               {/* Submission Form */}
-              <form onSubmit={handleSubmit} className="bug-hunt-form">
+              <form onSubmit={handleSubmit} onPaste={onPaste} className="bug-hunt-form">
                 {isReview && (
                   <div className="form-step">
                     <label>
@@ -314,6 +412,12 @@ export const BugHuntPage: React.FC = () => {
                   </div>
 
                   <p className="result-feedback">{result.feedback}</p>
+                  {(result.pointsAwarded || result.examCredit) ? (
+                    <p className="result-feedback">
+                      {result.pointsAwarded ? `+${result.pointsAwarded} profile points. ` : ''}
+                      {result.examCredit ? `+${result.examCredit} exam points.` : ''}
+                    </p>
+                  ) : null}
                   {result.review && (
                     <p className="result-feedback">
                       Faulty lines found: {result.review.linesFound} / {result.review.linesTotal}

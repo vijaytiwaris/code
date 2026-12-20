@@ -10,6 +10,9 @@ import { authenticate, optionalAuth } from '@/middleware/auth';
 
 const router = Router();
 
+// GET /api/bug-hunt/skills - My skill profile by bug category (protected)
+router.get('/skills', authenticate, bugHuntController.getSkills);
+
 // GET /api/bug-hunt/categories - Root-cause categories for the dropdown (public)
 router.get('/categories', bugHuntController.getCategories);
 

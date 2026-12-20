@@ -4,6 +4,7 @@ import { hiringService } from '@/services/hiringService';
 import { examService } from '@/services/examService';
 import { hiringRepository } from '@/repositories/hiringRepository';
 import { problemRepository } from '@/repositories/problemRepository';
+import { bugHuntRepository } from '@/repositories/bugHuntRepository';
 import { contestRepository } from '@/repositories/contestRepository';
 import { contestProblemRepository } from '@/repositories/contestProblemRepository';
 import { createAccountSchema } from '@/validators/usersSchemaValidators';
@@ -11,6 +12,7 @@ import { HttpStatus } from '@/types/common';
 import { emailService } from '@/services/emailService';
 
 jest.mock('@/repositories/hiringRepository');
+jest.mock('@/repositories/bugHuntRepository');
 jest.mock('@/repositories/problemRepository');
 jest.mock('@/repositories/contestRepository');
 jest.mock('@/repositories/contestProblemRepository');
@@ -162,6 +164,33 @@ describe('hiringService', () => {
       expect(contestRepository.create).not.toHaveBeenCalled();
     });
 
+    it('an exam may consist only of Bug Hunt challenges, and stores them with their points', async () => {
+      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue({ id: 'b1', test_spec: { fn: 'f' } });
+      await hiringService.createExam('u-co', { ...valid(), problems: [], bugHunt: [{ challengeId: 'b1', points: 150 }] } as any);
+      expect(repo.addExamBugHunt).toHaveBeenCalledWith('c1', 'b1', 1, 150);
+      expect(contestProblemRepository.addProblemToContest).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['unknown challenge', null],
+      ['unfinished challenge (no tests)', { id: 'b1' }],
+    ])('rejects a Bug Hunt challenge that is %s', async (_l, found) => {
+      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue(found);
+      await expect(
+        hiringService.createExam('u-co', { ...valid(), bugHunt: [{ challengeId: 'b1' }] } as any)
+      ).rejects.toMatchObject({ statusCode: HttpStatus.BAD_REQUEST });
+    });
+
+    it('rejects duplicate Bug Hunt challenges and an exam with nothing in it', async () => {
+      (bugHuntRepository.getChallengeById as jest.Mock).mockResolvedValue({ id: 'b1', test_spec: {} });
+      await expect(
+        hiringService.createExam('u-co', { ...valid(), bugHunt: [{ challengeId: 'b1' }, { challengeId: 'b1' }] } as any)
+      ).rejects.toMatchObject({ statusCode: HttpStatus.BAD_REQUEST });
+      await expect(hiringService.createExam('u-co', { ...valid(), problems: [], bugHunt: [] } as any)).rejects.toMatchObject({
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    });
+
     it('rejects an unknown problem', async () => {
       (problemRepository.getById as jest.Mock).mockResolvedValue(null);
       await expect(hiringService.createExam('u-co', valid())).rejects.toMatchObject({ statusCode: HttpStatus.BAD_REQUEST });
@@ -202,6 +231,7 @@ describe('examService', () => {
       repo.getExam.mockResolvedValue(exam());
       repo.isInvited.mockResolvedValue(true);
       repo.startParticipant.mockResolvedValue({ started_at: new Date() });
+      repo.getExamBugHunt.mockResolvedValue([]);
       repo.getExamProblems.mockResolvedValue([
         { problem_id: 'p1', problem_order: 1, problem_points: 100, title: 'Two Sum', slug: 'two-sum', difficulty_level: 'Easy' },
       ]);
@@ -224,6 +254,7 @@ describe('examService', () => {
 
     beforeEach(() => {
       repo.getExam.mockResolvedValue(exam());
+      repo.getExamBugHunt.mockResolvedValue([]);
       repo.getExamProblems.mockResolvedValue([{ problem_id: 'p1', problem_points: 100 }]);
     });
 

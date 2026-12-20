@@ -9,6 +9,8 @@ import { runCases, caseMatches } from '@/services/bugHuntRunner';
 
 jest.mock('@/repositories/bugHuntRepository');
 jest.mock('@/utils/logger');
+jest.mock('@/services/gamificationService');
+jest.mock('@/services/examService');
 
 const spec = BUG_HUNT_SPECS.find((s) => s.match === 'binarySearch')!.spec;
 

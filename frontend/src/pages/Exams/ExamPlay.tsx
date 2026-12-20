@@ -100,6 +100,35 @@ const ExamPlay: React.FC = () => {
 
         {over && <div className="hiring-banner warn">Your time is over: new submissions are no longer accepted.</div>}
 
+        {play.bugHunt && play.bugHunt.length > 0 && (
+          <div className="hiring-card">
+            <h2>Bug Hunt: find and fix the AI&apos;s bug</h2>
+            <table className="hiring-table">
+              <tbody>
+                {play.bugHunt.map((b) => (
+                  <tr key={b.challengeId}>
+                    <td>{b.order}</td>
+                    <td>{b.title}</td>
+                    <td>{b.difficulty}</td>
+                    <td>{b.points} pts</td>
+                    <td>
+                      {b.solved ? (
+                        <span className="hiring-chip green">solved</span>
+                      ) : over ? (
+                        <span className="hiring-muted">Closed</span>
+                      ) : (
+                        <Link className="hiring-btn" to={`${ROUTES.BUG_HUNT}?exam=${play.exam.id}&challenge=${b.challengeId}`}>
+                          Open
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
         <div className="hiring-card">
           <h2>Problems</h2>
           <table className="hiring-table">
