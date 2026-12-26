@@ -248,10 +248,9 @@ public:
       </div>
 
       {/* Monaco IDE Container */}
-      <div className="code-editor-container" style={{ minHeight: '420px', height: '100%' }}>
+      <div className="code-editor-container" style={{ minHeight: '420px' }}>
         <Editor
-          height="100%"
-          min-height="420px"
+          height="420px"
           language={MONACO_LANGUAGE_MAP[language] || 'python'}
           value={code}
           theme={theme === 'dark' ? 'vs-dark' : 'light'}

@@ -87,7 +87,7 @@ class UsersSchemaController {
    */
   getProfile = async (req: Request, res: Response): Promise<void> => {
     try {
-      const userId = (req as any).user?.userId;
+      const userId = (req as any).user?.id;
 
       if (!userId) {
         sendError(res, 'User not authenticated', HttpStatus.UNAUTHORIZED);
@@ -137,7 +137,7 @@ class UsersSchemaController {
    */
   updateProfile = async (req: Request, res: Response): Promise<void> => {
     try {
-      const userId = (req as any).user?.userId;
+      const userId = (req as any).user?.id;
 
       if (!userId) {
         sendError(res, 'User not authenticated', HttpStatus.UNAUTHORIZED);
@@ -178,7 +178,7 @@ class UsersSchemaController {
    */
   updateProfileImage = async (req: Request, res: Response): Promise<void> => {
     try {
-      const userId = (req as any).user?.userId;
+      const userId = (req as any).user?.id;
 
       if (!userId) {
         sendError(res, 'User not authenticated', HttpStatus.UNAUTHORIZED);

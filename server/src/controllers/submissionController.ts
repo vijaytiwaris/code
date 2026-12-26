@@ -15,6 +15,10 @@ import logger from '@/utils/logger';
 import { RequestWithUser } from '@/types/common';
 import { SupportedLanguage } from '@/types/submissions';
 
+// Source code is private: only its author (or an admin) may read a submission
+const canRead = (req: RequestWithUser, ownerId: string): boolean =>
+  req.user?.role === 'admin' || req.user?.id === ownerId;
+
 class SubmissionController {
   /**
    * POST /api/submissions - Submit solution
@@ -52,10 +56,11 @@ class SubmissionController {
   /**
    * GET /api/submissions - Get all submissions (with filters)
    */
-  getAll = async (req: Request, res: Response): Promise<void> => {
+  getAll = async (req: RequestWithUser, res: Response): Promise<void> => {
     try {
       const filters = {
-        userId: req.query.userId as string | undefined,
+        userId:
+          req.user?.role === 'admin' && req.query.userId ? (req.query.userId as string) : req.user!.id,
         problemId: req.query.problemId as string | undefined,
         language: req.query.language as any,
         submissionStatus: req.query.submissionStatus as any,
@@ -64,7 +69,7 @@ class SubmissionController {
         limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
       };
 
-      const submissions = await submissionService.getUserSubmissions(filters.userId || '', filters);
+      const submissions = await submissionService.getUserSubmissions(filters.userId, filters);
       sendSuccess(res, submissions, 'Submissions fetched successfully');
     } catch (error: any) {
       logger.error('Get all submissions error:', error);
@@ -75,10 +80,14 @@ class SubmissionController {
   /**
    * GET /api/submissions/:id - Get submission by ID
    */
-  getById = async (req: Request, res: Response): Promise<void> => {
+  getById = async (req: RequestWithUser, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const submission = await submissionService.getSubmissionById(id);
+      if (!canRead(req, submission.userId)) {
+        sendError(res, 'Submission not found', HttpStatus.NOT_FOUND);
+        return;
+      }
       sendSuccess(res, submission, 'Submission fetched successfully');
     } catch (error: any) {
       logger.error('Get submission by ID error:', error);
@@ -89,9 +98,13 @@ class SubmissionController {
   /**
    * GET /api/submissions/user/:userId - Get user submissions
    */
-  getByUserId = async (req: Request, res: Response): Promise<void> => {
+  getByUserId = async (req: RequestWithUser, res: Response): Promise<void> => {
     try {
       const { userId } = req.params;
+      if (!canRead(req, userId)) {
+        sendError(res, 'You can only view your own submissions', HttpStatus.FORBIDDEN);
+        return;
+      }
       const filters = {
         page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
         limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
@@ -108,10 +121,12 @@ class SubmissionController {
   /**
    * GET /api/submissions/problem/:problemId - Get problem submissions
    */
-  getByProblemId = async (req: Request, res: Response): Promise<void> => {
+  getByProblemId = async (req: RequestWithUser, res: Response): Promise<void> => {
     try {
       const { problemId } = req.params;
-      const submissions = await submissionService.getProblemSubmissions(problemId);
+      const submissions = (await submissionService.getProblemSubmissions(problemId)).filter(
+        (submission) => canRead(req, submission.userId)
+      );
       sendSuccess(res, submissions, 'Problem submissions fetched successfully');
     } catch (error: any) {
       logger.error('Get problem submissions error:', error);
@@ -122,14 +137,19 @@ class SubmissionController {
   /**
    * GET /api/submissions/:id/test-results - Get test case results
    */
-  getTestResults = async (req: Request, res: Response): Promise<void> => {
+  getTestResults = async (req: RequestWithUser, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
+      const submission = await submissionService.getSubmissionById(id);
+      if (!canRead(req, submission.userId)) {
+        sendError(res, 'Submission not found', HttpStatus.NOT_FOUND);
+        return;
+      }
       const testResults = await submissionTestResultRepository.getBySubmissionId(id);
       sendSuccess(res, testResults, 'Test results fetched successfully');
     } catch (error: any) {
       logger.error('Get test results error:', error);
-      sendError(res, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      sendError(res, error.message, error.statusCode || HttpStatus.INTERNAL_SERVER_ERROR);
     }
   };
 

@@ -7,6 +7,8 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { ROUTES } from '@/constants/routes';
 import Header from '@/components/layout/Header';
+import { dashboardService } from '@/services/dashboardService';
+import { DashboardStats, RecentActivity } from '@/types/dashboard';
 import './UsersDashboard.css';
 
 const UsersDashboard: React.FC = () => {
@@ -20,26 +22,29 @@ const UsersDashboard: React.FC = () => {
     else setGreeting('Good Evening');
   }, []);
 
-  // Mock data for demo - these would come from API
-  const stats = {
-    problemsSolved: 42,
-    totalProblems: 150,
-    easySolved: 25,
-    mediumSolved: 14,
-    hardSolved: 3,
-    contestsParticipated: 5,
-    currentRating: 1456,
-    streak: 7,
-    submissions: 128,
-  };
+  const [data, setData] = useState<DashboardStats | null>(null);
+  const [recent, setRecent] = useState<RecentActivity[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
-  const recentSubmissions = [
-    { id: 1, problem: 'Two Sum', status: 'accepted', time: '2 hours ago', lang: 'Python' },
-    { id: 2, problem: 'Add Two Numbers', status: 'wrong_answer', time: '5 hours ago', lang: 'Java' },
-    { id: 3, problem: 'Longest Substring', status: 'accepted', time: '1 day ago', lang: 'Python' },
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([dashboardService.getDashboardStats(), dashboardService.getRecentActivity(5)])
+      .then(([statsRes, activityRes]) => {
+        if (cancelled) return;
+        if (statsRes.success && statsRes.data) setData(statsRes.data);
+        if (activityRes.success && activityRes.data) setRecent(activityRes.data);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const progressPercentage = Math.round((stats.problemsSolved / stats.totalProblems) * 100);
+  // A dash means "not loaded", so a failed request never looks like real zeros
+  const show = (value: number | null | undefined) => (data ? value ?? 0 : '-');
+  const byDifficulty = data?.problemsSolvedByDifficulty;
 
   return (
     <>
@@ -66,7 +71,7 @@ const UsersDashboard: React.FC = () => {
             <div className="hero-right">
               <div className="streak-badge">
                 <span className="streak-icon">🔥</span>
-                <span className="streak-value">{stats.streak}</span>
+                <span className="streak-value">{show(data?.currentStreak)}</span>
                 <span className="streak-label">Day Streak</span>
               </div>
             </div>
@@ -79,26 +84,23 @@ const UsersDashboard: React.FC = () => {
           <div className="users-stat-card stat-card-problems">
             <div className="stat-card-header">
               <h3>Problems Solved</h3>
-              <span className="stat-highlight">{stats.problemsSolved}/{stats.totalProblems}</span>
-            </div>
-            <div className="progress-bar-container">
-              <div className="progress-bar" style={{ width: `${progressPercentage}%` }}></div>
+              <span className="stat-highlight">{show(data?.totalProblemsSolved)}</span>
             </div>
             <div className="difficulty-breakdown">
               <div className="difficulty-item">
                 <span className="difficulty-dot easy"></span>
                 <span className="difficulty-label">Easy</span>
-                <span className="difficulty-count">{stats.easySolved}</span>
+                <span className="difficulty-count">{show(byDifficulty?.easy)}</span>
               </div>
               <div className="difficulty-item">
                 <span className="difficulty-dot medium"></span>
                 <span className="difficulty-label">Medium</span>
-                <span className="difficulty-count">{stats.mediumSolved}</span>
+                <span className="difficulty-count">{show(byDifficulty?.medium)}</span>
               </div>
               <div className="difficulty-item">
                 <span className="difficulty-dot hard"></span>
                 <span className="difficulty-label">Hard</span>
-                <span className="difficulty-count">{stats.hardSolved}</span>
+                <span className="difficulty-count">{show(byDifficulty?.hard)}</span>
               </div>
             </div>
           </div>
@@ -111,7 +113,7 @@ const UsersDashboard: React.FC = () => {
               </svg>
             </div>
             <div className="users-stat-content">
-              <h3 className="users-stat-value">{stats.currentRating}</h3>
+              <h3 className="users-stat-value">{data?.currentRating ?? '-'}</h3>
               <p className="users-stat-label">Contest Rating</p>
             </div>
           </div>
@@ -124,7 +126,7 @@ const UsersDashboard: React.FC = () => {
               </svg>
             </div>
             <div className="users-stat-content">
-              <h3 className="users-stat-value">{stats.contestsParticipated}</h3>
+              <h3 className="users-stat-value">{show(data?.totalContestsParticipated)}</h3>
               <p className="users-stat-label">Contests Attended</p>
             </div>
           </div>
@@ -137,7 +139,7 @@ const UsersDashboard: React.FC = () => {
               </svg>
             </div>
             <div className="users-stat-content">
-              <h3 className="users-stat-value">{stats.submissions}</h3>
+              <h3 className="users-stat-value">{show(data?.totalSubmissions)}</h3>
               <p className="users-stat-label">Total Submissions</p>
             </div>
           </div>
@@ -196,19 +198,20 @@ const UsersDashboard: React.FC = () => {
             <Link to={ROUTES.SUBMISSIONS} className="view-all-link">View All →</Link>
           </div>
           <div className="users-dashboard-activity">
-            {recentSubmissions.length > 0 ? (
+            {loadError ? (
+              <p className="users-activity-empty-text">Could not load your progress. Please refresh.</p>
+            ) : recent.length > 0 ? (
               <div className="submissions-list">
-                {recentSubmissions.map((sub) => (
-                  <div key={sub.id} className="submission-item">
+                {recent.map((item) => (
+                  <div key={item.id} className="submission-item">
                     <div className="submission-info">
-                      <span className="submission-problem">{sub.problem}</span>
-                      <span className="submission-lang">{sub.lang}</span>
+                      <span className="submission-problem">{item.description}</span>
                     </div>
                     <div className="submission-meta">
-                      <span className={`submission-status ${sub.status}`}>
-                        {sub.status === 'accepted' ? '✓ Accepted' : '✗ Wrong Answer'}
+                      <span className={`submission-status ${item.title === 'Problem Solved' ? 'accepted' : ''}`}>
+                        {item.title}
                       </span>
-                      <span className="submission-time">{sub.time}</span>
+                      <span className="submission-time">{new Date(item.timestamp).toLocaleString()}</span>
                     </div>
                   </div>
                 ))}
@@ -222,31 +225,6 @@ const UsersDashboard: React.FC = () => {
                 <p className="users-activity-empty-text">Start solving problems to see your activity here</p>
               </div>
             )}
-          </div>
-        </div>
-
-        {/* Recommended Problems */}
-        <div className="users-dashboard-section">
-          <h2 className="users-dashboard-section-title">Recommended for You</h2>
-          <div className="recommended-problems">
-            <div className="recommended-card">
-              <span className="difficulty-tag easy">Easy</span>
-              <h4>Two Sum</h4>
-              <p>Find two numbers that add up to target</p>
-              <Link to={ROUTES.PROBLEMS} className="solve-btn">Solve →</Link>
-            </div>
-            <div className="recommended-card">
-              <span className="difficulty-tag medium">Medium</span>
-              <h4>Add Two Numbers</h4>
-              <p>Add two linked list numbers</p>
-              <Link to={ROUTES.PROBLEMS} className="solve-btn">Solve →</Link>
-            </div>
-            <div className="recommended-card">
-              <span className="difficulty-tag hard">Hard</span>
-              <h4>Merge K Sorted Lists</h4>
-              <p>Merge K sorted linked lists</p>
-              <Link to={ROUTES.PROBLEMS} className="solve-btn">Solve →</Link>
-            </div>
           </div>
         </div>
       </div>

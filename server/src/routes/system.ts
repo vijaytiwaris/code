@@ -7,7 +7,7 @@
 import { Router } from 'express';
 import { getPerformanceStats } from '@/middleware/performanceMonitoring';
 import { systemController } from '@/controllers/systemController';
-import { authenticate } from '@/middleware/auth';
+import { authenticate, authorize } from '@/middleware/auth';
 
 const router = Router();
 
@@ -23,11 +23,11 @@ router.use('/api-keys', authenticate);
 router.use('/audit-logs', authenticate);
 
 // Video Solutions (protected mutations)
-router.post('/video-solutions', authenticate, systemController.createVideoSolution);
-router.put('/video-solutions/:id', authenticate, systemController.updateVideoSolution);
-router.delete('/video-solutions/:id', authenticate, systemController.deleteVideoSolution);
-router.post('/video-solutions/:id/transcript', authenticate, systemController.generateTranscript);
-router.post('/video-solutions/:id/chapters', authenticate, systemController.generateChapters);
+router.post('/video-solutions', authenticate, authorize('admin'), systemController.createVideoSolution);
+router.put('/video-solutions/:id', authenticate, authorize('admin'), systemController.updateVideoSolution);
+router.delete('/video-solutions/:id', authenticate, authorize('admin'), systemController.deleteVideoSolution);
+router.post('/video-solutions/:id/transcript', authenticate, authorize('admin'), systemController.generateTranscript);
+router.post('/video-solutions/:id/chapters', authenticate, authorize('admin'), systemController.generateChapters);
 router.get('/video-solutions/:id/progress', authenticate, systemController.getVideoProgress);
 router.put('/video-solutions/:id/progress', authenticate, systemController.updateVideoProgress);
 

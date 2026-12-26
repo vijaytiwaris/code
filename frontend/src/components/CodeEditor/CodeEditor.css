@@ -83,7 +83,7 @@
   overflow: hidden;
 }
 
-.line-numbers {
+.code-editor-container > .line-numbers {
   background: #f9fafb;
   padding: 12px 8px;
   border-right: 1px solid #e5e7eb;
@@ -96,7 +96,7 @@
   min-width: 50px;
 }
 
-.code-editor.dark .line-numbers {
+.code-editor.dark .code-editor-container > .line-numbers {
   background: #252526;
   border-color: #3a3a3a;
   color: #858585;
@@ -209,7 +209,7 @@
     max-height: 400px;
   }
 
-  .line-numbers {
+  .code-editor-container > .line-numbers {
     min-width: 40px;
     font-size: 12px;
   }

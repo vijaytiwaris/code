@@ -54,6 +54,8 @@ npx ts-node scripts/migrations/createExamEventsTable.ts
 # Bug Hunt (grader, challenges, exams):
 npx ts-node scripts/migrations/addBugHuntTestSpec.ts
 npx ts-node scripts/migrations/addBugHuntPhase4.ts
+npx ts-node -r tsconfig-paths/register scripts/migrations/createVideoSolutionsTable.ts
+npx ts-node -r tsconfig-paths/register scripts/migrations/addProblemTestCases.ts   # adds 746 test cases, drafts 12 unjudgeable problems
 npx ts-node -r tsconfig-paths/register scripts/seedBugHuntSpecs.ts   # validates and loads 71 challenges
 ```
 

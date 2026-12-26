@@ -1118,7 +1118,7 @@ const ProblemDetail: React.FC = () => {
                           Runtime: {currentSubmission.executionTime}ms
                         </div>
                       )}
-                      {currentSubmission.memoryUsed && (
+                      {!!currentSubmission.memoryUsed && (
                         <div className="test-result-info">
                           Memory: {currentSubmission.memoryUsed}MB
                         </div>
